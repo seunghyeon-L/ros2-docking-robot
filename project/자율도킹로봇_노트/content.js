@@ -134,7 +134,7 @@ PAGES.push({
       { t: "microSD에 Ubuntu Server 24.04 굽기", n: "Pi Imager에서 Wi-Fi, 사용자, SSH 미리 설정" },
       { t: "공구가 오면 납땜 연습", n: "남는 점퍼선 → TB6612와 GY-521 핀헤더" },
     ]},
-    { h: "2주차 · 11/23–11/29 · 조립과 ESP32 펌웨어", html: `<p class="sm">완료 기준: 조이스틱으로 부드럽게 주행하고, USB를 뽑으면 0.2초 안에 멈춘다</p>`, type: "checklist", items: [
+    { h: "2주차 · 11/23–11/29 · 조립과 ESP32 펌웨어", html: `<p class="sm">완료 기준: 조이스틱으로 부드럽게 주행하고, cmd_vel이 끊기면 멈춘다(초안 코드 기준 0.25초 안 정지 시작·0.5초 안 멈춤). USB를 뽑는 건 ESP32 전원이 꺼지는 것이라 워치독 시험이 아니다(12/9 수정)</p>`, type: "checklist", items: [
       { t: "충전기 플러그 극성 확인 후 DC 암잭 연결, 첫 충전", n: "멀티미터로 확인, 스위치 끈 상태" },
       "전원 배선: 스위치, 퓨즈, 레버 커넥터로 두 갈래 분배",
       "XL4016 출력을 멀티미터로 6.0V에 맞춘 뒤 TB6612 VM에 연결",
@@ -397,7 +397,8 @@ ESP32 3.3V → TB6612 VCC, 엔코더, IMU, 도킹 접점</code></pre>
 <tr><td>엔코더 왼쪽 A/B</td><td>16, 17</td></tr>
 <tr><td>엔코더 오른쪽 A/B</td><td>18, 19</td></tr>
 <tr><td>I2C SDA/SCL</td><td>21, 22</td></tr>
-<tr><td>도킹 접점 입력</td><td><span class="pill orange">미정</span></td></tr>
+<tr><td>도킹 접점 입력</td><td>23 <span class="pill orange">추천, 결정 대기</span> (직렬 1kΩ + 외부 10kΩ 풀다운)</td></tr>
+<tr><td>배터리 전압 (12/9 확정)</td><td>34 (ADC1, 10kΩ×5 + 10kΩ 분압, 1/6)</td></tr>
 </tbody></table></div>
 <p class="sm">조립할 때 최종 확인. 예전 설계의 토양 센서(36), 서보(23)는 뺐다.</p>` },
     { h: "5. 도킹 접점과 충전대", html: `
@@ -441,7 +442,7 @@ PAGES.push({
 <tr><td><b>ESP32</b></td><td>FreeRTOS</td><td>엔코더 인터럽트, 100Hz 모터 PID, IMU, 워치독, micro-ROS(시리얼)</td></tr>
 <tr><td><b>Pi 5</b></td><td>Ubuntu Server 24.04 LTS 64비트</td><td>ROS 2 Jazzy, micro-ROS 에이전트, rplidar_ros, SLAM, Nav2, V자 인식, 퍼지 도킹, 정책 실행, rosbag</td></tr>
 <tr><td><b>데스크탑</b></td><td>Ubuntu 24.04 듀얼부팅</td><td>ROS 2 Jazzy, Isaac Sim / Lab, PyTorch 학습. Gazebo는 대체용</td></tr>
-<tr><td><b>노트북</b></td><td>Windows</td><td>Pi Imager, SSH, 화면 보기, 조이스틱 조종기 연결</td></tr>
+<tr><td><b>노트북</b></td><td>Windows</td><td>12/9부터 거의 안 씀(USB-A 포트 문제). Pi Imager·SSH·화면 보기·조이스틱 조종기 연결은 <b>데스크탑</b>에서 한다</td></tr>
 </tbody></table></div>
 <div class="why"><b>Pi에 Ubuntu Server:</b> ROS 2 Jazzy가 공식 지원하고, 데스크탑과 버전이 같아 Wi-Fi 통신 문제가 적다. Raspberry Pi OS는 ROS 2 공식 패키지가 없다. 우리 microSD에 설치해 빌린 Pi의 원래 저장장치를 건드리지 않는다(Pi 5는 기본 설정에서 microSD로 먼저 부팅).</div>` },
     { h: "2. ESP32 펌웨어", html: `
@@ -455,7 +456,8 @@ PAGES.push({
 <tr><td>micro-ROS 통신</td><td>수시로</td><td>보통</td></tr>
 </tbody></table></div>
 <div class="rule"><b>통신 워치독:</b> Pi 명령(0.05~0.1초마다)이 <b>0.2초</b> 넘게 없으면 모터 정지.<br>
-<b>하드웨어 워치독:</b> ESP32 코드가 멈추면 칩이 재시작하고 모터 신호가 꺼진다.</div>` },
+<b>하드웨어 워치독:</b> ESP32 코드(초안에서는 모터 태스크)가 1초 멈추면 칩이 재시작하고 모터 신호가 꺼진다.<br>
+<b>주의(12/10):</b> 통신 워치독의 정지는 "목표 속도 0"이라 엔코더 방향이 맞아야 멈춘다. 바퀴를 들고 고정 출력으로 엔코더 부호부터 확인하고, 폭주 감지 → STBY LOW를 펌웨어에 넣는다(제안).</div>` },
     { h: "3. 통신: MQTT 대신 micro-ROS", html: `
 <p>토픽: <code>/scan</code>(라이다), <code>/cmd_vel</code>(속도 명령), <code>/odom</code>(오도메트리), <code>/imu</code>. ESP32가 <code>/cmd_vel</code>을 구독하고 <code>/odom</code>, <code>/imu</code>, 접점 상태를 발행한다.</p>
 <div class="scroller"><table>
@@ -480,7 +482,7 @@ PAGES.push({
 <tbody>
 <tr><td>충전대 앞 1m까지</td><td>라이다 + 지도 + Nav2</td><td>똑같음</td></tr>
 <tr><td>충전대 인식</td><td>직접 짠 V자 인식이 "왼쪽 3cm, 5도"를 계산. 등록 위치 근처에서만 찾아 방 모서리 오인식 방지</td><td>따로 계산 안 함. 거리값 전체를 정책에 넣음</td></tr>
-<tr><td>도킹 제어</td><td>오차를 0으로 만드는 PID (Pi)</td><td>정책이 속도 명령을 바로 냄</td></tr>
+<tr><td>도킹 제어</td><td>퍼지 도킹 제어기, 규칙 15개 (Pi, 11/15 결정. 그 전에는 PID였음)</td><td>정책이 속도 명령을 바로 냄</td></tr>
 <tr><td>바퀴 속도</td><td>ESP32 모터 PID</td><td>똑같음</td></tr>
 </tbody></table></div>
 <p class="tip">👉 모터 PID(ESP32)는 어느 방식이든 항상 돈다. 도킹 단계의 고전 제어는 퍼지 제어기(Pi)가 맡는다.</p>` },
