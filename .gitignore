@@ -1,0 +1,33 @@
+# 개인정보(학번, 다른 사람 이름·학번)가 들어 있어 GitHub에 올리지 않는 폴더와 파일
+course/
+submit/
+인수인계_로컬_*.md
+project/참고자료/
+
+# 한글 문서·견적서는 어디에 있든 올리지 않음
+*.hwp
+*.hwpx
+
+# 빌드·캐시
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+.pio/
+.vscode/
+build/
+install/
+log/
+
+# 용량이 큰 기록과 모델 (필요하면 따로 보관)
+*.db3
+*.mcap
+rosbag*/
+*.pt
+*.onnx
+
+# 운영체제 파일
+Thumbs.db
+desktop.ini
+.DS_Store

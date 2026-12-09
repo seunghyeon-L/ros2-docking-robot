@@ -1,0 +1,1122 @@
+<title>자율 도킹 로봇 진행판</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: 작업대. 상단 고정 탭 아래 1040px 한 단. 목록은 줄로 나누고, 카드는 요약에만 씀 */
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --surface-2:#E8EEEA; --fg:#17211C; --muted:#56655D;
+  --line:#D6DED8; --line-strong:#A9B7AE;
+  --accent:#1E6B4F; --accent-soft:#DCEBE3;
+  --copper:#9E5419; --copper-soft:#F4E5D7;
+  --warn:#8A5A00; --warn-soft:#F6EBCF; --crit:#B42318; --crit-soft:#FBE3E0;
+  --font-sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1412; --surface:#151D19; --surface-2:#1D2823; --fg:#E2EAE5; --muted:#97A79E;
+    --line:#27332D; --line-strong:#3D4D45;
+    --accent:#5CC293; --accent-soft:#17342A;
+    --copper:#DB9461; --copper-soft:#33251B;
+    --warn:#E3B653; --warn-soft:#30280F; --crit:#F2786C; --crit-soft:#3A1C19;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1412; --surface:#151D19; --surface-2:#1D2823; --fg:#E2EAE5; --muted:#97A79E;
+  --line:#27332D; --line-strong:#3D4D45;
+  --accent:#5CC293; --accent-soft:#17342A;
+  --copper:#DB9461; --copper-soft:#33251B;
+  --warn:#E3B653; --warn-soft:#30280F; --crit:#F2786C; --crit-soft:#3A1C19;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-sans);font-size:15px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.num,.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.num{white-space:nowrap}
+
+/* 상단 */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-direction:column;gap:2px;padding-block:10px 0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand b{font-size:16px;font-weight:700;letter-spacing:-0.01em}
+.brand b span{color:var(--muted);font-weight:500;font-family:var(--font-mono);font-size:12px;margin-left:8px;letter-spacing:0.02em}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--line-strong);display:inline-block}
+.status[data-s="ok"] i{background:var(--accent)}
+.status[data-s="local"] i{background:var(--warn)}
+.status[data-s="err"] i,.status[data-s="ro"] i{background:var(--crit)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-inline:-6px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;padding:10px 12px 11px;text-decoration:none;color:var(--muted);font-weight:500;font-size:14.5px;border-bottom:2px solid transparent}
+.tabs a:hover{color:var(--fg)}
+.tabs a[aria-current="page"]{color:var(--fg);border-bottom-color:var(--accent);font-weight:600}
+
+main.wrap{padding-block:28px 64px}
+section.view{display:flex;flex-direction:column;gap:36px}
+h1,h2,h3{text-wrap:balance;margin:0;letter-spacing:-0.015em}
+h1{font-size:28px;line-height:1.3;font-weight:700}
+h2{font-size:21px;line-height:1.35;font-weight:700}
+h3{font-size:16.5px;line-height:1.4;font-weight:600}
+p{margin:0}
+.lead{font-size:16.5px;max-width:68ch}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.block{display:flex;flex-direction:column;gap:14px}
+.block>.head{display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:0.06em;color:var(--muted);text-transform:uppercase}
+ul.plain,ol.plain{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+ul.plain li::marker{color:var(--line-strong)}
+.prose{max-width:72ch;display:flex;flex-direction:column;gap:10px}
+
+/* 키워드 칩 */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--font-mono);font-size:12.5px;padding:3px 10px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-weight:500}
+
+/* 카드 (요약에만) */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h3 a{font-size:13px;font-weight:500}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+
+.stat{display:flex;flex-direction:column;gap:6px}
+.stat .row1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.stat .big{font-family:var(--font-mono);font-size:22px;font-weight:500}
+.bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+@media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
+
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.money>div{background:var(--surface);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.money .k{font-size:13px;color:var(--muted)}
+.money .v{font-family:var(--font-mono);font-size:20px;font-weight:500}
+.money .s{font-size:12.5px;color:var(--muted)}
+@media (max-width:640px){.money{grid-template-columns:minmax(0,1fr)}}
+
+.callout{border-left:3px solid var(--copper);background:var(--copper-soft);padding:12px 16px;border-radius:0 8px 8px 0;display:flex;flex-direction:column;gap:6px;max-width:80ch}
+.callout.info{border-left-color:var(--accent);background:var(--accent-soft)}
+
+/* 태그 */
+.tag{display:inline-block;font-size:11.5px;line-height:1.5;padding:0 7px;border-radius:999px;border:1px solid var(--line-strong);color:var(--muted);white-space:nowrap;font-weight:500}
+.tag.new{border-color:var(--accent);color:var(--accent)}
+.tag.must{border-color:var(--crit);color:var(--crit);background:var(--crit-soft)}
+.tag.nr{border-color:var(--copper);color:var(--copper)}
+.tag.hold{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.tag.par{border-color:var(--line-strong);color:var(--muted)}
+
+/* 체크박스 */
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);margin:0;flex:none;cursor:pointer}
+input[type=checkbox]:disabled{cursor:not-allowed}
+
+/* 구매 목록 */
+.group{display:flex;flex-direction:column;gap:12px}
+.ghead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.ghead .sum{font-size:13.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.ghead .sum b{color:var(--fg);font-family:var(--font-mono);font-weight:500}
+.items{border-top:1px solid var(--line-strong)}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr) 44px 92px 116px 52px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.it.hd{padding:8px 0;font-size:12.5px;color:var(--muted)}
+.it .nm{font-weight:500;line-height:1.45}
+.it .mt{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:2px}
+.it .mt .mono{font-size:12px}
+.it .tg{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.it .q{font-family:var(--font-mono);font-size:13px;color:var(--muted);text-align:right}
+.it .pr{font-family:var(--font-mono);font-size:14px;text-align:right}
+.it .ac input{width:100%;font:inherit;font-family:var(--font-mono);font-size:13.5px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);text-align:right}
+.it .ac input:focus{border-color:var(--accent);outline:none}
+.it .ac input::placeholder{color:var(--muted);font-family:var(--font-sans);font-size:12.5px}
+.it .lk{font-size:13px;text-align:right;white-space:nowrap}
+.it.done .nm{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+.it .nm,.it .mt{display:block}
+.it.fee{grid-template-columns:28px minmax(0,1fr) 92px 180px}
+.it.fee .nm{font-weight:400;color:var(--muted)}
+.it.total{grid-template-columns:28px minmax(0,1fr) 92px 180px;border-bottom:none;font-weight:600}
+.ghead .head{display:flex;flex-direction:column;gap:4px}
+@media (max-width:700px){
+  .it{grid-template-columns:28px minmax(0,1fr) auto;grid-template-areas:"c n p" "c a a";row-gap:8px}
+  .it.hd{display:none}
+  .it>.cb{grid-area:c;align-self:start;padding-top:3px}
+  .it>.nmw{grid-area:n}
+  .it>.q{display:none}
+  .it>.pr{grid-area:p;align-self:start}
+  .it>.ac{grid-area:a;display:flex;gap:10px;align-items:center}
+  .it>.ac input{max-width:160px}
+  .it>.lk{display:none}
+  .it .ac .lk-m{display:inline}
+  .it.fee,.it.total{grid-template-columns:28px minmax(0,1fr) auto;grid-template-areas:none}
+  .it.fee>span:last-child,.it.total>span:last-child{display:none}
+  .it.fee>.pr,.it.total>.pr{grid-area:auto}
+}
+.lk-m{display:none;font-size:13px;white-space:nowrap}
+
+/* 일정 */
+.week{display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px;padding-block:22px;border-top:1px solid var(--line)}
+.week:first-of-type{border-top:1px solid var(--line-strong)}
+.wl{display:flex;flex-direction:column;gap:6px}
+.wl .wn{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);letter-spacing:0.04em}
+.wl .wd{font-family:var(--font-mono);font-size:13.5px}
+.wl .now{align-self:flex-start;font-size:12px;font-weight:600;color:var(--surface);background:var(--accent);padding:1px 8px;border-radius:999px}
+.wl .cnt{font-size:12.5px;color:var(--muted)}
+.wr{display:flex;flex-direction:column;gap:12px;min-width:0}
+.goal{font-size:13.5px;color:var(--muted)}
+.goal b{color:var(--fg);font-weight:600}
+.tasks{display:flex;flex-direction:column}
+.task{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.task:last-child{border-bottom:none}
+.task input{margin-top:3px}
+.task .tx{flex:1;min-width:0}
+.task.done .tx{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+.week.current{background:linear-gradient(to right,var(--accent-soft),transparent 60%);margin-inline:-12px;padding-inline:12px;border-radius:8px}
+@media (max-width:700px){.week{grid-template-columns:minmax(0,1fr);gap:12px}.wl{flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px}}
+
+/* 표 */
+.tbl{overflow-x:auto;border-top:1px solid var(--line-strong)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+td:first-child{font-weight:500}
+.tbl.wide table{min-width:620px}
+td .mono{font-size:13px}
+
+/* 다이어그램 */
+.dia-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.dia{display:block;width:100%;min-width:660px;height:auto}
+.dia .n{fill:var(--surface-2);stroke:var(--line-strong);stroke-width:1.2}
+.dia .n.hl{fill:var(--accent-soft);stroke:var(--accent)}
+.dia .t{fill:var(--fg);font-family:var(--font-sans);font-size:15px;font-weight:600}
+.dia .s{fill:var(--muted);font-family:var(--font-sans);font-size:11.5px}
+.dia .pw{stroke:var(--copper);stroke-width:2.2;fill:none}
+.dia .dt{stroke:var(--accent);stroke-width:2;fill:none}
+.dia .dash{stroke-dasharray:5 4}
+.dia .mp{fill:var(--copper)}
+.dia .md{fill:var(--accent)}
+.dia .lp{fill:var(--copper);font-family:var(--font-mono);font-size:11.5px;font-weight:500}
+.dia .ld{fill:var(--accent);font-family:var(--font-mono);font-size:11.5px;font-weight:500}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:18px;height:0;border-top:2.5px solid var(--copper);display:inline-block}
+.legend i.d{border-top-color:var(--accent)}
+
+pre.code{font-family:var(--font-mono);font-size:12.5px;line-height:1.55;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:0;color:var(--fg)}
+
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;border-top:1px solid var(--line-strong)}
+.terms>div{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-width:0}
+.terms dt{font-weight:600}
+.terms dd{margin:0;color:var(--muted);font-size:14px}
+@media (max-width:700px){.terms{grid-template-columns:minmax(0,1fr)}}
+
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line-strong)}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);font-family:var(--font-mono);color:var(--copper);font-weight:500}
+
+.quote{border-left:3px solid var(--accent);padding:4px 0 4px 16px;font-size:16px;max-width:72ch}
+.foot{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <b>자율 도킹 로봇<span>EMBEDDED · 2026-2</span></b>
+      <span class="status" id="status" data-s="loading"><i></i><span id="status-text">진행 상황 불러오는 중</span></span>
+    </div>
+    <nav class="tabs" aria-label="보기 전환">
+      <a href="#home" data-v="home">요약</a>
+      <a href="#buy" data-v="buy">구매</a>
+      <a href="#plan" data-v="plan">일정</a>
+      <a href="#design" data-v="design">설계</a>
+      <a href="#test" data-v="test">실험</a>
+      <a href="#ref" data-v="ref">참고</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ 요약 ============ -->
+<section class="view" id="view-home">
+  <div class="block">
+    <p class="eyebrow">확정 주제 · 마감 12월 중순</p>
+    <h1>ROS 2 기반 모방학습 데이터 루프를 이용한 자율 도킹 로봇</h1>
+    <p class="lead">Isaac Sim에서 배운 라이다 도킹 정책을 실제 로봇으로 옮기고 사람 개입 데이터로 다시 학습시켜, 손으로 만든 도킹 방식과 비교해 어지러운 환경에서 누가 더 정확히 충전대에 붙는지 검증합니다.</p>
+    <div class="chips"><span class="chip">ROS 2</span><span class="chip">SLAM</span><span class="chip">Isaac Sim</span><span class="chip">학습 기반 제어</span><span class="chip">ESP32 · FreeRTOS</span></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>진행률</h3>
+      <div class="stat">
+        <div class="row1"><span>구매</span><span class="big" id="h-buy">0 / 0</span></div>
+        <div class="bar"><i id="h-buy-bar"></i></div>
+      </div>
+      <div class="stat">
+        <div class="row1"><span>일정 작업</span><span class="big" id="h-plan">0 / 0</span></div>
+        <div class="bar"><i id="h-plan-bar"></i></div>
+      </div>
+      <p class="small muted">구매 탭과 일정 탭에서 체크하면 여기에 반영됩니다.</p>
+    </div>
+    <div class="card">
+      <h3>지금 정할 것 <a href="#buy">구매 탭</a></h3>
+      <ul class="plain">
+        <li>Pi를 빌려준 분께 <b>저장장치 종류</b>(microSD인지 NVMe인지)와 <b>쿨러를 달아도 되는지</b> 묻기. 답에 따라 microSD 21,340원, 쿨러 7,700원을 뺄 수 있습니다.</li>
+        <li>디바이스마트 장바구니를 <b>A 묶음만 남기기</b>. 지금 장바구니는 35종 303,061원 그대로 두었습니다.</li>
+        <li>장바구니는 처음 담은 날(11/9)에서 일주일 뒤 <b>11/16 전후에 자동 삭제</b>됩니다. 그 전에 주문하세요.</li>
+        <li>일정 탭의 주차별 계획은 <b>초안</b>입니다. 맞는지 보고 고칠 곳을 알려주세요.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span id="h-week-title">이번 주</span> <a href="#plan">일정 전체</a></h3>
+    <p class="goal" id="h-week-goal"></p>
+    <div class="tasks" id="h-week-tasks"></div>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>예산 배치</h2><p class="muted small">디바이스마트 VAT 포함 가격 기준입니다. 다른 곳에서 사면 가격과 배송비가 달라질 수 있습니다.</p></div>
+    <div class="money">
+      <div><span class="k">A · 디바이스마트 (지원금 20만 원)</span><span class="v num">198,371원</span><span class="s">로봇 본체, 전원 배선, 조립 자재</span></div>
+      <div><span class="k">B · 다른 곳 (약 6만 원)</span><span class="v num">61,050원</span><span class="s">공구, 소모품, microSD, 쿨러</span></div>
+      <div><span class="k">C · 사비</span><span class="v num">53,460원</span><span class="s">배터리팩, 충전기, 배송비</span></div>
+    </div>
+    <p class="small muted">전체 약 <span class="num">312,881원</span>. 지원금 규정상 공구 구매가 안 되면 B와 C를 통째로 바꿀 수 있습니다(금액이 비슷함).</p>
+  </div>
+</section>
+
+<!-- ============ 구매 ============ -->
+<section class="view" id="view-buy" hidden>
+  <div class="block">
+    <p class="eyebrow">구매 체크리스트</p>
+    <h1>무엇을 어디서 사나</h1>
+    <p class="lead">산 물건은 체크하고, 실제로 낸 금액을 적어두면 묶음별로 합계가 나옵니다. 상품 링크는 디바이스마트 상품 페이지나 검색 결과로 연결됩니다.</p>
+  </div>
+
+  <div class="callout">
+    <b>현재 디바이스마트 장바구니</b>
+    <p class="small">35종, 상품 272,510원 + 부가세 27,251원 + 배터리 배송비 3,300원 = 결제 예정 303,061원. 아직 수정하지 않았고 결제도 하지 않았습니다. 이 배치대로 하려면 장바구니에서 B 품목(공구, microSD, 리더기, 쿨러, 동테이프)과 C 품목(배터리팩, 충전기 옵션)을 빼서 A만 남기면 됩니다. 23A 건전지와 납흡입기는 장바구니에 없어서 B에서 새로 사야 합니다.</p>
+  </div>
+
+  <div class="group" id="grp-A"></div>
+  <div class="group" id="grp-B"></div>
+  <div class="group" id="grp-C"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>반품이 안 되는 품목</h3>
+      <p class="small">엔코더 모터(해외), DFR0884(해외), 스탠드오프 FIT0184, 케이블타이 FIT0343(해외), 배터리팩(주문제작). 판매처 문의로 확인할 건 다 확인했습니다.</p>
+    </div>
+    <div class="card">
+      <h3>입고 기간</h3>
+      <p class="small">배터리 약 1주, 모터와 DFR0884 같은 해외 상품 약 1주, 국내 재고 상품은 1~2일. 전부 모이는 데 1~2주로 잡으세요. 일찍 주문할수록 일정이 덜 밀립니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 일정 ============ -->
+<section class="view" id="view-plan" hidden>
+  <div class="block">
+    <p class="eyebrow">주차별 계획 · 초안 (11/11 작성)</p>
+    <h1>12월 중순까지 5주</h1>
+    <p class="lead">부품을 기다리는 동안 시뮬레이션을 먼저 하고, 부품이 오면 조립, 지도와 고전 도킹, 학습 정책 순서로 갑니다. 각 주의 완료 기준을 넘기면 다음 주로 넘어갑니다.</p>
+  </div>
+  <div class="callout info">
+    <p class="small"><b>밀릴 때:</b> 주문이나 입고가 늦어지면 2주차 이후가 같이 밀립니다. 그동안은 시뮬레이션과 학습 쪽 일을 앞당기세요. <b>Isaac 결정:</b> 1주차 안에 데스크탑에서 기본 장면이 원활히 돌지 않으면 Gazebo로 바꿉니다. 학습 코드는 시뮬레이터와 분리해 두어서 바꿔도 손실이 적습니다.</p>
+  </div>
+  <div id="weeks"></div>
+</section>
+
+<!-- ============ 설계 ============ -->
+<section class="view" id="view-design" hidden>
+  <div class="block">
+    <p class="eyebrow">설계</p>
+    <h1>무엇을 왜 이렇게 만드나</h1>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>핵심 질문</h2></div>
+    <p class="quote">규칙으로 다 적기 어려운 상황(어지러운 충전대 주변)을 데이터로 배워서 더 잘 붙게 만들 수 있는가, 그리고 그 데이터를 얼마나 적게 들여 만들 수 있는가?</p>
+    <ul class="plain">
+      <li><b>목표는 속도가 아닙니다.</b> 충전대에 정확히 붙는지, 주변이 어지러워도 버티는지가 목표입니다. 도킹 시간은 함께 재는 값 중 하나입니다.</li>
+      <li><b>학습이 이기는지 겨루는 실험이 아닙니다.</b> 어떤 환경에서 어느 방식이 강한지를 묻기 때문에 학습이 져도 결과가 남습니다.</li>
+      <li>짧게 말할 때: "시뮬레이션에서 배우고 현실에서 고쳐 쓰는 라이다 도킹 로봇"</li>
+    </ul>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>주제가 정해진 과정</h2></div>
+    <div class="tbl wide"><table>
+      <thead><tr><th>순서</th><th>주제</th><th>바꾼 이유</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">1</td><td>감귤 하우스 자율 순찰 로봇 (스마트팜)</td><td>스마트팜은 다들 해서 면접관이 "또 스마트팜이야?" 하고 넘길 것 같음</td></tr>
+        <tr><td class="mono">2</td><td>고장에도 안전한 서빙 로봇</td><td>서빙 로봇도 식상함</td></tr>
+        <tr><td class="mono">3</td><td>자율 도킹 + 모방학습 (1차, 카메라와 ArUco 표식)</td><td>점검해 보니 결론이 뻔한 비교, 라이다가 따로 놂, 허술한 평가, 과한 모델(ACT), 접점 위치 실수가 있었음</td></tr>
+        <tr><td class="mono">4</td><td>좁은 통로 통과 로봇</td><td>"그냥 되지 않을까?" 싶어 와닿지 않음. 제목은 3번이 더 좋음</td></tr>
+        <tr><td class="mono">5</td><td><b>자율 도킹 + 모방학습 (2차, 확정)</b></td><td>3번 제목을 살리고 문제를 고친 버전. ROS 2, SLAM, Isaac, 학습 기반 제어가 각자 꼭 필요한 역할을 맡음</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted">확정 전 마지막 점검에서 세 가지를 더 고쳤습니다. 학습이 고전 방식을 흉내 내는 것으로 보이지 않게 teacher-student 구조로 바꿨고, Isaac은 조건을 무작위로 바꾼 환경을 대량으로 돌리는 데 쓰기로 했고, 실험은 SLAM과 Nav2로 자동 반복하기로 했습니다.</p>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>키워드마다 맡는 일</h2></div>
+    <div class="tbl wide"><table>
+      <thead><tr><th>키워드</th><th>하는 일</th><th>빠지면</th></tr></thead>
+      <tbody>
+        <tr><td>ROS 2</td><td>Pi의 SLAM, Nav2, 정책 노드와 ESP32(micro-ROS)를 토픽으로 묶는 로봇 전체 구조</td><td>시스템이 묶이지 않음</td></tr>
+        <tr><td>SLAM</td><td>방 지도와 충전대 위치. 방 어디서든 충전대 앞까지 이동, 자동 반복 실험, 최종 오차 측정</td><td>출발 위치가 고정되고 오차를 잴 기준이 없음</td></tr>
+        <tr><td>Isaac Sim / Lab</td><td>장애물 배치, 바닥 마찰, 모터 지연, 라이다 잡음을 무작위로 바꾼 환경 수백 개를 동시에 돌려 정책을 사전학습</td><td>사람이 수백 번 직접 시연해야 함</td></tr>
+        <tr><td>학습 기반 제어</td><td>마지막 1m 도킹 정책. 라이다 거리값을 받아 속도 명령을 냄</td><td>프로젝트의 핵심이 사라짐</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="plain small">
+      <li><b>라이다를 쓰는 이유:</b> V자 충전대를 보는 눈, 지도와 맞춰 엔코더 오차 바로잡기, 자동 반복과 오차 측정, 도킹 중 장애물 정지. 2D 라이다는 시뮬레이터에서 거의 그대로 재현돼서 시뮬레이션에서 배운 것을 옮기기 쉽습니다. 카메라는 그 차이가 커서 뺐습니다(시연 영상은 휴대폰).</li>
+      <li><b>Gazebo와 Isaac:</b> Gazebo는 가볍고 ROS 2 연동이 쉬운 기본 시뮬레이터, Isaac Sim은 RTX가 필요하고 대량 학습과 데이터 무작위화에 강한 시뮬레이터입니다. 학습은 Isaac으로 하고, 데스크탑(RTX 4060 Ti 16GB, 공식 최소 사양 RTX 4080보다 아래)에서 버거우면 Gazebo로 바꿉니다.</li>
+    </ul>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>연결 구조</h2><p class="muted small">Pi 5와 ESP32는 로봇 위에서 USB 하나로 연결됩니다. 노트북과 데스크탑은 Wi-Fi로 Pi에 접속합니다.</p></div>
+    <div class="dia-wrap">
+      <svg class="dia" viewBox="0 0 900 290" role="img" aria-label="신호 연결 구조: 라이다는 USB로 Pi 5에, Pi 5는 USB와 micro-ROS로 ESP32에 연결. ESP32는 TB6612, 엔코더, IMU, 도킹 접점에 연결. 노트북은 Wi-Fi로 Pi에 접속하고 조이스틱은 USB로 노트북에 연결.">
+        <defs>
+          <marker id="mdE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="md" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+        <path class="dt" d="M130,136 H236" marker-end="url(#mdE)"/>
+        <text class="ld" x="184" y="128" text-anchor="middle">USB</text>
+        <path class="dt" d="M402,136 H496" marker-start="url(#mdE)" marker-end="url(#mdE)"/>
+        <text class="ld" x="449" y="128" text-anchor="middle">USB</text>
+        <text class="ld" x="449" y="154" text-anchor="middle">micro-ROS</text>
+        <path class="dt" d="M660,136 H705 M705,36 V246"/>
+        <path class="dt" d="M705,36 H736" marker-end="url(#mdE)"/>
+        <path class="dt" d="M705,106 H736" marker-end="url(#mdE)"/>
+        <path class="dt" d="M705,176 H736" marker-end="url(#mdE)"/>
+        <path class="dt" d="M705,246 H736" marker-end="url(#mdE)"/>
+        <path class="dt dash" d="M320,170 V218" marker-start="url(#mdE)" marker-end="url(#mdE)"/>
+        <text class="ld" x="330" y="198">Wi-Fi</text>
+        <path class="dt" d="M130,248 H236" marker-end="url(#mdE)"/>
+        <text class="ld" x="184" y="240" text-anchor="middle">USB</text>
+
+        <rect class="n" x="10" y="110" width="120" height="52" rx="8"/><text class="t" x="70" y="132" text-anchor="middle">라이다 C1</text><text class="s" x="70" y="151" text-anchor="middle">/scan 약 10Hz</text>
+        <rect class="n hl" x="240" y="104" width="160" height="64" rx="8"/><text class="t" x="320" y="131" text-anchor="middle">Pi 5 (판단)</text><text class="s" x="320" y="151" text-anchor="middle">SLAM · Nav2 · 정책</text>
+        <rect class="n hl" x="500" y="104" width="160" height="64" rx="8"/><text class="t" x="580" y="131" text-anchor="middle">ESP32 (실행)</text><text class="s" x="580" y="151" text-anchor="middle">PID 100Hz · 워치독</text>
+        <rect class="n" x="740" y="12" width="150" height="48" rx="8"/><text class="t" x="815" y="32" text-anchor="middle">TB6612</text><text class="s" x="815" y="50" text-anchor="middle">PWM·방향 7선 → 모터 2</text>
+        <rect class="n" x="740" y="82" width="150" height="48" rx="8"/><text class="t" x="815" y="102" text-anchor="middle">엔코더 ×2</text><text class="s" x="815" y="120" text-anchor="middle">A/B상 인터럽트</text>
+        <rect class="n" x="740" y="152" width="150" height="48" rx="8"/><text class="t" x="815" y="172" text-anchor="middle">IMU GY-521</text><text class="s" x="815" y="190" text-anchor="middle">I2C (SDA 21, SCL 22)</text>
+        <rect class="n" x="740" y="222" width="150" height="48" rx="8"/><text class="t" x="815" y="242" text-anchor="middle">도킹 접점</text><text class="s" x="815" y="260" text-anchor="middle">동테이프 · 입력 핀</text>
+        <rect class="n" x="240" y="222" width="160" height="52" rx="8"/><text class="t" x="320" y="244" text-anchor="middle">노트북 · 데스크탑</text><text class="s" x="320" y="263" text-anchor="middle">화면, 조종, 학습</text>
+        <rect class="n" x="10" y="222" width="120" height="52" rx="8"/><text class="t" x="70" y="244" text-anchor="middle">조이스틱</text><text class="s" x="70" y="263" text-anchor="middle">아두이노 우노</text>
+      </svg>
+    </div>
+    <div class="tbl wide"><table>
+      <thead><tr><th>묶음</th><th>부품</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><td>두뇌 (Pi 5)</td><td>Pi 5, 쿨러, 라이다</td><td>지도와 위치 추정, Nav2 주행, V자 인식과 도킹 제어, 정책 실행, 데이터 기록. "초속 0.1m로 살짝 왼쪽"처럼 목표 속도를 1초 10~20번 정함</td></tr>
+        <tr><td>실행 (ESP32)</td><td>ESP32, 터미널 쉴드, TB6612, 엔코더 모터 2, IMU, 도킹 접점</td><td>그 속도를 내도록 모터 출력을 1초 100번 조절, 회전 측정, 도킹 감지, 워치독</td></tr>
+        <tr><td>전원</td><td>3S 배터리, 스위치, 퓨즈, 5V·6V 강압 모듈, 레버 커넥터</td><td>로봇 전체에 알맞은 전압 공급</td></tr>
+        <tr><td>차체</td><td>2WD 프레임 2장, M3 30mm 스탠드오프 2개 이어 약 60mm</td><td>2층 몸통</td></tr>
+        <tr><td>로봇 밖</td><td>노트북, 데스크탑(RTX 4060 Ti 16GB), 조이스틱 조종기</td><td>화면 보기, 조종과 개입, 학습</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted">Pi와 ESP32를 나누는 이유: Pi의 리눅스는 실시간 운영체제가 아니라 수십 ms씩 멈칫할 수 있습니다. 정확한 타이밍이 필요한 모터는 ESP32가 맡고, Pi가 멈춰도 ESP32가 모터를 세웁니다. <b>빌린 Pi에는 USB 3개(라이다, ESP32, 전원)만 꽂고 GPIO는 쓰지 않습니다.</b></p>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>전원 흐름</h2></div>
+    <div class="dia-wrap">
+      <svg class="dia" viewBox="0 0 900 245" role="img" aria-label="전원 흐름: 3S 배터리에서 로커 스위치, 퓨즈 5A, 레버 커넥터를 거쳐 두 갈래로 나뉨. 위쪽은 DFR0884 5.1V를 거쳐 Pi 5로, 아래쪽은 XL4016 6.0V를 거쳐 TB6612와 모터로. DC 암잭은 배터리 선에 병렬로 연결된 충전구.">
+        <defs>
+          <marker id="mpE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mp" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+        <path class="pw" d="M130,121 H156" marker-end="url(#mpE)"/>
+        <text class="lp" x="144" y="112" text-anchor="middle">11V</text>
+        <path class="pw" d="M280,121 H306" marker-end="url(#mpE)"/>
+        <path class="pw" d="M430,121 H456" marker-end="url(#mpE)"/>
+        <path class="pw" d="M580,121 H595 V46 H606" marker-end="url(#mpE)"/>
+        <path class="pw" d="M595,121 V196 H606" marker-end="url(#mpE)"/>
+        <path class="pw" d="M730,46 H756" marker-end="url(#mpE)"/>
+        <text class="lp" x="744" y="37" text-anchor="middle">5.1V</text>
+        <path class="pw" d="M730,196 H756" marker-end="url(#mpE)"/>
+        <text class="lp" x="744" y="187" text-anchor="middle">6.0V</text>
+        <path class="pw dash" d="M70,147 V178"/>
+
+        <rect class="n" x="10" y="95" width="120" height="52" rx="8"/><text class="t" x="70" y="117" text-anchor="middle">3S 배터리</text><text class="s" x="70" y="136" text-anchor="middle">9~12.6V · 2500mAh</text>
+        <rect class="n" x="10" y="180" width="120" height="52" rx="8"/><text class="t" x="70" y="202" text-anchor="middle">DC 암잭</text><text class="s" x="70" y="221" text-anchor="middle">충전구, 병렬 연결</text>
+        <rect class="n" x="160" y="95" width="120" height="52" rx="8"/><text class="t" x="220" y="117" text-anchor="middle">로커 스위치</text><text class="s" x="220" y="136" text-anchor="middle">KCD1-101A</text>
+        <rect class="n" x="310" y="95" width="120" height="52" rx="8"/><text class="t" x="370" y="117" text-anchor="middle">퓨즈 5A</text><text class="s" x="370" y="136" text-anchor="middle">FH-201 홀더</text>
+        <rect class="n" x="460" y="95" width="120" height="52" rx="8"/><text class="t" x="520" y="117" text-anchor="middle">레버 커넥터</text><text class="s" x="520" y="136" text-anchor="middle">PCT-414 · 분배</text>
+        <rect class="n" x="610" y="20" width="120" height="52" rx="8"/><text class="t" x="670" y="42" text-anchor="middle">DFR0884</text><text class="s" x="670" y="61" text-anchor="middle">5.1V 고정 · 3A</text>
+        <rect class="n" x="610" y="170" width="120" height="52" rx="8"/><text class="t" x="670" y="192" text-anchor="middle">XL4016</text><text class="s" x="670" y="211" text-anchor="middle">6.0V로 조절</text>
+        <rect class="n hl" x="760" y="20" width="130" height="52" rx="8"/><text class="t" x="825" y="42" text-anchor="middle">Pi 5</text><text class="s" x="825" y="61" text-anchor="middle">USB-A→C 3A 케이블</text>
+        <rect class="n hl" x="760" y="170" width="130" height="52" rx="8"/><text class="t" x="825" y="192" text-anchor="middle">TB6612 VM</text><text class="s" x="825" y="211" text-anchor="middle">모터 2개 구동</text>
+      </svg>
+    </div>
+    <div class="legend"><span><i></i>전력</span><span><i class="d"></i>신호·데이터</span></div>
+    <ul class="plain small">
+      <li>ESP32 3.3V는 TB6612 VCC, 엔코더, IMU, 도킹 접점에 씁니다. <b>모든 GND는 하나로 잇습니다</b>(배터리 −, 강압 모듈, TB6612, ESP32).</li>
+      <li>충전은 스위치를 끈 상태에서 DC 암잭에 꽂아서 합니다. 배터리팩은 충전선과 출력선이 같은 선입니다.</li>
+      <li>Pi 설정: PD 전원이 아니라서 <span class="mono">/boot/firmware/config.txt</span>에 <span class="mono">usb_max_current_enable=1</span>을 넣습니다.</li>
+      <li>퓨즈 5A는 합선 때 배터리 보호회로(약 15A)보다 먼저 끊어져 전선을 보호합니다. 예비 1개가 있습니다.</li>
+    </ul>
+    <div class="tbl wide"><table>
+      <thead><tr><th>항목</th><th>값</th></tr></thead>
+      <tbody>
+        <tr><td>배터리</td><td>3S 리튬이온 9~12.6V(공칭 10.8V), 2500mAh, BMS 연속 8A</td></tr>
+        <tr><td>Pi 5</td><td>유휴 약 3W, 풀로드 약 9~10W(약 2A). PD 없는 전원은 5V 3A로 간주</td></tr>
+        <tr><td>5V 쪽 합계</td><td>Pi + 라이다(약 230mA) + ESP32(약 100mA) 예상 최대 약 2.6A, DFR0884 포트당 3A 안</td></tr>
+        <tr><td>모터 SFB-049</td><td>6V 정격 390mA, 막히면 최대 1.2A (각각)</td></tr>
+        <tr><td>TB6612</td><td>VCC 2.7~5.5V, VM 2.5~13.5V(절대 최대 15V), 채널당 1.2A, 피크 3.2A</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>ESP32 핀맵 (예정)</h2><p class="muted small">조립할 때 최종 확인합니다. 도킹 접점 핀은 아직 정하지 않았습니다.</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>기능</th><th>GPIO</th></tr></thead>
+      <tbody>
+        <tr><td>PWMA, AIN1, AIN2</td><td class="mono">27, 26, 25</td></tr>
+        <tr><td>PWMB, BIN1, BIN2</td><td class="mono">14, 13, 33</td></tr>
+        <tr><td>STBY</td><td class="mono">32</td></tr>
+        <tr><td>엔코더 왼쪽 A/B</td><td class="mono">16, 17</td></tr>
+        <tr><td>엔코더 오른쪽 A/B</td><td class="mono">18, 19</td></tr>
+        <tr><td>I2C SDA/SCL (IMU)</td><td class="mono">21, 22</td></tr>
+        <tr><td>도킹 접점 입력</td><td class="muted">미정</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>연결 방법과 납땜할 곳</h2></div>
+    <div class="tbl wide"><table>
+      <thead><tr><th>연결 방법</th><th>어디에</th></tr></thead>
+      <tbody>
+        <tr><td>납땜</td><td>TB6612·GY-521 핀헤더, 모터 케이블 12곳, TB6612 전원선(VM, GND에 굵은 전선), 도킹 접점 동테이프</td></tr>
+        <tr><td>레버 커넥터</td><td>배터리, 퓨즈, 강압 모듈 입력 사이 전원선 나누기와 잇기 (퓨즈 홀더는 전선이 달려 나와서 레버로 연결)</td></tr>
+        <tr><td>나사 단자</td><td>XL4016 입력과 출력</td></tr>
+        <tr><td>끼우는 단자</td><td>로커 스위치 (187 전선 끝 단자를 꽂기만 함)</td></tr>
+        <tr><td>점퍼선</td><td>ESP32 쉴드와 각 모듈 사이 신호선</td></tr>
+        <tr><td>USB</td><td>Pi와 라이다, Pi와 ESP32, DFR0884와 Pi</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="plain small">
+      <li><b>모터 케이블:</b> 양쪽 다 PH2.0 6핀이라 한쪽을 잘라 6가닥마다 반으로 자른 F 점퍼선을 납땜하고 열수축 튜브로 감쌉니다. 핀 순서는 1 모터−, 2 엔코더 VCC, 3 A상, 4 B상, 5 엔코더 GND, 6 모터+.</li>
+      <li><b>쉴드 V 점퍼는 반드시 3.3V.</b> 5V로 두면 센서 신호가 5V로 들어가 ESP32가 손상될 수 있습니다. ESP32 핀헤더는 납땜된 채로 옵니다.</li>
+      <li>처음이면 남는 점퍼선으로 먼저 연습하고, 모듈 핀헤더부터 시작하세요.</li>
+      <li>라이다는 폼 양면테이프로 붙입니다. 나사로 고정하려면 M2.5, 구멍 간격 43mm이고 <b>4mm 넘게 넣으면 내부 기판이 깨집니다.</b></li>
+      <li>Pi에는 테이프를 붙이지 않고, 고정 구멍에 케이블타이를 걸어 판에 묶습니다.</li>
+      <li>라이다 스캔 높이가 위층 바닥에서 약 3cm라 Pi, 쿨러, USB 케이블이 시야를 가릴 수 있습니다. 라이다를 받침대로 올리거나 Pi를 아래층에 둡니다.</li>
+    </ul>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>도킹 접점과 충전대</h2></div>
+    <pre class="code">로봇 앞:  [접점 A] [접점 B]       A: ESP32 3.3V → 저항(키트 1K 또는 10K) → 동테이프
+                                  B: ESP32 입력 핀 (풀다운: 내부 또는 10K로 GND)
+충전대:   [판 1]═══전선═══[판 2]   두 판을 전선으로 잇기만 함 (전자부품 없음)
+
+도킹 성공 → 두 판이 A와 B를 이어줌 → 입력이 HIGH → 성공 자동 기록</pre>
+    <ul class="plain small">
+      <li>충전대는 상자나 폼보드로 만들고, <b>V자 홈이 라이다 높이(바닥에서 약 12~15cm)</b>에 오게 합니다. 2D 라이다는 그 높이의 수평면 한 장만 봅니다.</li>
+      <li>접점은 로봇 <b>앞쪽</b>에 둡니다. 앞으로 들어가며 도킹합니다.</li>
+      <li>이번 학기에는 실제 충전을 하지 않습니다. 드러난 접점에 12.6V를 걸면 합선 위험이 있어서, 닿았는지만 감지합니다. "실제 충전으로 확장 가능한 구조"로 소개할 수 있습니다.</li>
+    </ul>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>소프트웨어</h2></div>
+    <div class="tbl wide"><table>
+      <thead><tr><th>기기</th><th>운영체제</th><th>소프트웨어</th></tr></thead>
+      <tbody>
+        <tr><td>ESP32</td><td>FreeRTOS</td><td>엔코더 인터럽트, 100Hz 모터 PID, IMU 읽기, 워치독, micro-ROS(시리얼)</td></tr>
+        <tr><td>Pi 5</td><td>Ubuntu Server 24.04 LTS 64비트</td><td>ROS 2 Jazzy, micro-ROS 에이전트, rplidar_ros(C1), SLAM, Nav2, V자 인식, PID 도킹, 정책 실행, rosbag 기록</td></tr>
+        <tr><td>데스크탑</td><td>Ubuntu 24.04 듀얼부팅</td><td>ROS 2 Jazzy, Isaac Sim / Isaac Lab, PyTorch 학습. Gazebo는 대체용</td></tr>
+        <tr><td>노트북</td><td>Windows</td><td>Raspberry Pi Imager, SSH 접속, 화면 보기, 조이스틱 조종기 연결</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="plain small">
+      <li><b>Pi에 Ubuntu Server를 까는 이유:</b> ROS 2 Jazzy가 Ubuntu 24.04를 공식 지원하고, 데스크탑과 버전이 같아 Wi-Fi로 토픽을 주고받을 때 문제가 적습니다. Raspberry Pi OS는 ROS 2 공식 패키지가 없습니다. 화면 없는 Server 판이라 자원을 SLAM과 정책에 더 씁니다.</li>
+      <li><b>빌린 Pi 보호:</b> 우리 microSD에 설치해서 원래 저장장치를 건드리지 않습니다. Pi 5는 기본 설정에서 microSD가 꽂혀 있으면 먼저 그 카드로 부팅합니다.</li>
+      <li><b>MQTT 대신 micro-ROS:</b> 주행 명령은 지연이 일정해야 하는데 Wi-Fi는 가끔 수백 ms씩 멈칫합니다. MQTT는 네트워크용이라 USB 시리얼에 바로 못 쓰고, micro-ROS는 ESP32를 ROS 2 노드로 만들어 변환 없이 대화합니다. 추가 비용도 없습니다.</li>
+      <li>라이다 드라이버는 Slamtec <span class="mono">rplidar_ros</span>의 <span class="mono">rplidar_c1_launch.py</span>(460800bps)를 씁니다. Jazzy 배포판에 C1 실행 파일이 없으면 소스로 빌드합니다.</li>
+      <li>시연 때 학교 와이파이는 기기끼리 통신을 막는 경우가 많아서 휴대폰 핫스팟이나 작은 공유기를 씁니다.</li>
+    </ul>
+    <div class="tbl wide"><table>
+      <thead><tr><th>ESP32 태스크</th><th>주기</th><th>우선순위</th></tr></thead>
+      <tbody>
+        <tr><td>엔코더 펄스 세기</td><td>펄스마다 (인터럽트)</td><td>최우선</td></tr>
+        <tr><td>모터 PID 제어</td><td class="mono">0.01초 (100Hz)</td><td>가장 높음</td></tr>
+        <tr><td>IMU 읽기</td><td class="mono">0.01~0.02초</td><td>높음</td></tr>
+        <tr><td>워치독 감시</td><td class="mono">0.05초</td><td>높음. Pi 명령이 0.2초 넘게 없으면 모터 정지. 코드가 멈추면 하드웨어 워치독이 칩을 재시작</td></tr>
+        <tr><td>Pi와 통신 (micro-ROS)</td><td>수시로</td><td>보통. /cmd_vel 구독, /odom /imu 발행</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>도킹 순서</h2></div>
+    <ol class="steps">
+      <li><span><b>지도 만들기 (처음 한 번):</b> 조이스틱으로 방을 5분쯤 돌며 SLAM 지도를 그리고 저장합니다.</span></li>
+      <li><span><b>충전대 위치 등록 (한 번):</b> 지도에서 찍거나 로봇을 충전대에 붙여놓고 저장합니다. 충전대를 옮길 때만 다시 합니다.</span></li>
+      <li><span><b>위치 찾기 (매번):</b> 라이다로 보이는 벽을 지도와 맞춰 현재 위치를 계속 고칩니다.</span></li>
+      <li><span><b>충전대 앞 1m까지:</b> Nav2가 경로를 짜고 장애물을 피해 데려갑니다. 지도 위치는 수 cm씩 틀려서 여기서 바로 도킹하지 않습니다.</span></li>
+      <li><span><b>마지막 1m:</b> 고전 방식이나 학습 정책이 라이다로 충전대를 보며 붙습니다. 접점이 닿으면 성공으로 기록됩니다.</span></li>
+    </ol>
+    <div class="tbl wide"><table>
+      <thead><tr><th>구간</th><th>고전 방식 (기준선)</th><th>학습 방식</th></tr></thead>
+      <tbody>
+        <tr><td>충전대 앞 1m까지</td><td>라이다 + 지도 + Nav2</td><td>똑같음</td></tr>
+        <tr><td>충전대 인식</td><td>직접 짠 V자 인식이 "왼쪽 3cm, 5도 틀어짐"을 계산. 등록 위치 근처에서만 찾아 방 모서리 오인식을 막음</td><td>따로 계산하지 않음. 라이다 거리값 전체를 정책에 넣음</td></tr>
+        <tr><td>도킹 제어</td><td>그 오차를 0으로 만드는 PID 도킹 제어기 (Pi)</td><td>정책이 속도 명령을 바로 냄</td></tr>
+        <tr><td>바퀴 속도</td><td>ESP32 모터 PID</td><td>똑같음</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted">PID는 두 개입니다. ESP32의 모터 PID는 어떤 방식이든 항상 돌고, Pi의 도킹 PID는 고전 방식에서만 씁니다. 인쇄한 ArUco 표식은 쓰지 않습니다.</p>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>학습 파이프라인</h2></div>
+    <ol class="steps">
+      <li><span><b>Isaac에서 사전학습 (teacher-student):</b> 정답 위치를 아는 선생이 무작위 출발점에서 도킹하고, 학생은 라이다 거리값만 보고 따라 배웁니다. 충전대를 "알아보는 법"과 "움직이는 법"을 한 번에 배웁니다.</span></li>
+      <li><span><b>무작위화:</b> 장애물 종류(상자, 의자 다리, 벽, 방 모서리)와 개수 0~4개, 크기, 거리, 라이다 잡음, 바닥 마찰, 모터 지연을 매번 바꿉니다. 실제 방을 그대로 그리지 않아도 실제 방이 "본 적 있는 상황 중 하나"가 됩니다. 시뮬레이션 라이다 높이는 실제와 똑같이 맞춥니다.</span></li>
+      <li><span><b>실제 로봇에 배포:</b> 모델은 작은 신경망을 직접 짭니다. 입력은 360도 거리값, 출력은 직진·회전 속도입니다. 학습은 데스크탑에서 하고 모델 파일만 Pi에 옮깁니다. 목표는 Pi 5에서 1초 10회 이상입니다.</span></li>
+      <li><span><b>사람 개입 (DAgger 방식):</b> 정책이 틀어지는 순간 조이스틱으로 넘겨받아 바로잡습니다. "틀어진 장면과 되돌아오는 명령"이 기록되고, 이걸 더해 미세조정하면 회복하는 법을 배웁니다.</span></li>
+    </ol>
+    <p class="small muted">조이스틱을 쓰는 이유: 키보드는 누름과 안 누름뿐이라 명령이 끊기고, 조이스틱은 부드러워서 학습 데이터 품질이 좋습니다. 지도 만들기, 시연, 개입, 비상 조작에 씁니다. 버튼으로 사람 조종과 정책 실행을 전환합니다.</p>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>위험과 대비</h2></div>
+    <div class="tbl wide"><table>
+      <thead><tr><th>위험</th><th>대비</th></tr></thead>
+      <tbody>
+        <tr><td>4060 Ti가 Isaac 공식 최소 사양 아래</td><td>메모리 16GB는 충족하고 장면이 단순함. 1주차에 호환성 검사, 안 되면 Gazebo</td></tr>
+        <tr><td>Windows에서 Isaac과 ROS 2 연동</td><td>데스크탑에 Ubuntu 24.04 듀얼부팅</td></tr>
+        <tr><td>일정</td><td>필수와 여유를 나눔. 부품 대기 기간에 시뮬레이션을 끝내 둠</td></tr>
+        <tr><td>시뮬레이션 정책이 실제에서 너무 잘되거나 크게 무너짐</td><td>어느 쪽이든 "어디서 무엇이 강한지"로 해석 가능</td></tr>
+        <tr><td>라이다 가림, V자 오인식</td><td>라이다를 올리거나 Pi를 아래층으로. 등록 위치 근처에서만 V자 탐색</td></tr>
+        <tr><td>하드웨어 정밀도 (볼캐스터, TT 기어 유격)</td><td>반복 정밀도를 먼저 재서 알고리즘 탓과 구분</td></tr>
+        <tr><td>빌린 Pi 손상</td><td>납땜 금지, GPIO 미사용, 전압은 멀티미터로 먼저 확인, 우리 microSD 사용</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ 실험 ============ -->
+<section class="view" id="view-test" hidden>
+  <div class="block">
+    <p class="eyebrow">실험 설계</p>
+    <h1>무엇을 어떻게 비교하나</h1>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>비교 대상</h2></div>
+    <div class="tbl wide"><table>
+      <thead><tr><th>방식</th><th>설명</th><th>범위</th></tr></thead>
+      <tbody>
+        <tr><td>고전 방식</td><td>직접 짠 V자 인식 + PID 도킹</td><td><span class="tag must">필수</span></td></tr>
+        <tr><td>A. 시뮬레이션만</td><td>Isaac 데이터로만 학습. 실제에서 얼마나 떨어지는지 측정</td><td><span class="tag must">필수</span></td></tr>
+        <tr><td>C. 시뮬레이션 + 개입 1회차</td><td>A에 실제 개입 데이터를 더해 미세조정</td><td><span class="tag must">필수</span></td></tr>
+        <tr><td>B. 실제 시연만</td><td>사람이 조이스틱으로 시연한 데이터로만 학습</td><td><span class="tag hold">여유되면</span></td></tr>
+        <tr><td>Nav2 도킹 기능</td><td>추가 고전 기준선</td><td><span class="tag hold">여유되면</span></td></tr>
+        <tr><td>C. 개입 2회차 이상</td><td>개입 반복</td><td><span class="tag">방학</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>시험 조건</h2></div>
+    <div class="tbl wide"><table>
+      <thead><tr><th>조건</th><th>내용</th><th>범위</th></tr></thead>
+      <tbody>
+        <tr><td>깨끗함</td><td>충전대 주변에 아무것도 없음</td><td><span class="tag must">필수</span></td></tr>
+        <tr><td>어지러움</td><td>충전대 옆 10~40cm에 물건 2~3개, 접근 길은 열려 있음</td><td><span class="tag must">필수</span></td></tr>
+        <tr><td>가려짐</td><td>물건이 V자 일부를 가림</td><td><span class="tag hold">여유되면</span></td></tr>
+        <tr><td>구석 배치</td><td>정면 1m 접근이 어려운 위치</td><td><span class="tag">방학</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted">장애물(상자, 의자 다리, 책 더미)은 반드시 라이다 높이를 지나가야 합니다. 일부러 기준선을 망가뜨리는 조건이 아니라 집과 매장에서 충전대가 실제로 놓이는 모습입니다.</p>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>공정성 규칙</h2></div>
+    <ul class="plain">
+      <li>출발 지점과 장애물 배치를 <b>학습용과 시험용으로 나눕니다.</b> 시험용은 학습에 절대 쓰지 않습니다.</li>
+      <li>시험용 배치 약 5개를 정해 바닥에 테이프로 표시하고 사진으로 남깁니다. 모든 방식을 같은 배치에서 시험합니다.</li>
+      <li>조건당 <b>30회 이상</b> 시도하고 성공률에 <b>오차 범위</b>를 함께 적습니다. 20회는 성공률 50% 근처에서 오차가 약 ±20%p라 부족합니다.</li>
+      <li>사람 시간은 <b>실제로 조종한 초</b>로 통일해서 셉니다.</li>
+      <li>먼저 하드웨어 반복 정밀도를 재서 알고리즘 탓과 하드웨어 탓을 나눕니다.</li>
+    </ul>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>측정과 자동화</h2></div>
+    <div class="tbl wide"><table>
+      <thead><tr><th>측정값</th><th>어떻게</th></tr></thead>
+      <tbody>
+        <tr><td>도킹 성공</td><td>앞쪽 접점이 닿았는지로 자동 판정</td></tr>
+        <tr><td>최종 위치·각도 오차</td><td>SLAM 지도 위 라이다 위치로 자동 측정</td></tr>
+        <tr><td>도킹 시간</td><td>마지막 1m 시작부터 접점 신호까지</td></tr>
+        <tr><td>개입 횟수, 사람 조종 시간</td><td>조이스틱 전환 기록</td></tr>
+        <tr><td>실패 원인</td><td>방향 틀어짐, 너무 빨리 접근, 충전대 놓침, V자 오인식으로 분류</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted">자동 반복: 도킹이 끝나면 로봇이 빠져나와 Nav2로 무작위 시험 출발점까지 가서 다시 시도합니다. 사람은 위험할 때만 개입합니다.</p>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>결과물</h2></div>
+    <ul class="plain">
+      <li>방식별·조건별 성공률과 최종 오차 비교표</li>
+      <li>사람 시간 대비 성공률 그래프</li>
+      <li>실패 원인 분류</li>
+      <li>시연 영상 (휴대폰 촬영)</li>
+    </ul>
+    <p class="quote">"손으로 만든 도킹 파이프라인은 깨끗한 환경에서 X%, 어지러운 환경에서 Y%였습니다. Isaac에서 배운 정책은 실제로 옮기자 Z%였고, 실제 개입 데이터 N분으로 W%까지 올렸습니다."</p>
+    <p class="small muted">면접용 문장입니다. 숫자는 직접 재서 채웁니다.</p>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>"본인이 직접 만든 건?"에 대한 답</h2></div>
+    <ol class="steps">
+      <li><span>ESP32 펌웨어: FreeRTOS 태스크, 엔코더, 모터 PID, 워치독, micro-ROS</span></li>
+      <li><span>아두이노 조이스틱 조종기와 개입 전환</span></li>
+      <li><span>라이다 V자 인식과 PID 도킹 제어기</span></li>
+      <li><span>도킹 정책 모델과 학습 코드 (teacher-student, 무작위화)</span></li>
+      <li><span>데이터 파이프라인: 기록, 변환, 개입 구간 표시</span></li>
+      <li><span>자동 평가 도구: 접점 성공 판정, SLAM 오차 측정, 자동 반복, 결과 집계</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 참고 ============ -->
+<section class="view" id="view-ref" hidden>
+  <div class="block">
+    <p class="eyebrow">참고</p>
+    <h1>확인한 사실과 용어</h1>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>조립 전후 안전 순서</h2><p class="muted small">빌린 Pi를 지키는 순서입니다. 일정 탭 2~3주차 작업에도 들어 있습니다.</p></div>
+    <ol class="steps">
+      <li><span>배터리 충전기 플러그 극성을 멀티미터로 확인한 뒤 DC 암잭에 맞춰 연결합니다. 판매처가 극성을 답하지 않았습니다.</span></li>
+      <li><span>XL4016 출력을 멀티미터로 6.0V에 맞춘 뒤 TB6612에 연결합니다.</span></li>
+      <li><span>DFR0884 출력이 5.1V 근처인지 확인한 뒤 Pi에 연결합니다.</span></li>
+      <li><span>쉴드 V 점퍼를 3.3V로 맞춘 뒤 센서를 연결합니다.</span></li>
+      <li><span>엔코더 신호가 3.3V를 넘지 않는지 확인한 뒤 ESP32에 연결합니다.</span></li>
+      <li><span>조립 후 모터가 도는 상태에서 Pi 입력이 4.9V 이상인지 확인합니다.</span></li>
+      <li><span>배선을 바꿀 때와 충전할 때는 스위치를 끕니다.</span></li>
+    </ol>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>판매처 문의 결과</h2></div>
+    <div class="tbl wide"><table>
+      <thead><tr><th>상품</th><th>답변</th><th>반영</th></tr></thead>
+      <tbody>
+        <tr><td>엔코더 모터 SFB-049</td><td>케이블 양쪽 PH2.0 6핀. 축 5.40mm, D컷 3.70mm, 구멍 간격 17.54mm. 바퀴 장착, 분해능, 출력 전압은 미확인</td><td>한쪽 잘라 납땜, 분해능은 바퀴 10바퀴 돌려 직접 측정</td></tr>
+        <tr><td>RPLIDAR C1</td><td>USB 어댑터와 USB-A 케이블 포함. M2.5, 간격 43mm, 4mm 넘게 넣으면 파손</td><td>양면테이프 고정</td></tr>
+        <tr><td>USB-C 터미널 케이블 HT-I17</td><td>Pi 5 전원용 비권장 (1~2A급, 26~28AWG, CC 처리 없음)</td><td>DFR0884 + USB-A to C로 교체</td></tr>
+        <tr><td>배터리팩</td><td>충전·출력 공통선, 지름 3mm 실리콘선, 제주 추가 3,300원, 소량 1주 안에 발송. 극성은 답 없음</td><td>DC 암잭 병렬, 극성은 직접 측정</td></tr>
+        <tr><td>터미널 쉴드</td><td>38핀으로 바로 결합, ESP32 핀헤더 납땜 출고, V핀 점퍼로 3.3V/5V</td><td>점퍼 3.3V</td></tr>
+        <tr><td>퓨즈 홀더 FH-201</td><td>(사진 확인) 전선이 달려 나옴</td><td>레버 커넥터로 연결</td></tr>
+        <tr><td>카메라 U20CAM-720P</td><td>USB-A 1m 포함, UVC 동작</td><td>도킹을 라이다로 해서 뺌</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted">디바이스마트 고객센터 <span class="mono">070-7019-8887</span></p>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>공구 메모</h2></div>
+    <ul class="plain small">
+      <li><b>멀티미터 건전지(23A 12V)는 꼭 사세요.</b> 상품 페이지에 "건전지 미포함"이라고 적혀 있고, 편의점에서는 잘 안 팝니다.</li>
+      <li>멀티미터 M300은 전류를 200mA까지만 잽니다. 이 프로젝트에 필요한 전압과 연결 확인에는 충분합니다.</li>
+      <li>와이어 스트리퍼는 굵은 전원선용입니다. 점퍼선이나 모터 케이블 같은 아주 가는 선은 커터로 살살 벗기는 연습이 필요합니다.</li>
+      <li>샤오미 정밀 드라이버 세트로 충분합니다. M3 나사용 PH1 또는 PH2 십자 비트, 트리머와 단자용 작은 일자 비트가 있는지 확인하세요. 정밀 비트는 세게 돌리면 망가집니다.</li>
+      <li>집에 있는 것으로 해결: 라이터(열수축 튜브), 커터칼, 자, 마스킹테이프, 상자나 폼보드(충전대, 장애물).</li>
+      <li>플럭스와 헬핑핸드는 있으면 편하지만 없어도 됩니다.</li>
+    </ul>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>아두이노 키트에서 쓰는 것</h2></div>
+    <p class="small">아두이노 우노와 조이스틱 모듈(조종기), 저항 1K·10K(도킹 접점), 우노 USB 케이블. 키트에는 초음파 센서, 6축 IMU, 토양 센서, F-F 점퍼가 없어서 따로 샀습니다.</p>
+  </div>
+
+  <div class="block">
+    <div class="head"><h2>용어</h2></div>
+    <dl class="terms">
+      <div><dt>엔코더</dt><dd>모터 축의 자석과 홀 센서로 바퀴 회전량, 속도, 방향을 재는 센서</dd></div>
+      <div><dt>PID</dt><dd>목표와 실제의 차이로 출력을 조절하는 제어. P는 지금 차이, I는 쌓인 차이, D는 변하는 속도</dd></div>
+      <div><dt>오도메트리</dt><dd>바퀴 회전량으로 위치와 방향을 추정. 미끄러지면 오차가 쌓임</dd></div>
+      <div><dt>IMU</dt><dd>자이로와 가속도계. 몸통 회전을 직접 재서 엔코더 오차를 보정</dd></div>
+      <div><dt>워치독</dt><dd>주기적인 신호가 끊기면 멈추게 하는 장치. 지하철 데드맨 장치와 같음</dd></div>
+      <div><dt>FreeRTOS</dt><dd>작은 칩용 실시간 운영체제. 정해진 시간 안에 반드시 처리하도록 보장</dd></div>
+      <div><dt>ROS 2</dt><dd>로봇 프로그램을 노드로 나누고 토픽으로 데이터를 주고받게 하는 프레임워크</dd></div>
+      <div><dt>micro-ROS</dt><dd>ESP32 같은 작은 칩도 ROS 2 노드가 되게 해주는 버전</dd></div>
+      <div><dt>SLAM</dt><dd>지도를 그리면서 동시에 그 안에서 내 위치를 찾는 기술</dd></div>
+      <div><dt>Nav2</dt><dd>지도 위 목표를 주면 경로를 짜고 장애물을 피해 이동하는 ROS 2 패키지</dd></div>
+      <div><dt>모터 드라이버</dt><dd>ESP32의 약한 신호로 배터리 전력을 모터에 흘려주는 밸브. PWM으로 속도, H-브리지로 방향</dd></div>
+      <div><dt>강압 모듈</dt><dd>배터리 11V를 5V, 6V로 낮추는 모듈</dd></div>
+      <div><dt>모방학습</dt><dd>시연을 보고 "이 장면이면 이렇게 움직인다"를 배우는 학습</dd></div>
+      <div><dt>DAgger</dt><dd>정책이 틀어질 때 사람이 개입한 데이터를 모아 다시 학습하는 방법</dd></div>
+      <div><dt>teacher-student</dt><dd>정답을 아는 선생 정책을 센서만 보는 학생 정책이 따라 배우는 구조</dd></div>
+      <div><dt>도메인 무작위화</dt><dd>시뮬레이션 조건을 무작위로 바꿔 실제에 강하게 만드는 방법</dd></div>
+      <div><dt>sim-to-real</dt><dd>시뮬레이션에서 배운 것을 실제 로봇에 옮기는 것. 그 성능 차이가 격차</dd></div>
+      <div><dt>URDF</dt><dd>로봇의 모양과 관절을 적은 모델 파일. ROS 2와 시뮬레이터가 같이 씀</dd></div>
+    </dl>
+  </div>
+
+  <p class="foot">자세한 원본 정리는 작업 폴더의 <span class="mono">자율도킹로봇_프로젝트_정리.md</span>에 있습니다. 2026-11-11 기준.</p>
+</section>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+var DM = "https://www.devicemart.co.kr/goods/";
+var KEY = "docking-robot-progress-v1";
+
+var GROUPS = {
+  A:{title:"A · 디바이스마트 장바구니", sub:"지원금 20만 원. 로봇 본체와 디바이스마트에서 구하기 쉬운 배선 부품", fees:[{name:"제주 추가 운임 (디바이스마트 택배)", price:3000}], foot:"VAT 포함 66,000원 이상이라 기본 배송비는 무료입니다. 여유가 1,629원뿐이라 가격이 오르면 양면테이프(2,530원)를 B로 옮기세요."},
+  B:{title:"B · 다른 곳", sub:"약 6만 원. 어느 쇼핑몰에서나 쉽게 사는 공구와 소모품 (가격은 디바이스마트 기준)", fees:[], foot:"microSD와 쿨러는 빌려준 분 답에 따라 빠질 수 있습니다. 둘 다 빠지면 약 3만 2천 원입니다. 납흡입기 대신 솔더윅(HAKKO, 약 4,200원)도 됩니다."},
+  C:{title:"C · 사비", sub:"배터리는 판매처가 따로 발송해서 따로 주문해도 손해가 없습니다", fees:[{name:"배터리 배송비", price:3300},{name:"제주 추가 운임 (배터리 판매처 답변)", price:3300}], foot:"디바이스마트에서 배터리팩 상품만 따로 주문하고, 충전기 옵션(12.6V 1.5A)을 같이 고르세요."}
+};
+
+var ITEMS = [
+  {g:"A",id:"a-lidar",name:"RPLIDAR C1 라이다",model:"KC인증 슬램텍 RPLIDAR C1",note:"지도, 위치, 충전대 인식",qty:1,price:99000,no:"15274068"},
+  {g:"A",id:"a-motor",name:"홀 엔코더 TT 모터",model:"SFB-049",note:"1:90, 6V, PH2.0 6핀 케이블",qty:2,price:19800,no:"15475247",tags:["nr"]},
+  {g:"A",id:"a-frame",name:"2WD 주행로봇 프레임 세트",model:"SZH-EK055",note:"2개로 2층 차체",qty:2,price:13200,no:"1280227"},
+  {g:"A",id:"a-xl4016",name:"XL4016E1 강압 모듈",model:"SZH-CH029",note:"모터용 6.0V로 조절",qty:1,price:2640,q:"XL4016E1"},
+  {g:"A",id:"a-tb6612",name:"TB6612FNG 모터 드라이버",model:"SZH-MDBL-003",note:"핀헤더 납땜",qty:1,price:4620,no:"1327604"},
+  {g:"A",id:"a-esp32",name:"ESP32 DevKitC WROOM-32D V4",model:"CP2102 · CMODULE-40",note:"핀헤더 납땜 출고",qty:1,price:9900,no:"15313999"},
+  {g:"A",id:"a-shield",name:"ESP32 터미널 쉴드",model:"CMODULE-47",note:"V 점퍼는 3.3V로",qty:1,price:4400,no:"15315957"},
+  {g:"A",id:"a-imu",name:"MPU-6050 6축 센서",model:"GY-521",note:"핀헤더 납땜",qty:1,price:4950,q:"MPU-6050 GY-521"},
+  {g:"A",id:"a-nx15",name:"USB-A to 마이크로 5핀 케이블 0.3m",model:"NEXI NX15",note:"Pi와 ESP32 연결, 데이터 지원",qty:1,price:660,q:"NX15 마이크로 5핀"},
+  {g:"A",id:"a-dfr0884",name:"5V 3A USB 강압 모듈",model:"DFRobot DFR0884",note:"Pi 전원 5.1V 고정",qty:1,price:15290,no:"14053780",tags:["nr"]},
+  {g:"A",id:"a-usbc",name:"USB-A to C 케이블 0.5m 3A",model:"USB 2.0 to Type-C",note:"DFR0884에서 Pi로",qty:1,price:1210,no:"1356020"},
+  {g:"A",id:"a-dcjack",name:"터미널블럭 to DC 암잭",model:"DC 2.1mm",note:"충전구",qty:1,price:550,q:"터미널블럭 to DC 커넥터"},
+  {g:"A",id:"a-switch",name:"로커 스위치",model:"KCD1-101A 검정",note:"전체 전원",qty:1,price:330,q:"KCD1-101A"},
+  {g:"A",id:"a-fuseh",name:"퓨즈 홀더",model:"FH-201",note:"전선 인출형",qty:1,price:726,q:"FH-201"},
+  {g:"A",id:"a-fuse",name:"퓨즈 5A",model:"5x20 5A",note:"1개는 예비",qty:2,price:242,q:"퓨즈 5x20 5A"},
+  {g:"A",id:"a-lever",name:"레버 커넥터",model:"PCT-414",note:"전원 분배",qty:6,price:1518,q:"PCT-414"},
+  {g:"A",id:"a-wire-r",name:"187 리드와이어 전선 적색",model:"클림프 전선",note:"최소 주문 10개",qty:10,price:2750,q:"187리드와이어"},
+  {g:"A",id:"a-wire-b",name:"187 리드와이어 전선 흑색",model:"클림프 전선",note:"최소 주문 10개",qty:10,price:2750,q:"187리드와이어"},
+  {g:"A",id:"a-standoff",name:"M3×30 스탠드오프 키트",model:"DFRobot FIT0184",note:"2층 간격 약 60mm",qty:1,price:5720,no:"14617512",tags:["nr"]},
+  {g:"A",id:"a-jumper",name:"F-F 점퍼 40P 20cm",model:"CH254",note:"신호선, 모터 케이블 납땜용",qty:1,price:935,q:"CH254 소켓 점퍼"},
+  {g:"A",id:"a-tube",name:"열수축튜브 3파이 50cm",model:"HTUBE-030",note:"납땜 부위 절연",qty:1,price:220,q:"HTUBE-030"},
+  {g:"A",id:"a-tie",name:"나일론 케이블타이 세트",model:"FIT0343",note:"Pi 고정, 전선 정리",qty:1,price:1430,q:"Nylon Cable Tie Set",tags:["nr"]},
+  {g:"A",id:"a-tape",name:"폼 양면테이프 리필",model:"프린텍 DF181D",note:"라이다, 모듈 고정",qty:1,price:2530,q:"DF181D"},
+
+  {g:"B",id:"b-iron",name:"인두기",model:"ZD-70RA",note:"",qty:1,price:5500,q:"ZD-70RA"},
+  {g:"B",id:"b-stand",name:"인두기 거치대",model:"스펀지 포함",note:"",qty:1,price:1980,q:"인두기 거치대"},
+  {g:"B",id:"b-solder",name:"실납 0.8mm",model:"소분",note:"",qty:1,price:2420,q:"실납 0.8mm"},
+  {g:"B",id:"b-desolder",name:"납흡입기",model:"T-DP185-G",note:"잘못 붙인 납 제거",qty:1,price:2750,q:"T-DP185-G",tags:["new"]},
+  {g:"B",id:"b-meter",name:"디지털 멀티미터",model:"SMG M300",note:"전압 확인, 빌린 Pi 보호",qty:1,price:8800,q:"멀티미터 M300"},
+  {g:"B",id:"b-bat23a",name:"23A 12V 건전지",model:"멀티미터용",note:"M300에 건전지 미포함",qty:1,price:770,q:"23A 건전지",tags:["new","must"]},
+  {g:"B",id:"b-stripper",name:"와이어 스트리퍼",model:"렉스봇 IWISS 보급형",note:"굵은 전원선용",qty:1,price:2750,q:"IWISS 와이어 스트립퍼"},
+  {g:"B",id:"b-cutter",name:"리드 커터",model:"범용 리드컷팅기",note:"",qty:1,price:1650,q:"리드컷팅기"},
+  {g:"B",id:"b-microsd",name:"microSD 64GB",model:"PATRIOT EP Series V30 A1",note:"Pi용 Ubuntu. 원래 저장장치를 지워도 되면 빼기",qty:1,price:21340,no:"15680830",tags:["hold"]},
+  {g:"B",id:"b-reader",name:"microSD 카드 리더기",model:"티놀지 TF",note:"노트북에서 이미지 굽기",qty:1,price:770,q:"Micro SD 카드리더기"},
+  {g:"B",id:"b-cooler",name:"Pi 5 정품 액티브 쿨러",model:"SC1148",note:"이미 있거나 달면 안 되면 빼기",qty:1,price:7700,q:"라즈베리파이5 액티브 쿨러",tags:["hold"]},
+  {g:"B",id:"b-copper",name:"전도성 동테이프 5mm×30m",model:"",note:"도킹 접점",qty:1,price:4620,no:"14612912"},
+
+  {g:"C",id:"c-battery",name:"리튬이온 배터리팩 3S 10.8V 2500mAh",model:"파워크래프트 DMBP-LP25-3S1P-B8 기본형",note:"BMS 연속 8A, 300mm 전선",qty:1,price:33660,no:"10827089",tags:["nr"]},
+  {g:"C",id:"c-charger",name:"충전기 옵션 12.6V 1.5A",model:"배터리팩 상품의 추가 옵션",note:"DC 5.5/2.1, 극성은 직접 확인",qty:1,price:13200,no:"10827089"}
+];
+
+var WEEKS = [
+  {id:"w0",label:"0주차",start:[2026,11,11],end:[2026,11,15],title:"주문과 준비",goal:"모든 부품 주문 완료",tasks:[
+    ["w0-1","Pi를 빌려준 분께 저장장치 종류(microSD 또는 NVMe)와 쿨러를 달아도 되는지 묻기"],
+    ["w0-2","디바이스마트 장바구니를 A 묶음만 남기기 (Claude에게 맡길 수 있음)"],
+    ["w0-3","A 묶음 주문 (지원금). 장바구니가 11/16 전후 자동 삭제되기 전에"],
+    ["w0-4","배터리팩과 충전기 주문 (C, 사비). 입고가 약 1주라 가장 먼저"],
+    ["w0-5","B 묶음 주문: 공구, 23A 건전지, 납흡입기, microSD, 리더기, 쿨러, 동테이프"],
+    ["w0-6","데스크탑에서 nvidia-smi로 그래픽 메모리 16GB 확인, Ubuntu 설치용 USB와 디스크 공간 준비"],
+    ["w0-7","교수님께 주제 변경 알리기 (10주차 과제부터 새 주제)"]
+  ]},
+  {id:"w1",label:"1주차",start:[2026,11,16],end:[2026,11,22],title:"부품 기다리며 시뮬레이션",goal:"시뮬레이션에서 선생 정책이 도킹하고 자동 시연 데이터가 쌓인다",tasks:[
+    ["w1-1","데스크탑에 Ubuntu 24.04 듀얼부팅, ROS 2 Jazzy 설치"],
+    ["w1-2","Isaac Sim 설치와 호환성 검사. 기본 장면이 버벅이면 이번 주 안에 Gazebo로 전환 결정"],
+    ["w1-3","로봇 모델 파일(URDF) 작성. 치수는 프레임 사양으로 먼저 잡고 조립 후 실측으로 고침"],
+    ["w1-4","시뮬레이션에 V자 충전대와 2D 라이다 배치 (실제 라이다 높이와 같게)"],
+    ["w1-5","선생 정책 작성: 정답 위치를 보고 도킹하는 자동 시연자"],
+    ["w1-6","무작위 출발점에서 자동 시연 데이터 생성, 시뮬레이터와 분리된 공통 형식으로 저장"],
+    ["w1-7","아두이노 우노와 조이스틱으로 조종기 만들기, 노트북에서 값 읽기 (키트로 지금 가능)"],
+    ["w1-8","microSD에 Ubuntu Server 24.04 굽기 (Pi Imager에서 Wi-Fi, 사용자, SSH 미리 설정)"],
+    ["w1-9","공구가 오면 납땜 연습: 남는 점퍼선, 그다음 TB6612와 GY-521 핀헤더"]
+  ]},
+  {id:"w2",label:"2주차",start:[2026,11,23],end:[2026,11,29],title:"조립과 ESP32 펌웨어",goal:"조이스틱으로 부드럽게 주행하고, USB를 뽑으면 0.2초 안에 멈춘다",tasks:[
+    ["w2-1","충전기 플러그 극성을 멀티미터로 확인, DC 암잭 연결 후 첫 충전 (스위치 끈 상태)"],
+    ["w2-2","전원 배선: 스위치, 퓨즈, 레버 커넥터로 두 갈래 분배"],
+    ["w2-3","XL4016 출력을 멀티미터로 6.0V에 맞춘 뒤 TB6612 VM에 연결"],
+    ["w2-4","DFR0884 출력이 5.1V 근처인지 확인한 뒤 Pi에 연결"],
+    ["w2-5","모터 케이블 한쪽을 잘라 점퍼선 납땜 12곳, 열수축 튜브로 마감"],
+    ["w2-6","차체 2층 조립, 라이다와 Pi 배치. 라이다 시야를 가리는 게 없는지 확인"],
+    ["w2-7","쉴드 V 점퍼를 3.3V로, 엔코더 신호가 3.3V를 넘지 않는지 확인 후 배선"],
+    ["w2-8","ESP32 엔코더 인터럽트, 바퀴 10바퀴 돌려 분해능 측정"],
+    ["w2-9","ESP32 100Hz 모터 PID (FreeRTOS 태스크)"],
+    ["w2-10","통신 워치독 0.2초와 하드웨어 워치독"],
+    ["w2-11","micro-ROS: /cmd_vel 구독, /odom과 /imu 발행, Pi 에이전트 연결"],
+    ["w2-12","조이스틱으로 실제 로봇 주행"],
+    ["w2-13","병행: 시뮬레이션에서 학생 정책 학습 (장애물, 마찰, 지연, 라이다 잡음 무작위화)",true]
+  ]},
+  {id:"w3",label:"3주차",start:[2026,11,30],end:[2026,12,6],title:"지도, 접근, 고전 도킹",goal:"고전 방식이 깨끗한 조건에서 도킹하고, 접점이 성공을 자동 기록한다",tasks:[
+    ["w3-1","Pi: ROS 2 Jazzy, rplidar_ros C1 실행 (필요하면 소스 빌드), /scan 확인"],
+    ["w3-2","config.txt에 usb_max_current_enable=1, 모터가 도는 상태에서 Pi 입력 4.9V 이상 확인"],
+    ["w3-3","하드웨어 반복 정밀도 측정: 같은 명령을 10번 반복했을 때 도착 위치 차이"],
+    ["w3-4","SLAM 지도 작성과 저장, 충전대 위치 등록"],
+    ["w3-5","Nav2로 충전대 앞 1m까지 접근"],
+    ["w3-6","충전대 만들기: V자 홈은 라이다 높이에, 앞면에 동테이프 판 2개"],
+    ["w3-7","로봇 앞쪽 동테이프 접점을 ESP32 입력에 연결, 성공 신호 발행"],
+    ["w3-8","V자 인식 노드: 등록한 충전대 근처에서만 탐색"],
+    ["w3-9","PID 도킹 제어기, 깨끗한 조건에서 시험"],
+    ["w3-10","병행: 학생 정책의 시뮬레이션 성능 확인, Pi 5 추론 속도 측정 (1초 10회 이상 목표)",true]
+  ]},
+  {id:"w4",label:"4주차",start:[2026,12,7],end:[2026,12,13],title:"학습 정책과 개입 1회차",goal:"고전, 시뮬레이션만, 개입 1회차 세 방식의 두 조건 결과표",tasks:[
+    ["w4-1","시험용 배치 5개를 정해 바닥에 테이프 표시, 사진 기록. 학습용 배치와 분리"],
+    ["w4-2","고전 방식 측정: 깨끗함, 어지러움 각 30회 이상"],
+    ["w4-3","정책 A(시뮬레이션만)를 Pi에 올려 같은 조건 각 30회 이상 측정"],
+    ["w4-4","학습용 배치에서 개입 데이터 수집. 조종한 시간을 초 단위로 기록"],
+    ["w4-5","개입 데이터를 더해 미세조정, 정책 C 1회차"],
+    ["w4-6","정책 C 측정: 각 조건 30회 이상"],
+    ["w4-7","여유되면: 도킹 후 Nav2로 시험 출발점까지 자동 복귀",true]
+  ]},
+  {id:"w5",label:"5주차",start:[2026,12,14],end:[2026,12,20],title:"정리와 시연 (마감 주)",goal:"시연 영상과 결과 자료 제출",tasks:[
+    ["w5-1","결과표: 성공률(오차 범위), 최종 오차, 도킹 시간"],
+    ["w5-2","사람 시간 대비 성공률 그래프, 실패 원인 분류"],
+    ["w5-3","시연 영상 촬영 (휴대폰)"],
+    ["w5-4","발표 자료와 보고서"],
+    ["w5-5","포트폴리오 문장의 X, Y, Z, W 숫자 채우기"],
+    ["w5-6","여유되면: 실제 시연만 학습(B), 가려짐 조건",true]
+  ]}
+];
+
+var TAGNAME = {new:"새로 추가", must:"필수", nr:"반품 불가", hold:"보류 가능"};
+var DAYS = ["일","월","화","수","목","금","토"];
+
+function fmt(n){ return Number(n).toLocaleString("ko-KR"); }
+function el(tag, attrs, html){ var e=document.createElement(tag); if(attrs){ for(var k in attrs){ if(k==="class") e.className=attrs[k]; else e.setAttribute(k, attrs[k]); } } if(html!=null) e.innerHTML=html; return e; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function link(it){ return it.no ? DM+"view?no="+it.no : DM+"search?keyword_log_flag=Y&search_text="+encodeURIComponent(it.q||it.name); }
+function d(a){ return new Date(a[0], a[1]-1, a[2]); }
+function md(a){ var x=d(a); return (a[1])+"/"+a[2]+"("+DAYS[x.getDay()]+")"; }
+
+var prog = {};
+var db = null, mode = "loading", readOnly = false;
+var early = [];
+var chains = {};
+
+/* ---------- 구매 렌더 ---------- */
+function renderBuy(){
+  ["A","B","C"].forEach(function(g){
+    var G = GROUPS[g], box = document.getElementById("grp-"+g);
+    var head = el("div",{class:"ghead"});
+    head.appendChild(el("div",{class:"head"}, "<h2>"+esc(G.title)+"</h2><p class=\"muted small\">"+esc(G.sub)+"</p>"));
+    head.appendChild(el("div",{class:"sum","data-sum":g}));
+    box.appendChild(head);
+    var list = el("div",{class:"items"});
+    list.appendChild(el("div",{class:"it hd","aria-hidden":"true"},"<span></span><span>품목</span><span style=\"text-align:right\">수량</span><span style=\"text-align:right\">예상 금액</span><span style=\"text-align:right\">실제 낸 금액</span><span></span>"));
+    ITEMS.filter(function(it){return it.g===g;}).forEach(function(it){
+      var row = el("div",{class:"it","data-row":it.id});
+      var tags = (it.tags||[]).map(function(t){ return "<span class=\"tag "+t+"\">"+TAGNAME[t]+"</span>"; }).join("");
+      var meta = [it.model ? "<span class=\"mono\">"+esc(it.model)+"</span>" : "", it.note ? esc(it.note) : ""].filter(Boolean).join(" · ");
+      row.innerHTML =
+        "<span class=\"cb\"><input type=\"checkbox\" id=\"buy-"+it.id+"\" data-id=\""+it.id+"\" aria-label=\""+esc(it.name)+" 구매함\"></span>"+
+        "<label class=\"nmw\" for=\"buy-"+it.id+"\"><span class=\"nm\">"+esc(it.name)+(it.qty>1?" <span class=\"muted mono\" style=\"font-weight:400;font-size:12.5px\">×"+it.qty+"</span>":"")+"</span>"+(meta?"<span class=\"mt\">"+meta+"</span>":"")+(tags?"<span class=\"tg\">"+tags+"</span>":"")+"</label>"+
+        "<span class=\"q\">"+it.qty+"</span>"+
+        "<span class=\"pr\">"+fmt(it.price)+"</span>"+
+        "<span class=\"ac\"><input type=\"text\" inputmode=\"numeric\" id=\"price-"+it.id+"\" class=\"price\" data-id=\""+it.id+"\" placeholder=\"낸 금액 입력\" aria-label=\""+esc(it.name)+" 실제 낸 금액\" autocomplete=\"off\"><a class=\"lk-m\" href=\""+link(it)+"\" target=\"_blank\" rel=\"noopener\">"+(it.no?"상품 보기":"검색")+" ↗</a></span>"+
+        "<a class=\"lk\" href=\""+link(it)+"\" target=\"_blank\" rel=\"noopener\">"+(it.no?"상품":"검색")+" ↗</a>";
+      list.appendChild(row);
+    });
+    G.fees.forEach(function(f){
+      list.appendChild(el("div",{class:"it fee"},"<span></span><span class=\"nm\">"+esc(f.name)+"</span><span class=\"pr\">"+fmt(f.price)+"</span><span></span>"));
+    });
+    var tot = el("div",{class:"it total"},"<span></span><span>예상 합계</span><span class=\"pr\" data-total=\""+g+"\"></span><span></span>");
+    list.appendChild(tot);
+    box.appendChild(list);
+    box.appendChild(el("p",{class:"small muted"}, esc(G.foot)));
+  });
+}
+
+/* ---------- 일정 렌더 ---------- */
+function currentWeek(){
+  var now = new Date(); now.setHours(12,0,0,0);
+  for(var i=0;i<WEEKS.length;i++){ var s=d(WEEKS[i].start), e=d(WEEKS[i].end); e.setHours(23,59,59); if(now>=s && now<=e) return WEEKS[i]; }
+  if(now < d(WEEKS[0].start)) return WEEKS[0];
+  return WEEKS[WEEKS.length-1];
+}
+function taskRow(t, prefix){
+  var id=t[0], text=t[1], par=t[2];
+  var lab = el("label",{class:"task","data-row":id});
+  lab.innerHTML = "<input type=\"checkbox\" id=\""+prefix+id+"\" data-id=\""+id+"\"><span class=\"tx\">"+esc(text)+(par?" <span class=\"tag par\">병행·여유</span>":"")+"</span>";
+  return lab;
+}
+function renderPlan(){
+  var cw = currentWeek();
+  var box = document.getElementById("weeks");
+  WEEKS.forEach(function(w){
+    var sec = el("div",{class:"week"+(w===cw?" current":"")});
+    var left = el("div",{class:"wl"});
+    left.innerHTML = "<span class=\"wn\">"+w.label+"</span><span class=\"wd\">"+md(w.start)+" – "+md(w.end)+"</span>"+(w===cw?"<span class=\"now\">이번 주</span>":"")+"<span class=\"cnt\" data-wcnt=\""+w.id+"\"></span>";
+    var right = el("div",{class:"wr"});
+    right.appendChild(el("h3",null,esc(w.title)));
+    right.appendChild(el("p",{class:"goal"},"<b>완료 기준</b> "+esc(w.goal)));
+    var tl = el("div",{class:"tasks"});
+    w.tasks.forEach(function(t){ tl.appendChild(taskRow(t,"plan-")); });
+    right.appendChild(tl);
+    sec.appendChild(left); sec.appendChild(right);
+    box.appendChild(sec);
+  });
+  document.getElementById("h-week-title").textContent = cw.label+" · "+cw.title+" ("+md(cw.start)+" – "+md(cw.end)+")";
+  document.getElementById("h-week-goal").innerHTML = "<b>완료 기준</b> "+esc(cw.goal);
+  var ht = document.getElementById("h-week-tasks");
+  cw.tasks.forEach(function(t){ ht.appendChild(taskRow(t,"home-")); });
+}
+
+/* ---------- 상태 반영 ---------- */
+function isDone(id){ return !!(prog[id] && prog[id].done); }
+function applyState(){
+  Array.prototype.forEach.call(document.querySelectorAll("input[type=checkbox][data-id]"), function(cb){
+    cb.checked = isDone(cb.dataset.id);
+    cb.disabled = readOnly;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-row]"), function(r){
+    r.classList.toggle("done", isDone(r.dataset.row));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("input.price[data-id]"), function(inp){
+    inp.disabled = readOnly;
+    if(document.activeElement === inp) return;
+    var p = prog[inp.dataset.id] && prog[inp.dataset.id].price;
+    inp.value = (typeof p === "number") ? fmt(p) : "";
+  });
+  var buyDone=0;
+  ["A","B","C"].forEach(function(g){
+    var its = ITEMS.filter(function(it){return it.g===g;});
+    var exp = its.reduce(function(s,it){return s+it.price;},0) + GROUPS[g].fees.reduce(function(s,f){return s+f.price;},0);
+    var done = its.filter(function(it){return isDone(it.id);}).length;
+    buyDone += done;
+    var actual = 0, entered = 0;
+    its.forEach(function(it){ var p = prog[it.id] && prog[it.id].price; if(typeof p==="number"){ actual+=p; entered++; } });
+    var sum = document.querySelector("[data-sum='"+g+"']");
+    sum.innerHTML = "<span>구매 <b>"+done+" / "+its.length+"</b></span><span>예상 <b>"+fmt(exp)+"원</b></span>"+(entered?"<span>입력한 실제 금액 <b>"+fmt(actual)+"원</b></span>":"");
+    document.querySelector("[data-total='"+g+"']").textContent = fmt(exp);
+  });
+  var buyTotal = ITEMS.length;
+  document.getElementById("h-buy").textContent = buyDone+" / "+buyTotal;
+  document.getElementById("h-buy-bar").style.width = (buyTotal?Math.round(buyDone/buyTotal*100):0)+"%";
+  var pDone=0, pTotal=0;
+  WEEKS.forEach(function(w){
+    var c = w.tasks.filter(function(t){return isDone(t[0]);}).length;
+    pDone += c; pTotal += w.tasks.length;
+    var n = document.querySelector("[data-wcnt='"+w.id+"']");
+    if(n) n.textContent = c+" / "+w.tasks.length+" 완료";
+  });
+  document.getElementById("h-plan").textContent = pDone+" / "+pTotal;
+  document.getElementById("h-plan-bar").style.width = (pTotal?Math.round(pDone/pTotal*100):0)+"%";
+}
+
+/* ---------- 저장 ---------- */
+var STATUS = {
+  loading:"진행 상황 불러오는 중",
+  ok:"체크한 내용이 저장됩니다",
+  local:"이 브라우저에만 저장됩니다",
+  slow:"저장소 응답을 기다리는 중입니다",
+  err:"저장하지 못했습니다. 잠시 뒤 다시 체크해 주세요",
+  ro:"이 보기에서는 체크를 저장할 수 없습니다"
+};
+function setStatus(s){
+  var st=document.getElementById("status"); st.dataset.s=s;
+  document.getElementById("status-text").textContent=STATUS[s];
+}
+function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(prog)); }catch(e){} }
+function write(id){
+  var body = Object.assign({}, prog[id]);
+  chains[id] = (chains[id]||Promise.resolve()).then(function(){
+    return db.doc("progress/"+id).set(body);
+  }).catch(function(err){
+    if(err && err.code==="invalid_argument"){ readOnly=true; setStatus("ro"); applyState(); }
+    else setStatus("err");
+  });
+}
+function save(id, patch){
+  if(readOnly) return;
+  var cur = Object.assign({}, prog[id]||{});
+  Object.keys(patch).forEach(function(k){ if(patch[k]===undefined) delete cur[k]; else cur[k]=patch[k]; });
+  cur.at = new Date().toISOString();
+  prog[id] = cur;
+  applyState();
+  if(mode==="db") write(id);
+  else if(mode==="local") saveLocal();
+  else if(early.indexOf(id)<0) early.push(id);
+}
+
+document.addEventListener("change", function(e){
+  var t = e.target;
+  if(t.matches && t.matches("input[type=checkbox][data-id]")){ save(t.dataset.id, {done:t.checked}); }
+  else if(t.matches && t.matches("input.price[data-id]")){
+    var v = t.value.replace(/[^0-9]/g,"");
+    var old = prog[t.dataset.id] && prog[t.dataset.id].price;
+    var nv = v ? Number(v) : undefined;
+    if(nv !== old) save(t.dataset.id, {price:nv});
+    else applyState();
+  }
+});
+document.addEventListener("focusout", function(e){
+  if(e.target.matches && e.target.matches("input.price[data-id]")) setTimeout(applyState, 0);
+});
+document.addEventListener("keydown", function(e){
+  if(e.key==="Enter" && e.target.matches && e.target.matches("input.price[data-id]")) e.target.blur();
+});
+
+/* ---------- 보기 전환 ---------- */
+var VIEWS = ["home","buy","plan","design","test","ref"];
+function route(scroll){
+  var h = (location.hash||"").replace("#","");
+  var v = VIEWS.indexOf(h)>=0 ? h : "home";
+  VIEWS.forEach(function(x){ document.getElementById("view-"+x).hidden = (x!==v); });
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs a"), function(a){
+    if(a.dataset.v===v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+  });
+  if(scroll) window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", function(){ route(true); });
+
+/* ---------- 시작 ---------- */
+async function init(){
+  renderBuy(); renderPlan(); applyState(); route(false);
+  var ns = null;
+  try{ ns = (window.claude && typeof window.claude.use==="function") ? await window.claude.use("db") : null; }catch(e){ ns = null; }
+  if(!ns){
+    mode = "local";
+    try{ var raw = localStorage.getItem(KEY); var saved = raw ? JSON.parse(raw) : {}; prog = Object.assign(saved||{}, prog); }catch(e){}
+    if(early.length) saveLocal();
+    early = [];
+    setStatus("local"); applyState();
+    return;
+  }
+  db = ns; mode = "db";
+  early.forEach(write); early = [];
+  setStatus("loading");
+  var timer = setTimeout(function(){ setStatus("slow"); }, 10000);
+  db.collection("progress").onSnapshot(function(snap){
+    var next = {};
+    snap.docs.forEach(function(doc){ var v = doc.data(); if(v) next[doc.id] = v; });
+    prog = next;
+    applyState();
+    if(!snap.metadata.fromCache){ clearTimeout(timer); if(!readOnly) setStatus("ok"); }
+  }, function(err){
+    clearTimeout(timer);
+    setStatus("err");
+  });
+}
+init();
+})();
+</script>
