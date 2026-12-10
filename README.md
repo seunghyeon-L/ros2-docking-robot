@@ -45,7 +45,7 @@
 | 전원 배선 | **12/9 확정** (퓨즈 맨 앞, 배터리 전압 측정 추가, 모터 귀환선과 신호 GND 분리). 실물 측정은 아직 |
 | Pi 5 | 빌린 것. **우리 microSD(Patriot EP 64GB)와 우리 쿨러를 씀.** 원래 저장장치는 건드리지 않음. **12/10 microSD 굽기 완료**(데스크탑, Imager 2.0.12, Ubuntu Server 24.04.5, 맞춤 설정 확인, A단계). Pi 첫 부팅은 아직 |
 | 작업 컴퓨터 | 노트북 USB-A 포트가 빡빡해서 **앞으로 데스크탑에서 진행** |
-| 데스크탑 리눅스 | **12/10 결정: 지금 WSL2(Ubuntu 24.04), 컴퓨터 앞에 있을 때 듀얼부팅도.** micro-ROS 펌웨어는 Windows에서 빌드가 안 되고, 원격으로는 듀얼부팅을 못 해서. **12/10 WSL2 설치 완료**(WSL 3.0.5, Ubuntu-24.04, 재부팅 없이). 순서는 D-0, 환경 메모는 20-4. 듀얼부팅은 아직 |
+| 데스크탑 리눅스 | **12/10 결정: 지금 WSL2(Ubuntu 24.04), 컴퓨터 앞에 있을 때 듀얼부팅도.** micro-ROS 펌웨어는 Windows에서 빌드가 안 되고, 원격으로는 듀얼부팅을 못 해서. **12/10 WSL2 설치 완료**(WSL 3.0.5, Ubuntu-24.04, 재부팅 없이). **12/11 WSL에 ROS 2 Jazzy(desktop + SLAM·Nav2) 설치, 노드 통신 시험 통과.** 순서는 D-0, 환경 메모는 20-4. 듀얼부팅은 아직 |
 | 데스크탑 | **12/10 실물 확인: RTX 4070 SUPER 12GB** (이전 문서의 "RTX 4060 Ti 16GB"는 틀림), RAM 64GB, i5-13600K, Windows 11 Home, C: 953GB 중 403GB 남음. Ubuntu 파티션 없음(듀얼부팅 안 함). 빠른 시작 꺼짐 |
 | ESP32 펌웨어 | **12/10:** PlatformIO판 `project/sw/esp32_pio/`로 옮김. micro-ROS를 뺀 점검용 빌드는 Windows에서 성공. micro-ROS가 들어간 빌드는 Windows에서 안 돼서 **WSL2 Ubuntu에서 빌드 성공**(Jazzy, 경고 0, F-1). 아직 업로드·실물 시험 안 함 |
 | 퍼지 제어기 | `project/sw/fuzzy_docking.py` 있음. 2D 시뮬레이션만 함 |
@@ -710,6 +710,8 @@ rviz2      # Fixed Frame을 laser(또는 드라이버의 frame_id)로, Add → L
   ```
   - WSL 쪽 복사본은 빌드용입니다. **Windows 쪽과 동시에 고치지 않고**, Windows에서 고친 뒤 WSL에서 `git pull`로 맞춥니다.
   - 빌드는 WSL 안의 폴더(`~/work/...`)에서 합니다. `/mnt/c/...`에서 바로 빌드하면 파일이 많아 느릴 수 있습니다(미확인).
+- **12/11 WSL에 ROS 2 Jazzy 설치 완료** (사용자: "ROS 2는 여기서 깔면 안 돼?"). C-1과 같은 공식 방법(ros2-apt-source) + D-4 패키지: `ros-jazzy-desktop ros-dev-tools ros-jazzy-slam-toolbox ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-twist-mux python3-serial`, `rosdep init/update`. `~/.bashrc`에 `source /opt/ros/jazzy/setup.bash`, `ROS_DOMAIN_ID=17`. 패키지 385개, **talker → listener 5개 다 받음**(같은 WSL 안). WSLg 준비됨(DISPLAY=:0) → `rviz2` 창은 아직 안 띄워 봄(미확인). 설치 뒤 WSL 디스크 사용 9.7GB.
+  - **WSL에서 아직 안 되는 것(미확인 포함):** ① Pi와 같은 ROS 2 네트워크: WSL2 기본(NAT) 네트워크는 다른 기기를 자동으로 찾는 멀티캐스트가 막힐 가능성이 큼. Windows의 `.wslconfig`에 `networkingMode=mirrored`(미러 모드, Microsoft 문서상 멀티캐스트 지원)와 방화벽 허용으로 될 수도 있음 → Pi가 켜지면 시험, 안 되면 듀얼부팅 쪽 ② ESP32·라이다 USB를 WSL에서 쓰기: `usbipd-win` 필요
 - 그다음 F-1의 Ubuntu 설치 명령으로 PlatformIO를 깔고 `pio run -e esp32dev`로 micro-ROS까지 빌드합니다. ESP32 업로드 방법(usbipd-win, 또는 WSL에서 만든 파일을 Windows에서 올리기)은 ESP32를 꽂을 때 정합니다.
 
 ### D단계: 데스크탑 Ubuntu 24.04 듀얼부팅
@@ -1363,7 +1365,8 @@ ros2-docking-robot/
 | 18 | 사용자: 영어로 답한 것 지적 → "80% 이상 영어면 한국어로 말하게 훅을 만들어" | 데스크탑 전역 Stop 훅 `C:/Users/user/.claude/hooks/korean-guard.js` 추가(저장소 밖, 노트북에는 없음). 턴 전체나 마지막 답이 단어 기준 80% 이상 영어면 다시 쓰게 함. 실제 발동 확인 |
 | 19 | **4장 전원 배선 0~7단계 측정(멀티미터 SMG M300)** | 0: 배터리 10.66V · 1: 충전기 가운데 + (12.59V) · 2: 퓨즈 뒤 L1 10.67V · 3: 충전 구멍 10.8V(충전기 꽂힌 채 재서 11.15V였던 것, L3–L4 짧은 선 덜 물림을 잡음) · 4: 스위치 끔 0.00 / 켬 10.8V · 5: XL4016 출고 10.8V(최대) → **5.97V로 맞춤** · 6: XL4016 OUT−–IN− ≈0Ω · 7: DFR0884 USB 두 구멍 **5.09V**. 처음에 M300 슬라이드 스위치를 몰라 "1"(범위 넘음)이 뜸 → 4-3에 M300 사용법 추가. **8단계(분압 저항)는 아직** |
 | 20 | 사용자: "최종 작품을 3D로 만들어 줘. 배선을 어떻게 해야 편한지 보게. 제품은 디바이스마트에서 찾아보고" | 디바이스마트 상품 페이지 9개 + 상세 설명 5개 + 상세 그림 4장을 **10초 간격**으로 받아 크기 확인(라이다 55.6×55.6×41.3mm, TB6612 21×21, 쉴드 78×52.5, 스탠드오프 30mm, 배터리 18650×3, 프레임·모터는 상세 그림 비율로 추정). **`project/robot_3d/index.html`** 작성: three.js 3D(돌리기, 층 벌리기, 부품·선 누르면 설명), 배선 목록 30줄과 상태(연결함 12 / 납땜 필요 / 남음 / 결정 대기), 배치 이유, 미확인 목록. 별도 검토자가 README 4·5장과 대조 → 불일치 1건(보조 바퀴 포함 여부를 확정처럼 씀) 고침. claude.ai 아티팩트로도 게시(사용자 본인만 보임) |
-| 21 | 사용자: "배송이 안 돼서 2개쯤 바꿨는데 인수인계 받았니?" | 저장소에는 와이어 스트리퍼 1건만 기록 → 나머지 미확인(20-3) |
+| 21 | 사용자: "배송이 안 돼서 2개쯤 바꿨는데 인수인계 받았니?" → 이어서 "바꾼 물품 없어" | 바꾼 물품 없음으로 정리(20-3), 3D 페이지 미확인 목록에서도 뺌 |
+| 22 | 사용자: "ROS 2는 지금 여기서 깔면 안 돼?" | WSL에 ROS 2 Jazzy desktop + SLAM·Nav2 설치(D-0), talker/listener 통과. Pi와의 네트워크 통신·RViz 창·USB는 미확인 |
 
 ### 20-3. 아직 열린 일 (12/10 기준)
 
@@ -1376,7 +1379,7 @@ ros2-docking-robot/
 | Isaac Sim 하루 시험 | 데스크탑 VRAM 12GB < 공식 최소 16GB(12/10 확인). 공식 OS 목록에 WSL은 없어서 듀얼부팅 Ubuntu 또는 Windows에서 시험 |
 | ROS 2 패키지(V자 인식, 퍼지 노드, 정책 노드, 조이스틱 브리지), 학습 코드 | 아직 없음 (17장 예정 위치) |
 | 와이어 스트리퍼 대체품(IWISS FSA-0626) | **12/10 도착 확인**(사용자: "와이어 스트리퍼랑 리드 커터 둘 다 있어"). 실제 모델은 미확인 |
-| 배송 문제로 바꾼 물품 | 사용자(12/11): "중간에 배송이 안 돼서 2개쯤 바꿨다". 저장소 기록에는 와이어 스트리퍼(단종 → FSA-0626) 1건만 있음. **나머지는 미확인** → 어떤 물품을 무엇으로 바꿨는지 사용자에게 받아 3장 표에 반영. 실물이 장바구니 이름과 다르게 보인 것: 퓨즈홀더 몸통 색(장바구니 "빨강", 실물 반투명 흰색), DFR0884 봉투 속 실물 라벨 "YJ-24120503", 출처 모를 패널형 DC 잭 |
+| 배송 문제로 바꾼 물품 | **없음**(사용자 12/11 확인: "바꾼 물품 없어"). 3장 부품 표가 실제 구매와 같음. 와이어 스트리퍼 대체(FSA-0626)는 주문 전 장바구니 단계의 일. 실물이 장바구니 이름과 다르게 보인 것(퓨즈홀더 몸통 반투명 흰색, DFR0884 실물 라벨 "YJ-24120503", 출처 모를 패널형 DC 잭)은 같은 상품의 실제 모습으로 봄 |
 | 과목 14주차 과제 | 1·2차시 PDF는 만들어 둠(마감 12/9), 3차시 PPT는 보드 사진 없음. **제출 여부 미확인**. 과제 파일은 노트북 `course/`에만 있음 |
 | 과목 최종 발표 | 15주차(12/21 무렵), 과제 잠금 12/19 |
 | 첫 커밋 기록의 사용자 학번·이름 | 파일에서는 지웠고 기록에만 남음(비공개). 기록 다시 쓰기는 사용자가 원할 때만 |
@@ -1387,7 +1390,7 @@ ros2-docking-robot/
 - **데스크탑 (12/10 확인):** i5-13600K, RAM 64GB, **RTX 4070 SUPER 12GB**(이전 기록의 "4060 Ti 16GB"는 틀림), Windows 11 Home(빌드 26300), C: 953GB 중 약 400GB 남음(WSL 설치 전 기준). 빠른 시작 꺼짐, 하이퍼바이저·가상 머신 플랫폼 켜짐. Ubuntu 듀얼부팅은 아직 안 함.
   - **원격 접속:** Chrome 원격 데스크톱(서비스 `chromoting`, 자동 시작). Sunshine 서비스도 있음. Windows 원격 데스크톱(TermService)은 Home이라 꺼져 있음. 재부팅해도 Chrome 원격 데스크톱으로 다시 들어올 수 있음(서비스 설정 기준, 실제 재부팅 시험은 안 함).
   - **Windows 쪽:** 저장소 `C:\Users\user\ros2-docking-robot`. PowerShell 5.1 + Git Bash. PlatformIO 6.2.0(`C:\Users\user\.venvs\pio`) + CMake 3.31.10 — Windows에서는 점검용 빌드(`check_no_microros`)만 됨. Raspberry Pi Imager 2.0.12.
-  - **WSL2:** WSL 3.0.5, 커널 6.18.58.1-1, 배포판 `Ubuntu-24.04`(기본, 버전 2). Ubuntu 계정은 사용자가 만듦(`sudo` 가능). CMake 3.28.3, Python 3.12.3, git 2.43.0, PlatformIO 6.2.0(**`~/.platformio/penv`**, 위치 이유는 F-1).
+  - **WSL2:** WSL 3.0.5, 커널 6.18.58.1-1, 배포판 `Ubuntu-24.04`(기본, 버전 2). Ubuntu 계정은 사용자가 만듦(`sudo` 가능). CMake 3.28.3, Python 3.12.3, git 2.43.0, PlatformIO 6.2.0(**`~/.platformio/penv`**, 위치 이유는 F-1). **ROS 2 Jazzy**(desktop + SLAM·Nav2, 12/11, `~/.bashrc`에 source·`ROS_DOMAIN_ID=17`). Claude가 WSL에서 ROS 명령을 돌릴 때는 비대화형이라 `~/.bashrc`가 안 읽힐 수 있으니 스크립트 안에서 `source /opt/ros/jazzy/setup.bash`를 직접 부름.
   - **WSL 복사본 `~/work/ros2-docking-robot`:** `origin`이 GitHub가 아니라 **Windows 쪽 폴더**(`/mnt/c/Users/user/ros2-docking-robot`)입니다. 그래서 **고치고 커밋·푸시는 Windows 쪽에서**, WSL에서는 `git -c safe.directory='*' pull`로 받아서 빌드만 합니다. 두 쪽을 동시에 고치지 않습니다. 빌드 로그는 `~/work/build_esp32dev.log`.
     - Windows 쪽에서 `git pull --rebase`로 다른 컴퓨터 커밋과 합치면 커밋 해시가 바뀌어 WSL의 `git pull`이 "divergent branches"로 거부합니다(12/10 겪음). WSL 복사본엔 자기 작업이 없으니, **코드가 같은지 확인한 뒤** `git fetch && git reset --hard origin/main`으로 맞춥니다(12/10엔 `project/` 코드가 합친 뒤 커밋과 같은지 비교하고 맞춤).
   - **Claude가 WSL에서 관리자 명령을 쓸 때:** `wsl -d Ubuntu-24.04 -u root -- 명령`(비밀번호를 쓰지 않는 WSL 기능). 사용자 비밀번호는 입력하지 않습니다.
