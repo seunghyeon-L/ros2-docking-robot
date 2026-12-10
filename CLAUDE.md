@@ -7,7 +7,8 @@ GitHub 비공개 저장소 `seunghyeon-L/ros2-docking-robot`이고, 12/9부터�
 
 - 설계의 근거와 원본: `project/자율도킹로봇_프로젝트_정리.md`
 - 전원 배선(12/9 확정): `project/전원배선_순서.md`, 계산 근거 `project/sim/`
-- 코드: `project/sw/` (ESP32 펌웨어 초안, 퍼지 제어기, 시뮬레이션)
+- 코드: `project/sw/` (ESP32 펌웨어 PlatformIO판 `esp32_pio/`, 첫 초안, 퍼지 제어기, 시뮬레이션)
+- 데스크탑(12/10~): Windows 저장소 + **WSL2 Ubuntu 24.04**의 빌드용 복사본. micro-ROS 펌웨어 빌드는 WSL에서만 된다. 고치고 커밋·푸시는 Windows 쪽, WSL은 `git pull` 후 빌드. 명령과 주의점은 README 20-4.
 - 고전 도킹 기준선은 퍼지 제어(규칙 15개)다(11/15 결정).
 - **GitHub에 없는 것:** 과목 과제(`course/`), 구매 서류(`submit/`), 이전 인수인계 문서(`인수인계_로컬_README_*.md`)는 개인정보 때문에 `.gitignore`로 뺐다. 노트북(`C:\Users\lee60\Embedded_DockingRobot\`)에만 있다. 과목 자동화 메모(Canvas API, 디바이스마트 자동화, PPT 생성)는 그 인수인계 문서에 있다.
 

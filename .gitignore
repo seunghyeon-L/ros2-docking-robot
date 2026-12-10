@@ -31,3 +31,6 @@ rosbag*/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Claude 도구(oh-my-claudecode) 상태 폴더. 컴퓨터마다 따로 생기고 로컬 경로가 들어감 (12/10 추가)
+.omc/
