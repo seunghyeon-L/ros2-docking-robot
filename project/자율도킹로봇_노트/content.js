@@ -339,7 +339,7 @@ PAGES.push({
 <tr><td><b>실행 (ESP32)</b></td><td>ESP32, 터미널 쉴드, TB6612, 엔코더 모터 2, IMU, 도킹 접점</td><td>그 속도를 내도록 모터 출력을 1초 100번 조절, 회전 측정, 도킹 감지, 워치독</td></tr>
 <tr><td><b>전원</b></td><td>3S 배터리, 스위치, 퓨즈, 5V·6V 강압 모듈, 레버 커넥터</td><td>알맞은 전압 공급</td></tr>
 <tr><td><b>차체</b></td><td>2WD 프레임 2장, M3 30mm 스탠드오프 2개 이어 약 60mm</td><td>2층 몸통</td></tr>
-<tr><td><b>로봇 밖</b></td><td>노트북, 데스크탑(RTX 4060 Ti 16GB), 아두이노 조이스틱</td><td>화면 보기, 조종과 개입, 학습</td></tr>
+<tr><td><b>로봇 밖</b></td><td>노트북, 데스크탑(RTX 4070 SUPER 12GB, 12/10 실물 확인으로 정정), 아두이노 조이스틱</td><td>화면 보기, 조종과 개입, 학습</td></tr>
 </tbody></table></div>
 <div class="why">Pi와 ESP32를 나누는 이유: Pi의 리눅스는 실시간 운영체제가 아니라 수십 ms씩 멈칫할 수 있다. 정확한 타이밍이 필요한 모터는 ESP32가 맡고, Pi가 멈춰도 ESP32가 모터를 세운다.</div>` },
     { h: "2. 연결 구조", html: `
@@ -441,7 +441,7 @@ PAGES.push({
 <tbody>
 <tr><td><b>ESP32</b></td><td>FreeRTOS</td><td>엔코더 인터럽트, 100Hz 모터 PID, IMU, 워치독, micro-ROS(시리얼)</td></tr>
 <tr><td><b>Pi 5</b></td><td>Ubuntu Server 24.04 LTS 64비트</td><td>ROS 2 Jazzy, micro-ROS 에이전트, rplidar_ros, SLAM, Nav2, V자 인식, 퍼지 도킹, 정책 실행, rosbag</td></tr>
-<tr><td><b>데스크탑</b></td><td>Ubuntu 24.04 듀얼부팅</td><td>ROS 2 Jazzy, Isaac Sim / Lab, PyTorch 학습. Gazebo는 대체용</td></tr>
+<tr><td><b>데스크탑</b></td><td>Ubuntu 24.04 (12/10 결정: 지금 WSL2, 컴퓨터 앞에서 듀얼부팅도)</td><td>ROS 2 Jazzy, Isaac Sim / Lab, PyTorch 학습. Gazebo는 대체용</td></tr>
 <tr><td><b>노트북</b></td><td>Windows</td><td>12/9부터 거의 안 씀(USB-A 포트 문제). Pi Imager·SSH·화면 보기·조이스틱 조종기 연결은 <b>데스크탑</b>에서 한다</td></tr>
 </tbody></table></div>
 <div class="why"><b>Pi에 Ubuntu Server:</b> ROS 2 Jazzy가 공식 지원하고, 데스크탑과 버전이 같아 Wi-Fi 통신 문제가 적다. Raspberry Pi OS는 ROS 2 공식 패키지가 없다. 우리 microSD에 설치해 빌린 Pi의 원래 저장장치를 건드리지 않는다(Pi 5는 기본 설정에서 microSD로 먼저 부팅).</div>` },
@@ -572,7 +572,7 @@ PAGES.push({
 <div class="scroller"><table>
 <thead><tr><th>위험</th><th>대비</th></tr></thead>
 <tbody>
-<tr><td>4060 Ti가 Isaac 공식 최소 사양(RTX 4080) 아래</td><td>메모리 16GB는 충족, 장면이 단순함. 1주차에 검사, 안 되면 Gazebo</td></tr>
+<tr><td>데스크탑 그래픽카드가 Isaac 공식 최소 사양(RTX 4080, VRAM 16GB) 아래</td><td>12/10 정정: 실제는 RTX 4070 SUPER 12GB라 VRAM도 최소보다 적음. 장면이 단순해서 돌 수도 있음(미확인). 하루 시험해 보고, 안 되면 대체</td></tr>
 <tr><td>Windows에서 Isaac·ROS 2 연동</td><td>Ubuntu 24.04 듀얼부팅</td></tr>
 <tr><td>일정</td><td>필수와 여유를 나눔. 부품 대기 기간에 시뮬레이션 완료</td></tr>
 <tr><td>시뮬레이션 정책이 너무 잘되거나 크게 무너짐</td><td>어느 쪽이든 "어디서 무엇이 강한지"로 해석</td></tr>

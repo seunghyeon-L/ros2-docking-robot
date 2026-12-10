@@ -45,11 +45,12 @@
 | 전원 배선 | **12/9 확정** (퓨즈 맨 앞, 배터리 전압 측정 추가, 모터 귀환선과 신호 GND 분리). 실물 측정은 아직 |
 | Pi 5 | 빌린 것. **우리 microSD(Patriot EP 64GB)와 우리 쿨러를 씀.** 원래 저장장치는 건드리지 않음. microSD는 아직 못 구움(노트북 USB-A 포트가 빡빡해서 중단 → 데스크탑에서 구울 예정) |
 | 작업 컴퓨터 | 노트북 USB-A 포트가 빡빡해서 **앞으로 데스크탑에서 진행** |
-| 데스크탑 | RTX 4060 Ti 16GB. Ubuntu 24.04 듀얼부팅 **진행 여부 미확인** |
+| 데스크탑 리눅스 | **12/10 결정: 지금 WSL2(Ubuntu 24.04), 컴퓨터 앞에 있을 때 듀얼부팅도.** micro-ROS 펌웨어는 Windows에서 빌드가 안 되고, 원격으로는 듀얼부팅을 못 해서. 설치는 D-0 |
+| 데스크탑 | **12/10 실물 확인: RTX 4070 SUPER 12GB** (이전 문서의 "RTX 4060 Ti 16GB"는 틀림), RAM 64GB, i5-13600K, Windows 11 Home, C: 953GB 중 403GB 남음. Ubuntu 파티션 없음(듀얼부팅 안 함). 빠른 시작 꺼짐 |
 | ESP32 펌웨어 | **12/10:** PlatformIO판 `project/sw/esp32_pio/`로 옮김. micro-ROS를 뺀 점검용 빌드는 Windows에서 성공. **micro-ROS가 들어간 빌드는 Windows에서 안 돼서 Ubuntu에서 해야 함**(F-1). 아직 업로드 안 함 |
 | 퍼지 제어기 | `project/sw/fuzzy_docking.py` 있음. 2D 시뮬레이션만 함 |
 | 학습 코드 | **아직 없음** |
-| 시뮬레이터 | **원래 결정: Isaac Sim, 4060 Ti에서 버거우면 Gazebo**(설계 상세본 4장). 일정이 밀려 다른 대안(직접 만든 2D)을 쓸지 **사용자 결정 대기** (13장) |
+| 시뮬레이터 | **원래 결정: Isaac Sim, 데스크탑에서 버거우면 Gazebo**(설계 상세본 4장). 12/10 확인: 데스크탑 VRAM 12GB는 Isaac Sim 최소 사양(16GB)보다 적음(E단계). 일정이 밀려 다른 대안(직접 만든 2D)을 쓸지 **사용자 결정 대기** (13장) |
 
 ### 0-2. 남은 시간
 
@@ -172,6 +173,7 @@
 | 12/9 | 전원 배선 확정(퓨즈 맨 앞, 배터리 전압 측정, 모터 귀환선과 신호 기준선 분리) | 사용자가 계산해서 정하라고 맡김. 근거는 4장 |
 | 12/9 | 앞으로 데스크탑에서 작업, 이 저장소로 관리 | 노트북 USB-A 포트 문제, 데스크탑에서 설정할 것이 많음 |
 | 12/10 | ESP32 상태 토픽 `/esp32_status` 넣기. 정지 방식·폭주 감지·감시 위치는 이 토픽으로 직접 보며 정함 | USB 시리얼은 micro-ROS 통로라 로그를 못 찍음. F-5 정지 시험을 토픽으로 확인 |
+| 12/10 | 데스크탑 리눅스: **지금 WSL2, 컴퓨터 앞에 있을 때 듀얼부팅** | micro-ROS 빌드가 Windows에서 안 됨(F-1). 원격으로는 듀얼부팅 불가. "앞으로 임베디드를 하려면 리눅스에 익숙해져야 함"(사용자) |
 
 - **아직 정하지 않은 것**은 13장에 있습니다. 표에 없는 것을 "결정"처럼 읽지 마세요. 이 README의 일정·추천·제안(예: 2D 시뮬레이터, 횟수 축소, 데이터 형식, 모델 크기)은 **제안**입니다.
 
@@ -183,7 +185,7 @@
 
 | 기기 | 운영체제 | 하는 일 |
 |---|---|---|
-| **데스크탑** (RTX 4060 Ti 16GB) | Windows + **Ubuntu 24.04 (듀얼부팅 예정)** | 시뮬레이션, 학습(PyTorch), RViz 화면, 조이스틱 조종기 연결, 펌웨어 빌드, 이 저장소 관리 |
+| **데스크탑** (RTX 4070 SUPER 12GB, RAM 64GB) | Windows + **Ubuntu 24.04 (12/10부터 WSL2, 듀얼부팅 예정)** | 시뮬레이션, 학습(PyTorch), RViz 화면, 조이스틱 조종기 연결, 펌웨어 빌드, 이 저장소 관리 |
 | **Raspberry Pi 5** (8GB, 빌림, 로봇 위) | **Ubuntu Server 24.04 LTS 64비트** (우리 microSD) | ROS 2 Jazzy, 라이다 드라이버, SLAM, Nav2, V자 인식, 퍼지 도킹, 정책 실행, micro-ROS 에이전트, rosbag 기록 |
 | **ESP32 DevKitC** (WROOM-32D, 로봇 위) | FreeRTOS (Arduino 프레임워크) | 엔코더(PCNT), 100Hz 바퀴 속도 제어, IMU, 도킹 접점, 배터리 전압, 워치독, micro-ROS 클라이언트 |
 | 노트북 (Windows) | Windows | 보조. 이제 거의 안 씀 |
@@ -665,6 +667,29 @@ rviz2      # Fixed Frame을 laser(또는 드라이버의 frame_id)로, Add → L
   ros2 run nav2_map_server map_saver_cli -f ~/maps/room
   ```
 
+### D-0. WSL2 Ubuntu (12/10 결정: 지금 WSL2, 컴퓨터 앞에 있을 때 듀얼부팅)
+
+- **WSL2**는 Windows 안에서 도는 진짜 Ubuntu입니다. 리눅스 명령어 연습, micro-ROS 펌웨어 빌드(F단계), ROS 2 명령줄 도구에 씁니다.
+- **듀얼부팅(아래 D-1~)이 여전히 필요한 일:**
+  - Isaac Sim: 공식 요구사항의 OS 목록은 Ubuntu와 Windows뿐이고 WSL은 없음.
+  - Pi와 ROS 2 통신·RViz: WSL2 기본 네트워크에서는 다른 기기를 자동으로 찾는 기능(멀티캐스트)이 막힐 수 있음(미확인).
+  - USB 장치(ESP32, 조이스틱 우노) 직접 연결: WSL2에는 별도 도구(usbipd-win)가 필요함.
+- **설치** (Windows PowerShell, 이 데스크탑은 하이퍼바이저가 이미 켜져 있어 가상화 조건은 맞음, 12/10 확인):
+  ```powershell
+  wsl --install -d Ubuntu-24.04 --no-launch
+  ```
+  관리자 권한 창이 뜨면 허용 → **재부팅**. 재부팅하면 원격 연결과 Claude 창이 끊깁니다. 다시 접속해 Claude를 열고 세션을 이어 가면 됩니다.
+- **재부팅 후:** 시작 메뉴 → "Ubuntu 24.04" 실행 → **사용자 이름·비밀번호를 직접 정함**(Claude는 대신 입력하지 않음. `sudo` 쓸 때 필요).
+- **첫 설정** (Ubuntu 창에서):
+  ```bash
+  sudo apt update && sudo apt full-upgrade -y
+  sudo apt install -y git cmake python3-venv build-essential
+  mkdir -p ~/work && git clone /mnt/c/Users/user/ros2-docking-robot ~/work/ros2-docking-robot   # GitHub 로그인 없이 Windows 쪽 저장소를 복사
+  ```
+  - WSL 쪽 복사본은 빌드용입니다. **Windows 쪽과 동시에 고치지 않고**, Windows에서 고친 뒤 WSL에서 `git pull`로 맞춥니다.
+  - 빌드는 WSL 안의 폴더(`~/work/...`)에서 합니다. `/mnt/c/...`에서 바로 빌드하면 파일이 많아 느릴 수 있습니다(미확인).
+- 그다음 F-1의 Ubuntu 설치 명령으로 PlatformIO를 깔고 `pio run -e esp32dev`로 micro-ROS까지 빌드합니다. ESP32 업로드 방법(usbipd-win, 또는 WSL에서 만든 파일을 Windows에서 올리기)은 ESP32를 꽂을 때 정합니다.
+
 ### D단계: 데스크탑 Ubuntu 24.04 듀얼부팅
 
 > Windows는 그대로 두고 Ubuntu를 옆에 설치합니다. **잘못하면 데이터가 지워질 수 있으니 순서를 지킵니다.**
@@ -689,9 +714,9 @@ rviz2      # Fixed Frame을 laser(또는 드라이버의 frame_id)로, Add → L
 ```bash
 sudo apt update && sudo apt full-upgrade -y
 ubuntu-drivers list
-sudo apt install -y nvidia-driver-580      # 12/9 웹 검색에서 Isaac Sim 5.1 문서가 580 계열을 시험 버전으로 적었다고 나옴(공식 페이지 직접 확인 전, 미확인)
+sudo apt install -y nvidia-driver-580      # 12/10 공식 요구사항 페이지 확인: Isaac Sim 5.1의 Linux 드라이버 기준은 580.65.06
 sudo reboot
-nvidia-smi                                  # GPU 이름(RTX 4060 Ti), 드라이버 버전, 16GB 확인
+nvidia-smi                                  # GPU 이름(RTX 4070 SUPER), 드라이버 버전, 12GB 확인
 ```
 
 - 12/9 웹 검색에서 NVIDIA 포럼에 **590/595 계열 드라이버에서 Isaac Sim이 튕긴다**는 사용자 보고가 보였습니다(공식 발표 아님). 그래서 580 계열을 제안합니다. 설치 전에 공식 요구사항 페이지를 다시 확인합니다.
@@ -715,13 +740,13 @@ gh repo clone seunghyeon-L/ros2-docking-robot
 
 ### E단계: 시뮬레이터 결정과 설치 (하루 안에 결정)
 
-**원래 결정(11/10, 설계 상세본 4장):** 학습 데이터 생성과 사전학습은 **Isaac**. 4060 Ti에서 버거우면 **Gazebo**로 바꿈. 둘 다 쓰지는 않음. 학습 코드는 시뮬레이터와 분리.
+**원래 결정(11/10, 설계 상세본 4장):** 학습 데이터 생성과 사전학습은 **Isaac**. 데스크탑에서 버거우면 **Gazebo**로 바꿈(원문은 "4060 Ti에서"였으나 실제 그래픽카드는 4070 SUPER 12GB, 12/10 확인). 둘 다 쓰지는 않음. 학습 코드는 시뮬레이터와 분리.
 
 **제안(12/9, 일정이 밀려서):** 12/11까지 **하루** 안에 Isaac Sim에서 로봇 + 2D 라이다 + 충전대가 돌아가면 Isaac, 아니면 대체. 남은 시간이 12일이라 이보다 오래 쓰면 실제 로봇 일정이 무너집니다. 대체를 무엇으로 할지는 **사용자 결정**(13장 1번)입니다.
 
 | 선택지 | 장점 | 단점 |
 |---|---|---|
-| **Isaac Sim 5.1** (원래 결정) | 키워드 "Isaac" 유지. 무작위화한 환경 대량 실행에 강함 | 설치·학습 곡선이 큼. 설계 상세본(11월 조사)은 공식 최소 사양을 **RTX 4080**으로 적었고 4060 Ti는 그보다 아래(12/9 재확인은 못 함, 미확인). 12/9 웹 검색에서 Ubuntu 24.04 + 40·50시리즈 튕김 사용자 보고가 보임 |
+| **Isaac Sim 5.1** (원래 결정) | 키워드 "Isaac" 유지. 무작위화한 환경 대량 실행에 강함 | 설치·학습 곡선이 큼. **12/10 공식 요구사항 페이지 확인: 최소 사양 RTX 4080, VRAM 16GB, RAM 32GB, Linux 드라이버 580.65.06.** 데스크탑은 RTX 4070 SUPER **12GB**라 VRAM이 최소보다 적음(RAM 64GB는 "Good" 등급). 공식 문서는 16GB 미만이면 일부 튜토리얼이 안 돌 수 있고 센서가 많은 작업이 특히 영향을 받는다고 씀. 우리 장면(라이다 하나, 상자 몇 개)이 도는지는 해 봐야 앎(미확인). 설계 상세본의 "메모리 16GB는 충족"은 틀린 근거였음. 12/9 웹 검색에서 Ubuntu 24.04 + 40·50시리즈 튕김 사용자 보고가 보임 |
 | **Gazebo Harmonic** (`ros-jazzy-ros-gz`, 원래 정한 대체) | ROS 2 연동 쉬움, 가벼움, 튜토리얼 많음 | 대량 병렬 환경은 약함. 무작위화를 직접 짜야 함 |
 | 직접 만든 2D 파이썬 시뮬레이터 (**새 제안, 원래 결정을 바꾸는 것**) | 가장 빠름. 라이다 = 2D 광선 추적, 로봇 = 차동 구동 운동학(`project/sw/sim_docking.py`에 운동학 있음). 무작위화도 쉽게 짬 | "Isaac" 키워드와 디지털 트윈이 빠짐. 설계 상세본 3-3은 "2D 도킹은 파이썬 시뮬레이터로도 충분하지만 Isaac의 역할을 대량·무작위화로 정한다"고 했으므로, 이걸 고르면 **Isaac을 쓰는 이유 자체를 내려놓는 것**. 발표 문장(1-1)도 바뀜 |
 
@@ -760,7 +785,7 @@ gz sim shapes.sdf     # 창이 뜨면 설치 확인
 - 설계 상세본과 펌웨어 초안은 Arduino 환경 + `micro_ros_arduino`를 전제로 썼습니다. 그런데 12/9 웹 검색에서 이 라이브러리의 **Jazzy용 미리 빌드된 버전이 있는지 확인되지 않았습니다**(관련 이슈가 열려 있음). 그래서 **PlatformIO + `micro_ros_platformio`**를 씁니다.
 - **12/10 직접 확인한 것:**
   - `micro_ros_platformio` README의 기본 배포판은 `kilted`이고 `jazzy`도 지원합니다. 우리 `platformio.ini`에 `jazzy`를 직접 적었습니다. 펌웨어 하나에 쓸 수 있는 개수는 발행 10개·구독 5개입니다(`metas/colcon.meta`). 지금 발행 5개·구독 1개라 그 안입니다.
-  - 설치 요구사항에는 Linux·macOS만 적혀 있습니다. 라이브러리 빌드 스크립트가 Linux 셸 명령(`. activate && colcon build`, `` `which python` ``)을 써서 **Windows에서는 micro-ROS 빌드가 안 됩니다**(데스크탑 Windows에서 해 봄). → **micro-ROS가 들어간 실제 펌웨어는 Ubuntu(D단계)에서 빌드합니다.**
+  - 설치 요구사항에는 Linux·macOS만 적혀 있습니다. 라이브러리 빌드 스크립트가 Linux 셸 명령(`. activate && colcon build`, `` `which python` ``)을 써서 **Windows에서는 micro-ROS 빌드가 안 됩니다**(데스크탑 Windows에서 해 봄). → **micro-ROS가 들어간 실제 펌웨어는 Ubuntu(WSL2 D-0 또는 듀얼부팅 D단계)에서 빌드합니다.**
   - PlatformIO 최신 `espressif32` 9.0.0(11/30 공개)은 Arduino 코어 4.0을 쓰고, 여기서 micro-ROS 빌드 스크립트가 `TypeError`로 멈춥니다. 그래서 **`espressif32@6.13.0`으로 고정**했습니다. 이 버전의 코어는 Arduino-ESP32 **2.0.17**이라 초안의 2.x 문법이 그대로 맞습니다.
   - Windows에서는 micro-ROS를 뺀 **점검용 빌드**(`pio run -e check_no_microros`)만 됩니다. **12/10 성공**: 경고 0, RAM 6.8%, 플래시 23.5%. **통신 코드(micro-ROS 부분)는 아직 한 번도 컴파일하지 못했습니다.**
 - 설치 (Ubuntu): VS Code 확장 "PlatformIO IDE", 또는 명령줄로 아래처럼 합니다. micro-ROS 라이브러리 빌드에 `git`, `cmake`, `python3-venv`가 필요합니다.
