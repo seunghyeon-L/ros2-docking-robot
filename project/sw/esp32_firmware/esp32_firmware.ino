@@ -1,4 +1,5 @@
 // 자율 도킹 로봇 ESP32 펌웨어 (실행부) - 초안
+// [12/10] 이 파일은 기록용. 지금 고치는 곳은 ../esp32_pio/src/main.cpp (PlatformIO판)
 // 상태: 코드 작성 단계. ESP32 보드가 아직 도착하지 않아 실물에서 컴파일·업로드하지 않았다.
 // 대상: ESP32 DevKitC WROOM-32D, Arduino-ESP32 코어 + micro_ros_arduino (설치 전)
 // 핀맵: README 4-3 (예정)

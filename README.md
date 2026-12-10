@@ -46,7 +46,7 @@
 | Pi 5 | 빌린 것. **우리 microSD(Patriot EP 64GB)와 우리 쿨러를 씀.** 원래 저장장치는 건드리지 않음. microSD는 아직 못 구움(노트북 USB-A 포트가 빡빡해서 중단 → 데스크탑에서 구울 예정) |
 | 작업 컴퓨터 | 노트북 USB-A 포트가 빡빡해서 **앞으로 데스크탑에서 진행** |
 | 데스크탑 | RTX 4060 Ti 16GB. Ubuntu 24.04 듀얼부팅 **진행 여부 미확인** |
-| ESP32 펌웨어 | `project/sw/esp32_firmware/esp32_firmware.ino` 초안 있음. **아직 한 번도 컴파일하지 않음** |
+| ESP32 펌웨어 | **12/10:** PlatformIO판 `project/sw/esp32_pio/`로 옮김. micro-ROS를 뺀 점검용 빌드는 Windows에서 성공. **micro-ROS가 들어간 빌드는 Windows에서 안 돼서 Ubuntu에서 해야 함**(F-1). 아직 업로드 안 함 |
 | 퍼지 제어기 | `project/sw/fuzzy_docking.py` 있음. 2D 시뮬레이션만 함 |
 | 학습 코드 | **아직 없음** |
 | 시뮬레이터 | **원래 결정: Isaac Sim, 4060 Ti에서 버거우면 Gazebo**(설계 상세본 4장). 일정이 밀려 다른 대안(직접 만든 2D)을 쓸지 **사용자 결정 대기** (13장) |
@@ -171,6 +171,7 @@
 | 12/9 | 우리 microSD·쿨러 사용 | 빌린 저장장치 보호 |
 | 12/9 | 전원 배선 확정(퓨즈 맨 앞, 배터리 전압 측정, 모터 귀환선과 신호 기준선 분리) | 사용자가 계산해서 정하라고 맡김. 근거는 4장 |
 | 12/9 | 앞으로 데스크탑에서 작업, 이 저장소로 관리 | 노트북 USB-A 포트 문제, 데스크탑에서 설정할 것이 많음 |
+| 12/10 | ESP32 상태 토픽 `/esp32_status` 넣기. 정지 방식·폭주 감지·감시 위치는 이 토픽으로 직접 보며 정함 | USB 시리얼은 micro-ROS 통로라 로그를 못 찍음. F-5 정지 시험을 토픽으로 확인 |
 
 - **아직 정하지 않은 것**은 13장에 있습니다. 표에 없는 것을 "결정"처럼 읽지 마세요. 이 README의 일정·추천·제안(예: 2D 시뮬레이터, 횟수 축소, 데이터 형식, 모델 크기)은 **제안**입니다.
 
@@ -188,7 +189,10 @@
 | 노트북 (Windows) | Windows | 보조. 이제 거의 안 씀 |
 
 - **Pi와 ESP32를 나눈 이유:** 리눅스는 실시간 운영체제가 아니라 수십 ms씩 멈칫할 수 있습니다. 모터처럼 타이밍이 중요한 일은 ESP32가 맡고, Pi가 멈춰도 ESP32가 모터를 세웁니다.
-  - 단, 지금 초안의 정지는 "목표 속도를 0으로" 만드는 방식이라 **엔코더 방향(부호)이 맞아야만** 멈춥니다. 부호가 반대면 속도 제어가 오히려 출력을 키웁니다(폭주). 그래서 F-3에 폭주 감지 + STBY 차단을 추가하고, H단계에서 부호부터 확인합니다.
+  - 단, 지금 초안의 정지는 "목표 속도를 0으로" 만드는 방식이라 **엔코더 방향(부호)이 맞고, 바퀴가 실제로 돌 수 있어야** 멈춥니다.
+    - 부호가 반대면 속도 제어가 오히려 출력을 키웁니다(폭주). 그래서 H단계에서 부호부터 확인합니다.
+    - 바퀴가 못 돌면(충전대에 밀착, 엔코더 선 빠짐, 모터 없는 F-5 시험) 쌓인 적분값 때문에 출력이 남습니다. 초안 코드를 그대로 옮겨 계산하면 0.05m/s를 2초 주다 끊었을 때 **85%**, 0.5초면 **43%**가 계속 남습니다(12/10 계산, 실측 아님).
+    - 어떻게 고칠지(정지 방식, 폭주 감지, 감시 위치)는 **F-5·H단계에서 `/esp32_status`로 직접 보며 정합니다**(12/10 사용자 결정, 13장 8·9번). **모터를 연결하기 전에** 정합니다.
 - **판단과 제어는 로봇 위에서 끝납니다.** 데스크탑은 화면·조종·학습·데이터 이동에만 씁니다.
 
 ### 2-2. 연결 그림
@@ -219,9 +223,12 @@
 | `/imu` | `sensor_msgs/Imu` | ESP32 → (선택) 위치 추정 | 50~100Hz |
 | `/dock_contact` | `std_msgs/Bool` | ESP32 → 실험 기록 | 50Hz |
 | `/battery_voltage` | `std_msgs/Float32` | ESP32 → 종료 감시 노드 | 1Hz |
+| `/esp32_status` | `std_msgs/Float32MultiArray` (12칸, 순서는 F-5) | ESP32 → 확인·기록 (12/10 추가) | 10Hz |
 | `/map`, `/tf` | 표준 | SLAM | - |
 
 - 여러 명령이 `/cmd_vel`로 몰리므로 **`twist_mux`(우선순위: 조이스틱 > 정책·퍼지 > Nav2)**로 하나를 고릅니다. 조이스틱을 잡으면 즉시 사람에게 넘어갑니다. 이게 "사람 개입"의 기록 지점입니다.
+- **ESP32 토픽의 QoS (12/10):** `/imu`, `/dock_contact`, `/battery_voltage`, `/esp32_status`는 best-effort로 보냅니다(F-3 아래 리뷰 반영). 이 토픽을 받는 Pi 노드는 **best-effort(SensorDataQoS)로 구독**해야 합니다. reliable로 구독하면 연결이 안 됩니다. `/odom`은 reliable이고, ESP32의 `/cmd_vel` 구독은 best-effort입니다.
+- **아직 안 정한 것(12/10 발견):** SLAM·Nav2는 `odom → base_link` 좌표 변환(TF)이 필요한데, 펌웨어는 `/odom` 토픽만 보냅니다. ① Pi에서 `/odom`을 TF로 바꾸는 작은 노드 ② `robot_localization`으로 `/odom`+`/imu`를 합쳐 TF 내기 ③ ESP32가 직접 보내기 가운데 정해야 합니다(C-6 지도 만들기 전).
 
 ### 2-4. ESP32 펌웨어 구조 (FreeRTOS 태스크)
 
@@ -230,7 +237,7 @@
 | motor | 10ms (100Hz) | 가장 높음 | 엔코더 읽기(PCNT) → 바퀴 속도 → PI + 피드포워드 → **출력 변화율 제한(10ms당 5%)** → TB6612 |
 | watchdog | 50ms | 높음 | `/cmd_vel`이 **0.2초** 넘게 끊기면 목표 속도 0 (변화율 제한 때문에 부드럽게 멈춤) |
 | imu | 10ms | 보통 | MPU-6050 자이로 z 읽기 (초안에 빈칸) |
-| comm | 20ms | 낮음 | micro-ROS: `/cmd_vel` 받기, `/odom`·`/dock_contact` 보내기 |
+| comm | 20ms | 낮음 | micro-ROS: 에이전트 연결(끊기면 다시 기다림), `/cmd_vel` 받기, `/odom`·`/dock_contact`·`/imu` 50Hz, `/esp32_status` 10Hz, `/battery_voltage` 1Hz 보내기 |
 | 하드웨어 워치독 | 1초 | - | **motor 태스크**가 1초 멈추면 칩 재시작 → 모터 꺼짐 (초안은 motor 태스크만 감시. comm·imu가 멈추는 것은 못 잡음) |
 
 - **정지에 걸리는 실제 시간 (초안 코드 기준):** 마지막 명령 뒤 0.2초가 지나도 감시는 50ms마다 하므로 **0.20~0.25초 사이에** 정지가 시작되고, 출력이 0으로 내려가는 데 **최대 0.2초가 더** 걸립니다(10ms당 5%). 그래서 "끊기면 0.2초 안에 정지"는 지금 코드로는 안 됩니다. 완료 기준을 **"끊긴 뒤 0.25초 안에 정지 시작, 0.5초 안에 바퀴 멈춤"**으로 쓰거나, 감시를 motor 태스크 안(10ms마다)으로 옮겨 줄일 수 있습니다(제안, F-3).
@@ -750,41 +757,65 @@ gz sim shapes.sdf     # 창이 뜨면 설치 확인
 
 **F-1. 도구: VS Code + PlatformIO (데스크탑 Ubuntu 권장)**
 
-- 설계 상세본과 펌웨어 초안은 Arduino 환경 + `micro_ros_arduino`를 전제로 썼습니다. 그런데 12/9 웹 검색에서 이 라이브러리의 **Jazzy용 미리 빌드된 버전이 있는지 확인되지 않았습니다**(관련 이슈가 열려 있음). 그래서 **PlatformIO + `micro_ros_platformio`**를 제안합니다. 이 라이브러리 README에 Jazzy가 기본값으로 적혀 있다고 검색 결과에 나왔습니다(직접 확인은 빌드할 때).
-- 설치: VS Code → 확장 "PlatformIO IDE". micro-ROS 라이브러리 빌드에 `git`, `cmake`, `python3-venv`가 필요합니다(`sudo apt install -y cmake python3-venv`).
+- 설계 상세본과 펌웨어 초안은 Arduino 환경 + `micro_ros_arduino`를 전제로 썼습니다. 그런데 12/9 웹 검색에서 이 라이브러리의 **Jazzy용 미리 빌드된 버전이 있는지 확인되지 않았습니다**(관련 이슈가 열려 있음). 그래서 **PlatformIO + `micro_ros_platformio`**를 씁니다.
+- **12/10 직접 확인한 것:**
+  - `micro_ros_platformio` README의 기본 배포판은 `kilted`이고 `jazzy`도 지원합니다. 우리 `platformio.ini`에 `jazzy`를 직접 적었습니다. 펌웨어 하나에 쓸 수 있는 개수는 발행 10개·구독 5개입니다(`metas/colcon.meta`). 지금 발행 5개·구독 1개라 그 안입니다.
+  - 설치 요구사항에는 Linux·macOS만 적혀 있습니다. 라이브러리 빌드 스크립트가 Linux 셸 명령(`. activate && colcon build`, `` `which python` ``)을 써서 **Windows에서는 micro-ROS 빌드가 안 됩니다**(데스크탑 Windows에서 해 봄). → **micro-ROS가 들어간 실제 펌웨어는 Ubuntu(D단계)에서 빌드합니다.**
+  - PlatformIO 최신 `espressif32` 9.0.0(11/30 공개)은 Arduino 코어 4.0을 쓰고, 여기서 micro-ROS 빌드 스크립트가 `TypeError`로 멈춥니다. 그래서 **`espressif32@6.13.0`으로 고정**했습니다. 이 버전의 코어는 Arduino-ESP32 **2.0.17**이라 초안의 2.x 문법이 그대로 맞습니다.
+  - Windows에서는 micro-ROS를 뺀 **점검용 빌드**(`pio run -e check_no_microros`)만 됩니다. **12/10 성공**: 경고 0, RAM 6.8%, 플래시 23.5%. **통신 코드(micro-ROS 부분)는 아직 한 번도 컴파일하지 못했습니다.**
+- 설치 (Ubuntu): VS Code 확장 "PlatformIO IDE", 또는 명령줄로 아래처럼 합니다. micro-ROS 라이브러리 빌드에 `git`, `cmake`, `python3-venv`가 필요합니다.
+  ```bash
+  sudo apt install -y git cmake python3-venv
+  python3 -m venv ~/.venvs/pio && ~/.venvs/pio/bin/pip install platformio   # Ubuntu 24.04는 시스템 pip 설치를 막음
+  cd ~/work/ros2-docking-robot/project/sw/esp32_pio
+  ~/.venvs/pio/bin/pio run -e esp32dev            # 처음엔 micro-ROS 라이브러리 빌드로 오래 걸림
+  ~/.venvs/pio/bin/pio run -e esp32dev -t upload  # ESP32를 USB로 꽂은 뒤
+  ```
+- 설치 (Windows, 12/10 데스크탑에 해 둠): `C:\Users\user\.venvs\pio`에 PlatformIO 6.2.0과 CMake 3.31. CMake 4.x는 오래된 패키지의 빌드 설정을 거부할 수 있어 3.x로 낮췄습니다.
 
-**F-2. 프로젝트 만들기** (`project/sw/esp32_pio/`에 새로 만들 예정)
+**F-2. 프로젝트** (`project/sw/esp32_pio/`, 12/10 만듦)
 
-`platformio.ini`:
-```ini
-[env:esp32dev]
-platform = espressif32
-board = esp32dev
-framework = arduino
-monitor_speed = 115200
-board_microros_distro = jazzy
-board_microros_transport = serial
-lib_deps =
-    https://github.com/micro-ROS/micro_ros_platformio
-```
+- `platformio.ini`의 환경은 두 개입니다. `esp32dev`는 실제 펌웨어로 Ubuntu에서 빌드하고, `check_no_microros`는 micro-ROS를 뺀 Windows 점검용입니다(업로드용 아님).
+- **시리얼 속도를 115200 → 921600으로 바꿨습니다(12/10, 계산).**
+  - `/odom` 메시지 하나가 약 720바이트입니다(공분산 표 2개만 576바이트). 50Hz면 약 36KB/s인데, 115200bps는 약 11.5KB/s밖에 못 보냅니다.
+  - 921600bps(약 92KB/s)면 `/odom`·`/imu`·접점·상태를 합쳐 약 55KB/s로, 60% 정도를 씁니다.
+  - 실측 전 계산입니다. 모자라면 `/imu`나 `/odom` 주기를 낮춥니다.
+  - 리뷰에서 나온 대로, 실제 한계는 전송 속도보다 reliable 발행의 확인 대기였습니다(F-3 아래 표).
+  - ESP32 보드의 CP2102는 데이터시트상 1Mbps까지로 압니다(실물 미확인).
 
-**F-3. 지금 초안(`esp32_firmware.ino`)에서 고칠 것**
+**F-3. 초안(`esp32_firmware.ino`)에서 고칠 것** — 12/10에 PlatformIO판(`project/sw/esp32_pio/src/main.cpp`)으로 옮기며 반영. 원래 `.ino`는 기록용으로 두고 더 고치지 않습니다.
 
-| 고칠 곳 | 이유 |
-|---|---|
-| `#include <micro_ros_arduino.h>` → `#include <micro_ros_platformio.h>` | 라이브러리 변경 |
-| `set_microros_transports();` → `Serial.begin(115200); set_microros_serial_transports(Serial);` | PlatformIO판 함수 |
-| `rclc_support_init`가 실패하면(에이전트가 없으면) 다시 시도하는 반복 | 지금은 한 번 실패하면 끝 |
-| **폭주 감지 → STBY LOW** (제안, 안전): 출력이 한계(±100%)에 0.3초 넘게 붙어 있는데 오차가 줄지 않으면 TB6612 STBY를 LOW로 내리고 멈춤 상태 유지 | 엔코더 부호가 반대면 "목표 0" 정지가 안 먹히기 때문(2-1) |
-| **정지가 끝나면 STBY LOW** (제안): 워치독으로 멈춘 뒤 출력이 0이 되면 STBY도 내림 | 이중 안전 |
-| 통신 감시를 motor 태스크 안(10ms마다)으로 옮기기 (제안) | 정지 시작이 0.20~0.25초 → 0.20~0.21초 |
-| 상태 토픽 `/esp32_status` 추가 (제안): estop 여부, 출력 포화, 배터리 전압 | USB 시리얼은 micro-ROS 통로라 시리얼 로그를 찍을 수 없음 → 상태는 토픽으로 봐야 함 |
-| `/odom` 채우기 (엔코더 누적 → x, y, θ 적분) | 초안에 빈칸 |
-| IMU 읽기 (MPU-6050 0x68, PWR_MGMT_1 깨우기, GYRO_ZOUT 0x47) | 초안에 빈칸 |
-| 배터리 전압: GPIO34 `analogReadMilliVolts` 16회 평균 × 6 × 보정값 → `/battery_voltage` | 4장 결정 |
-| `CPR`(엔코더 분해능), `WHEEL_R`, `TRACK` | 실측 후 |
-| `ledcSetup`, `driver/pcnt.h`, `esp_task_wdt_init(1, true)` | **Arduino-ESP32 코어 2.x 문법.** PlatformIO 공식 `espressif32` 플랫폼이 2.x 코어를 쓰는지 빌드할 때 확인(미확인). 3.x면 함수가 달라짐 |
-| 쓰지 않는 `mtx` | 정리 |
+| 고칠 곳 | 이유 | 12/10 |
+|---|---|---|
+| `#include <micro_ros_arduino.h>` → `#include <micro_ros_platformio.h>` | 라이브러리 변경 | 반영 |
+| `set_microros_transports();` → `Serial.begin(...); set_microros_serial_transports(Serial);` | PlatformIO판 함수 | 반영. 속도는 115200이 아니라 **921600**(F-2) |
+| `rclc_support_init`가 실패하면(에이전트가 없으면) 다시 시도하는 반복 | 지금은 한 번 실패하면 끝 | 반영: 에이전트 기다림 → 연결 → 1초마다 확인 → 끊기면 정리하고 다시 기다림 |
+| **폭주 감지 → STBY LOW** (제안, 안전): 출력이 한계(±100%)에 0.3초 넘게 붙어 있는데 오차가 줄지 않으면 TB6612 STBY를 LOW로 내리고 멈춤 상태 유지 | 엔코더 부호가 반대면 "목표 0" 정지가 안 먹히기 때문(2-1) | **결정 대기**(13장 9번). 이 조건은 충전대 밀착 때도 걸림 |
+| **정지가 끝나면 STBY LOW** (제안): 워치독으로 멈춘 뒤 출력이 0이 되면 STBY도 내림 | 이중 안전 | **결정 대기**. 바퀴가 못 돌면 출력이 0이 안 돼서 이것만으론 안 걸림(2-1) |
+| 통신 감시를 motor 태스크 안(10ms마다)으로 옮기기 (제안) | 정지 시작이 0.20~0.25초 → 0.20~0.21초 | **결정 대기**(13장 8번) |
+| 상태 토픽 `/esp32_status` | USB 시리얼은 micro-ROS 통로라 시리얼 로그를 찍을 수 없음 → 상태는 토픽으로 봐야 함 | **반영(12/10 결정).** 칸 순서는 F-5 |
+| `/odom` 채우기 (엔코더 누적 → x, y, θ 적분) | 초안에 빈칸 | 반영: motor 태스크에서 100Hz 적분, comm에서 50Hz 발행. TF는 미정(2-3) |
+| IMU 읽기 (MPU-6050 0x68, PWR_MGMT_1 깨우기) | 초안에 빈칸 | 반영: 자이로 z·가속도를 `/imu`로. 켤 때 0.5초 자이로 영점(**로봇을 가만히 둘 것**). 없으면 1초마다 다시 찾음 |
+| 배터리 전압: GPIO34 `analogReadMilliVolts` 16회 평균 × 6 × 보정값 → `/battery_voltage` | 4장 결정 | 반영. 분압을 꽂기 전엔 `BATT_ENABLED = false`라 NaN을 보냄(종료 감시 노드는 NaN을 무시해야 함) |
+| `CPR`(엔코더 분해능), `WHEEL_R`, `TRACK` | 실측 후 | 그대로(가정값) |
+| `ledcSetup`, `driver/pcnt.h`, `esp_task_wdt_init(1, true)` | **Arduino-ESP32 코어 2.x 문법.** 3.x면 함수가 달라짐 | 빌드 결과는 F-1 |
+| 쓰지 않는 `mtx` | 정리 | 반영. 태스크끼리 주고받는 값은 `portMUX` 잠금 안에서만 읽고 씀 |
+| (추가) 도킹 접점 핀을 내부 풀다운으로 | 접점 회로를 만들기 전엔 핀이 떠서 무작위로 읽힘 | 반영. 외부 10kΩ와 같이 써도 닿으면 약 2.9V(HIGH, 내부 풀다운 약 45kΩ 가정) |
+
+**F-3 뒤 리뷰 반영 (12/10).** 통신 코드는 Windows에서 컴파일할 수 없어서 별도 리뷰어(Claude 하위 에이전트)에게 보였습니다. 아래는 그중 **micro-ROS Jazzy 소스로 직접 확인한 것**과 고친 내용입니다.
+
+| 지적 | 확인 | 고친 것 |
+|---|---|---|
+| reliable 발행은 `rcl_publish`마다 에이전트 확인을 기다림(기본 최대 1초). 루프가 막히면 `/cmd_vel`을 늦게 받아 워치독이 괜히 정지시킬 수 있음 | `rmw_publish.c`가 `uxr_run_session_until_confirm_delivery(..., session_timeout)`를 부름, 기본 1000ms(`RMW_UXRCE_PUBLISH_RELIABLE_TIMEOUT`) | 작은 토픽은 best-effort. `/odom`은 약 720바이트라 best-effort 최대 크기(512바이트)를 넘어서 reliable로 두고 대기 시간을 **20ms**로 줄임(`rmw_uros_set_publisher_session_timeout`) |
+| 리뷰어가 제안한 코드 `rmw_uros_set_publisher_session_timeout(&pub_odom, ...)`는 틀림 | 이 함수는 `rmw_publisher_t*`를 받음(`timing.h`) | `rcl_publisher_get_rmw_handle(&pub_odom)`로 넘김 |
+| 막혔다 풀릴 때 늦게 온 옛 `/cmd_vel`이 다시 실행됨 | 구독이 reliable이면 쌓인 명령을 차례로 받음 | `/cmd_vel` 구독을 best-effort로 |
+| 시각 맞추기 실패를 무시함 → 시각이 1970년 근처로 찍힘 | `rmw_uros_epoch_synchronized()`가 있음(`time_sync.h`) | 맞을 때까지 1초마다 다시 시도, 상태 [10]에 표시 |
+| 에이전트가 다시 켜지면 핑은 되는데 세션이 죽은 채로 남을 수 있음 | 소스로 확인 못 함(리뷰어 추정) | `/odom` 확인을 연달아 50번 못 받으면 다시 연결. 상태 [11]에 연결 횟수 |
+| NaN·무한대 `/cmd_vel`이 오면 출력이 NaN이 되고, 다음 명령에서 변화율 제한이 안 먹어 ±100%로 뜀 | 코드로 확인(`constrain`에 NaN이 들어가면 제한이 풀림) | NaN·무한대는 버리고, 바퀴가 낼 수 있는 범위(직진 0.58m/s, 회전 8.9rad/s)로 자름 |
+| 하드웨어 워치독 재시작 전 코어 덤프 저장 동안 PWM이 남음 | 미측정 | 주석만 고침(1초보다 조금 더 걸림) |
+| IMU 태스크 스택 3KB가 빠듯할 수 있음 | 미측정 | 4KB로 |
+
+- 대기 시간 20ms와 "50번 연달아"는 **계산이 아니라 정한 값**입니다. F-5에서 `/esp32_status` [11]이 혼자 늘어나면(괜히 다시 연결하면) 늘립니다.
 
 **F-4. Pi에 micro-ROS 에이전트 설치**
 
@@ -797,7 +828,7 @@ colcon build && source install/local_setup.bash
 ros2 run micro_ros_setup create_agent_ws.sh
 ros2 run micro_ros_setup build_agent.sh
 source install/local_setup.bash
-ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/serial/by-id/<ESP32 이름> -b 115200
+ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/serial/by-id/<ESP32 이름> -b 921600   # 펌웨어 SERIAL_BAUD와 같게
 ```
 
 **F-5. 모터 없이 시험 (전원은 Pi USB에서)**
@@ -810,7 +841,9 @@ ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/serial/by-id/<ESP32 �
    ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.05}}"
    ```
 3. **워치독 시험:** 위 발행을 Ctrl+C로 멈춘 뒤 정지가 걸리는지 봅니다.
-   - USB 시리얼은 micro-ROS 통로라 **시리얼 모니터로 로그를 볼 수 없습니다.** F-3에서 제안한 `/esp32_status` 토픽의 estop 값으로 확인합니다(`ros2 topic echo /esp32_status`).
+   - USB 시리얼은 micro-ROS 통로라 **시리얼 모니터로 로그를 볼 수 없습니다.** `/esp32_status` 토픽으로 확인합니다(`ros2 topic echo /esp32_status`).
+   - `/esp32_status` 칸 순서: [0] 정지 상태(1/0) [1] 왼쪽 출력(-1~1) [2] 오른쪽 출력 [3] 왼쪽 측정 속도(m/s) [4] 오른쪽 측정 속도 [5] 왼쪽 적분값 [6] 오른쪽 적분값 [7] 배터리 전압(분압 전엔 NaN) [8] IMU 읽힘(1/0) [9] 마지막 명령 뒤 지난 초 [10] Pi와 시각 맞춤(1/0) [11] 에이전트에 연결한 횟수(늘어나면 끊겼다 다시 붙은 것).
+   - **이 시험에서 볼 것(13장 8·9번을 정하는 근거):** 0.05m/s를 2초 보내다 끊으면 [0]이 1이 되는지, 그리고 [1]·[2] 출력이 0으로 내려가는지 아니면 남는지(계산상 모터·엔코더가 없으면 약 0.85가 남음, 2-1).
    - 모터가 붙은 뒤(H단계)에는 `/odom` 속도가 0으로 떨어지는 시각을 rosbag으로 재서, 명령이 끊긴 시각과의 차이를 봅니다.
    - 기준: 초안 코드 그대로면 **0.25초 안에 정지 시작, 0.5초 안에 바퀴 멈춤**(2-4 계산). 감시를 motor 태스크로 옮기면 더 짧아짐.
    - **USB를 뽑는 건 워치독 시험이 아닙니다**(ESP32 전원이 꺼지는 것).
@@ -1067,8 +1100,8 @@ python project/sim/wiring_sim.py     # 결과: project/sim/결과_배선시뮬�
 | 5 | 일정 초안 | 12장 그대로 / 수정 | 이번 주 |
 | 6 | 교수님께 주제 변경(감귤 하우스 → 도킹 로봇) 알렸는지, 지산학 팀원과 맞췄는지 | 확인 필요 | 발표 전 |
 | 7 | 납땜기를 언제 쓸 수 있는지 | 날짜를 알려 주면 일정 재계산 | - |
-| 8 | 워치독 완료 기준 | ① "0.25초 안 정지 시작, 0.5초 안 멈춤"으로 바꾸기 ② 펌웨어를 고쳐 원래 "0.2초"에 가깝게 (F-3 제안) | F단계 전 |
-| 9 | 펌웨어 안전 추가 (폭주 감지 → STBY LOW, 정지 후 STBY LOW, 상태 토픽) | 넣기 추천 | H단계 전 |
+| 8 | 워치독 완료 기준 | ① "0.25초 안 정지 시작, 0.5초 안 멈춤"으로 바꾸기 ② 펌웨어를 고쳐 원래 "0.2초"에 가깝게 (F-3 제안). **12/10: F-5에서 `/esp32_status`로 직접 보며 정하기로 함** | F-5 시험 때 |
+| 9 | 펌웨어 안전 추가 | **상태 토픽은 넣기로 결정(12/10, PlatformIO판에 들어감).** 남은 것: ① 정지 방식(멈출 땐 속도 제어를 건너뛰고 적분을 비우기, 2-1) ② 폭주 감지(README 원안 "출력 한계 0.3초 + 오차가 안 줄어듦"은 충전대 밀착 때도 걸림 → 바퀴가 출력과 반대로 돌 때만 걸게 하는 안) ③ 정지 후 STBY LOW. F-5·H단계에서 직접 보며 정함 | **모터 연결 전 (H단계 전)** |
 
 - 이미 정한 것은 1-7 표에 있습니다(12/9: 우리 microSD·쿨러, 전원 배선, 데스크탑 작업).
 
@@ -1154,7 +1187,10 @@ ros2-docking-robot/
    │   ├─ wiring_sim.py               배선·전원 계산 시뮬레이션
    │   └─ 결과_배선시뮬레이션.txt
    └─ sw/
-       ├─ esp32_firmware/esp32_firmware.ino   ESP32 펌웨어 초안 (미컴파일)
+       ├─ esp32_pio/                  ESP32 펌웨어 PlatformIO판 (12/10, 지금 고치는 곳)
+       │   ├─ platformio.ini
+       │   └─ src/main.cpp
+       ├─ esp32_firmware/esp32_firmware.ino   ESP32 펌웨어 첫 초안 (기록용, 더 고치지 않음)
        ├─ fuzzy_docking.py            퍼지 도킹 제어기
        ├─ sim_docking.py              2D 도킹 시뮬레이션
        ├─ sim_wheel_pid.py            바퀴 PID 시뮬레이션
@@ -1165,7 +1201,6 @@ ros2-docking-robot/
 
 | 예정 | 위치 |
 |---|---|
-| PlatformIO 펌웨어 프로젝트 | `project/sw/esp32_pio/` |
 | ROS 2 패키지(V자 인식, 퍼지 노드, 정책 노드, 배터리 감시, 조이스틱 브리지) | `ros2_ws/src/dock_robot/` |
 | 시뮬레이터·데이터 생성 | `learning/sim/` |
 | 학습 코드 | `learning/train/` |
