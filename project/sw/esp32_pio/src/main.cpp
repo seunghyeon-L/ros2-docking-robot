@@ -1,6 +1,6 @@
 // 자율 도킹 로봇 ESP32 펌웨어 (실행부) - PlatformIO판
 // 원본: ../esp32_firmware/esp32_firmware.ino (12/9 초안). 12/10 PlatformIO + micro_ros_platformio로 옮김.
-// 상태: 컴파일 확인 단계. 실물 업로드·시험 전.
+// 상태: 12/10 micro-ROS 포함 빌드 성공(WSL2 Ubuntu, Jazzy, 경고 0). 실물 업로드·시험 전.
 // 대상: ESP32 DevKitC WROOM-32D (CP2102), Arduino-ESP32 코어 2.x
 // 핀맵: README 5-1
 //

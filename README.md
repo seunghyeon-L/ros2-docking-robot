@@ -47,7 +47,7 @@
 | 작업 컴퓨터 | 노트북 USB-A 포트가 빡빡해서 **앞으로 데스크탑에서 진행** |
 | 데스크탑 리눅스 | **12/10 결정: 지금 WSL2(Ubuntu 24.04), 컴퓨터 앞에 있을 때 듀얼부팅도.** micro-ROS 펌웨어는 Windows에서 빌드가 안 되고, 원격으로는 듀얼부팅을 못 해서. 설치는 D-0 |
 | 데스크탑 | **12/10 실물 확인: RTX 4070 SUPER 12GB** (이전 문서의 "RTX 4060 Ti 16GB"는 틀림), RAM 64GB, i5-13600K, Windows 11 Home, C: 953GB 중 403GB 남음. Ubuntu 파티션 없음(듀얼부팅 안 함). 빠른 시작 꺼짐 |
-| ESP32 펌웨어 | **12/10:** PlatformIO판 `project/sw/esp32_pio/`로 옮김. micro-ROS를 뺀 점검용 빌드는 Windows에서 성공. **micro-ROS가 들어간 빌드는 Windows에서 안 돼서 Ubuntu에서 해야 함**(F-1). 아직 업로드 안 함 |
+| ESP32 펌웨어 | **12/10:** PlatformIO판 `project/sw/esp32_pio/`로 옮김. micro-ROS를 뺀 점검용 빌드는 Windows에서 성공. micro-ROS가 들어간 빌드는 Windows에서 안 돼서 **WSL2 Ubuntu에서 빌드 성공**(Jazzy, 경고 0, F-1). 아직 업로드·실물 시험 안 함 |
 | 퍼지 제어기 | `project/sw/fuzzy_docking.py` 있음. 2D 시뮬레이션만 함 |
 | 학습 코드 | **아직 없음** |
 | 시뮬레이터 | **원래 결정: Isaac Sim, 데스크탑에서 버거우면 Gazebo**(설계 상세본 4장). 12/10 확인: 데스크탑 VRAM 12GB는 Isaac Sim 최소 사양(16GB)보다 적음(E단계). 일정이 밀려 다른 대안(직접 만든 2D)을 쓸지 **사용자 결정 대기** (13장) |
@@ -679,12 +679,15 @@ rviz2      # Fixed Frame을 laser(또는 드라이버의 frame_id)로, Add → L
   wsl --install -d Ubuntu-24.04 --no-launch
   ```
   관리자 권한 창이 뜨면 허용 → **재부팅**. 재부팅하면 원격 연결과 Claude 창이 끊깁니다. 다시 접속해 Claude를 열고 세션을 이어 가면 됩니다.
+  - **12/10 실제로 한 것 (설치 뒤):** Ubuntu 계정은 사용자가 직접 만듦(`sudo` 그룹 확인). `sudo` 명령은 Claude가 Windows 쪽에서 `wsl -d Ubuntu-24.04 -u root -- ...`로 실행함(비밀번호를 쓰지 않는 WSL 기능). 아래 첫 설정을 마침: CMake 3.28.3, Python 3.12.3, git 2.43.0, PlatformIO 6.2.0(`~/.platformio/penv`, 위치 이유는 F-1).
+  - **12/10 실제로 한 것:** 관리자 권한 없이 실행하면 실패함(0x80073d28). 관리자 PowerShell에서 위 명령으로 설치했고, **재부팅은 필요 없었음**(가상 머신 플랫폼 기능이 이미 켜져 있었음). 결과: WSL 3.0.5, 커널 6.18.58.1-1, `Ubuntu-24.04` 버전 2 등록.
 - **재부팅 후:** 시작 메뉴 → "Ubuntu 24.04" 실행 → **사용자 이름·비밀번호를 직접 정함**(Claude는 대신 입력하지 않음. `sudo` 쓸 때 필요).
 - **첫 설정** (Ubuntu 창에서):
   ```bash
   sudo apt update && sudo apt full-upgrade -y
-  sudo apt install -y git cmake python3-venv build-essential
-  mkdir -p ~/work && git clone /mnt/c/Users/user/ros2-docking-robot ~/work/ros2-docking-robot   # GitHub 로그인 없이 Windows 쪽 저장소를 복사
+  sudo apt install -y git cmake python3-venv python3-pip build-essential curl   # micro-ROS 라이브러리 README가 pip3도 요구
+  mkdir -p ~/work && git -c safe.directory='*' clone /mnt/c/Users/user/ros2-docking-robot ~/work/ros2-docking-robot   # GitHub 로그인 없이 Windows 쪽 저장소를 복사
+  cd ~/work/ros2-docking-robot && git config user.name seunghyeon-L && git config user.email 215770170+seunghyeon-L@users.noreply.github.com   # 커밋 이메일은 noreply
   ```
   - WSL 쪽 복사본은 빌드용입니다. **Windows 쪽과 동시에 고치지 않고**, Windows에서 고친 뒤 WSL에서 `git pull`로 맞춥니다.
   - 빌드는 WSL 안의 폴더(`~/work/...`)에서 합니다. `/mnt/c/...`에서 바로 빌드하면 파일이 많아 느릴 수 있습니다(미확인).
@@ -787,15 +790,19 @@ gz sim shapes.sdf     # 창이 뜨면 설치 확인
   - `micro_ros_platformio` README의 기본 배포판은 `kilted`이고 `jazzy`도 지원합니다. 우리 `platformio.ini`에 `jazzy`를 직접 적었습니다. 펌웨어 하나에 쓸 수 있는 개수는 발행 10개·구독 5개입니다(`metas/colcon.meta`). 지금 발행 5개·구독 1개라 그 안입니다.
   - 설치 요구사항에는 Linux·macOS만 적혀 있습니다. 라이브러리 빌드 스크립트가 Linux 셸 명령(`. activate && colcon build`, `` `which python` ``)을 써서 **Windows에서는 micro-ROS 빌드가 안 됩니다**(데스크탑 Windows에서 해 봄). → **micro-ROS가 들어간 실제 펌웨어는 Ubuntu(WSL2 D-0 또는 듀얼부팅 D단계)에서 빌드합니다.**
   - PlatformIO 최신 `espressif32` 9.0.0(11/30 공개)은 Arduino 코어 4.0을 쓰고, 여기서 micro-ROS 빌드 스크립트가 `TypeError`로 멈춥니다. 그래서 **`espressif32@6.13.0`으로 고정**했습니다. 이 버전의 코어는 Arduino-ESP32 **2.0.17**이라 초안의 2.x 문법이 그대로 맞습니다.
-  - Windows에서는 micro-ROS를 뺀 **점검용 빌드**(`pio run -e check_no_microros`)만 됩니다. **12/10 성공**: 경고 0, RAM 6.8%, 플래시 23.5%. **통신 코드(micro-ROS 부분)는 아직 한 번도 컴파일하지 못했습니다.**
+  - Windows에서는 micro-ROS를 뺀 **점검용 빌드**(`pio run -e check_no_microros`)만 됩니다. **12/10 성공**: 경고 0, RAM 6.8%, 플래시 23.5%.
+  - **12/10 WSL2 Ubuntu 24.04에서 micro-ROS가 들어간 실제 펌웨어(`esp32dev`) 빌드 성공.** micro-ROS 소스는 `jazzy` 브랜치(rcl, rclc, micro_ros_utilities 확인). 처음 빌드는 약 2분 40초(라이브러리 `libmicroros.a` 약 63MB를 만듦), 그다음부터는 몇 초. RAM 18.6%(61KB), 플래시 31.7%(415KB). `main.cpp`를 `-Wall -Wextra -Wshadow`로 따로 컴파일해도 경고 0.
+  - 이건 **컴파일이 된다는 것까지**입니다. 에이전트와 실제로 연결되는지, 토픽이 나오는지, 확인 대기 20ms가 맞는지는 ESP32를 꽂고 F-5에서 봅니다(미확인).
+  - `pio run -v`(상세 출력)로 빌드하면 마지막 `firmware.bin` 단계에서 PlatformIO 스크립트가 `TypeError: '_Null' + 'str'`로 멈춥니다. 컴파일·링크는 끝난 뒤라 코드 문제는 아니고, `-v` 없이 빌드하면 됩니다.
 - 설치 (Ubuntu): VS Code 확장 "PlatformIO IDE", 또는 명령줄로 아래처럼 합니다. micro-ROS 라이브러리 빌드에 `git`, `cmake`, `python3-venv`가 필요합니다.
   ```bash
   sudo apt install -y git cmake python3-venv
-  python3 -m venv ~/.venvs/pio && ~/.venvs/pio/bin/pip install platformio   # Ubuntu 24.04는 시스템 pip 설치를 막음
+  python3 -m venv ~/.platformio/penv && ~/.platformio/penv/bin/pip install platformio   # 위치가 중요(아래)
   cd ~/work/ros2-docking-robot/project/sw/esp32_pio
-  ~/.venvs/pio/bin/pio run -e esp32dev            # 처음엔 micro-ROS 라이브러리 빌드로 오래 걸림
-  ~/.venvs/pio/bin/pio run -e esp32dev -t upload  # ESP32를 USB로 꽂은 뒤
+  ~/.platformio/penv/bin/pio run -e esp32dev            # 처음엔 micro-ROS 라이브러리 빌드로 오래 걸림
+  ~/.platformio/penv/bin/pio run -e esp32dev -t upload  # ESP32를 USB로 꽂은 뒤
   ```
+  - **PlatformIO는 꼭 `~/.platformio/penv`에 깝니다(12/10 WSL에서 확인).** micro-ROS 빌드 스크립트(`extra_script.py` 111행)가 파이썬 환경을 이 위치(`PROJECT_CORE_DIR/penv`)에서 찾습니다. 다른 곳(`~/.venvs/pio`)에 깔았더니 `cannot open .../penv/bin/activate`로 멈췄습니다. VS Code 확장이나 공식 설치기도 이 위치를 씁니다.
 - 설치 (Windows, 12/10 데스크탑에 해 둠): `C:\Users\user\.venvs\pio`에 PlatformIO 6.2.0과 CMake 3.31. CMake 4.x는 오래된 패키지의 빌드 설정을 거부할 수 있어 3.x로 낮췄습니다.
 
 **F-2. 프로젝트** (`project/sw/esp32_pio/`, 12/10 만듦)
