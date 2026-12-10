@@ -43,7 +43,7 @@
 | 고전 기준선 | **퍼지 제어(규칙 15개)** (11/15 결정, 교수님이 퍼지를 강조) |
 | 부품 | **12/9 전부 도착.** 단, **납땜기를 당분간 못 씀** → 납땜 없는 작업부터 진행 |
 | 전원 배선 | **12/9 확정** (퓨즈 맨 앞, 배터리 전압 측정 추가, 모터 귀환선과 신호 GND 분리). 실물 측정은 아직 |
-| Pi 5 | 빌린 것. **우리 microSD(Patriot EP 64GB)와 우리 쿨러를 씀.** 원래 저장장치는 건드리지 않음. microSD는 아직 못 구움(노트북 USB-A 포트가 빡빡해서 중단 → 데스크탑에서 구울 예정). **12/10 데스크탑에 Raspberry Pi Imager 2.0.12 설치 기록 확인**(원격이라 microSD는 못 꽂음) |
+| Pi 5 | 빌린 것. **우리 microSD(Patriot EP 64GB)와 우리 쿨러를 씀.** 원래 저장장치는 건드리지 않음. **12/10 microSD 굽기 완료**(데스크탑, Imager 2.0.12, Ubuntu Server 24.04.5, 맞춤 설정 확인, A단계). Pi 첫 부팅은 아직 |
 | 작업 컴퓨터 | 노트북 USB-A 포트가 빡빡해서 **앞으로 데스크탑에서 진행** |
 | 데스크탑 리눅스 | **12/10 결정: 지금 WSL2(Ubuntu 24.04), 컴퓨터 앞에 있을 때 듀얼부팅도.** micro-ROS 펌웨어는 Windows에서 빌드가 안 되고, 원격으로는 듀얼부팅을 못 해서. **12/10 WSL2 설치 완료**(WSL 3.0.5, Ubuntu-24.04, 재부팅 없이). 순서는 D-0, 환경 메모는 20-4. 듀얼부팅은 아직 |
 | 데스크탑 | **12/10 실물 확인: RTX 4070 SUPER 12GB** (이전 문서의 "RTX 4060 Ti 16GB"는 틀림), RAM 64GB, i5-13600K, Windows 11 Home, C: 953GB 중 403GB 남음. Ubuntu 파티션 없음(듀얼부팅 안 함). 빠른 시작 꺼짐 |
@@ -61,7 +61,7 @@
 
 ### 0-3. 바로 지금 할 일 (위에서부터)
 
-1. **데스크탑(Windows)에서 microSD 굽기** → 7장 [A단계](#a단계-데스크탑-windows에서-microsd-굽기). 12/10: Imager는 데스크탑에 설치됨, **microSD 리더기를 꽂는 일만 남음**(컴퓨터 앞에서)
+1. ~~데스크탑(Windows)에서 microSD 굽기~~ → **12/10 완료** (7장 [A단계](#a단계-데스크탑-windows에서-microsd-굽기) 끝의 결과). 카드는 데스크탑 카드 리더기에 꽂혀 있음
 2. **Pi 첫 부팅과 원격 접속** (휴대폰 충전기로 켜도 됨) → [B단계](#b단계-pi-첫-부팅과-원격-접속)
 3. **멀티미터로 전원 배선 0~8단계 측정** (Pi 없이 가능) → [4장](#4-전원-배선-129-확정)
 4. **Pi에 ROS 2 Jazzy + 라이다** → [C단계](#c단계-pi에-ros-2-jazzy와-라이다)
@@ -511,6 +511,7 @@ ESP32 GPIO23 ─┬─ [접점 B, 로봇 앞 동테이프]      [충전대 판 2
    winget install --id RaspberryPiFoundation.RaspberryPiImager --exact
    ```
    (노트북에는 12/9에 2.0.8을 설치했음. 데스크탑은 새로 설치)
+   - **12/10: winget에는 2.0.8만 있었음.** Imager가 2.0.12로 업데이트하라고 떠서, 공식 GitHub 릴리스의 `imager-v2.0.12.exe`(22.3MB)를 받아 SHA-256 대조와 서명(Raspberry Pi Limited) 확인 뒤 설치함. 2.0.10~2.0.12에 Ubuntu(cloud-init) 사용자·SSH 설정, Windows 장치 크기 잘림, Wi-Fi 비밀번호 저장 방식 수정이 들어 있음(릴리스 노트). 설치와 Imager 실행에는 관리자 허용이 필요함
 4. Imager 실행 후 고르기:
 
    | 단계 | 고를 것 |
@@ -535,6 +536,11 @@ ESP32 GPIO23 ─┬─ [접점 B, 로봇 앞 동테이프]      [충전대 판 2
 - **학교 Wi-Fi처럼 아이디·비밀번호로 로그인하는 방식(eduroam 등)은 연결 안 됩니다.** 집 공유기나 휴대폰 핫스팟을 쓰세요. 데스크탑도 **같은 네트워크**에 있어야 합니다.
 - Ubuntu 이미지에서 맞춤 설정이 일부 안 보이면(미확인) 그대로 굽고, 구운 카드의 `system-boot` 파티션에 있는 `user-data`, `network-config` 파일을 고칩니다(cloud-init 형식).
 
+**12/10 결과 (데스크탑에서 구움)**
+- Imager 2.0.12: 장치 Raspberry Pi 5, 운영체제 **Ubuntu Server 24.04.5 LTS (64-bit)**, 저장장치 "Mass Storage Device USB Device" 60.5GB(카드 리더기 안의 빈 카드, `D:`, 시스템 드라이브 제외 켜 둠). 쓰기와 검증 완료, 맞춤 설정 5개(호스트 이름·로컬화·사용자·Wi-Fi·SSH) 적용 표시.
+- 카드의 `system-boot`에서 비밀번호 줄을 빼고 확인한 값: 호스트 이름 `dockbot`, 시간대 Asia/Seoul, 키보드 us, 사용자 이름 `robot`(비밀번호는 사용자가 정함), SSH 켜짐·비밀번호 로그인 허용, Wi-Fi는 **사용자의 휴대폰 핫스팟**(나라 KR), 유선(eth0)은 DHCP, `avahi-daemon` 설치 포함.
+- `user-data`에 `sudo: null`이 들어감. Imager 2.0.11부터 "암호 없는 sudo"를 고르지 않으면 이렇게 씀. 그래도 Ubuntu 기본 사용자 설정의 `sudo` 그룹은 남아서 **비밀번호를 넣으면 `sudo`가 될 것**으로 봄(미확인). 첫 접속에서 `groups`에 `sudo`가 있는지 확인.
+
 ### B단계: Pi 첫 부팅과 원격 접속
 
 **전원:** 처음 설정은 **휴대폰용 USB-C 충전기(5V 3A 이상)**로 켜도 됩니다. 배터리 배선(4장 7단계 확인)을 기다릴 필요가 없습니다. PD가 아닌 충전기면 Pi가 USB 전류를 0.6A로 제한하지만, 라이다(약 0.23A)+ESP32(약 0.1A)는 그 안입니다(계산).
@@ -551,6 +557,7 @@ ESP32 GPIO23 ─┬─ [접점 B, 로봇 앞 동테이프]      [충전대 판 2
    - 공유기 관리 페이지의 접속 기기 목록에서 `dockbot` 찾기, 또는
    - 휴대폰 핫스팟이면 핫스팟 설정의 "연결된 기기", 또는
    - PowerShell에서 `ping dockbot.local` (Ubuntu Server는 기본으로 `.local` 이름 응답 서비스가 없을 수 있음 → 아래 5번 후에 됨)
+   - **12/10 구운 카드 기준:** Wi-Fi가 **휴대폰 핫스팟**으로 설정됨. 그래서 **SSH로 접속할 컴퓨터(노트북 등)도 그 핫스팟에 연결**해야 합니다. 집 공유기에 붙은 데스크탑에서는 Pi가 안 보입니다. `avahi-daemon`이 첫 부팅 때 설치되도록 넣어 뒀으니, 설치가 끝나면 `dockbot.local`이 바로 될 수 있음(미확인). Pi가 핫스팟에 안 붙으면 핫스팟 보안을 WPA2로, 대역을 2.4GHz로 바꿔 봅니다(미확인)
 5. 접속:
    ```bash
    ssh <사용자이름>@<Pi의 IP>
@@ -1337,7 +1344,8 @@ ros2-docking-robot/
 | 11 | Ubuntu 계정 | **사용자가 직접 만듦**(이름·비밀번호, `sudo` 그룹 확인), 비밀번호도 사용자가 `sudo -k && sudo echo` 로 직접 확인. Claude는 비밀번호를 입력하지 않음 |
 | 12 | 첫 설정(D-0) | Claude가 `wsl -u root`로 `apt full-upgrade`, `git cmake python3-venv python3-pip build-essential curl` 설치 → CMake 3.28.3, Python 3.12.3, git 2.43.0. 저장소를 WSL로 복사(`~/work/ros2-docking-robot`), 그 복사본에 noreply 커밋 설정 |
 | 13 | micro-ROS 포함 빌드 | 1차: PowerShell이 명령 속 `$`를 자기 변수로 바꿔 시작도 못 함 → 스크립트 파일로. 2차: `cannot open ~/.platformio/penv/bin/activate` → micro-ROS `extra_script.py` 111행이 그 위치를 고정으로 찾음 → PlatformIO를 `~/.platformio/penv`로 다시 설치. **3차 성공**: Jazzy 브랜치, 처음 2분 40초, RAM 18.6%, 플래시 31.7%, 경고 0(`-Wall -Wextra -Wshadow`로 따로 컴파일해도 0). `pio run -v`일 때만 `firmware.bin` 단계 PlatformIO 오류 (커밋 `69ce2ef`) |
-| 14 | Raspberry Pi Imager | 낮에 Claude가 띄운 winget 설치는 UAC 취소로 안 됨. 저녁에 별도 세션(포크)이 설치·업데이트를 진행 → **설치 목록에 2.0.12(12/10) 확인**. 그 세션의 업데이트 설치 창이 마무리됐는지는 미확인 |
+| 14 | Raspberry Pi Imager | 낮에 Claude가 띄운 winget 설치는 UAC 취소로 안 됨. 저녁에 별도 세션(포크)이 설치·업데이트를 진행 → **설치 목록에 2.0.12(12/10) 확인**. 포크 세션 결과: winget 2.0.8 설치 → Imager가 2.0.12 업데이트 안내 → 사용자가 "올리기" 결정 → GitHub 공식 설치 파일 해시·서명 확인 뒤 2.0.12 설치 |
+| 16 | microSD 굽기 (포크 세션) | 카드 리더기가 데스크탑에 꽂혀 있었음(60.5GB, 빈 카드). 사용자가 Imager 화면을 직접 진행, 비밀번호·Wi-Fi는 사용자가 입력 → **Ubuntu Server 24.04.5 굽기·검증 완료**. Claude가 카드 설정 파일을 비밀번호 줄 빼고 확인(A단계 끝 "12/10 결과") |
 | 15 | 사용자: "하고 있는 것 생략하지 말고 세세하게 GitHub에 푸시해. 다른 원격에서도 확인해야 하니까" | 노트북 커밋과 합치고, 0장·20장 갱신, `.gitignore`에 `.omc/` 추가, 데스크탑 Windows 저장소에 noreply 커밋 설정, 푸시 |
 
 ### 20-3. 아직 열린 일 (12/10 기준)
@@ -1345,7 +1353,7 @@ ros2-docking-robot/
 | 일 | 상태 |
 |---|---|
 | 13장 결정 1~9 | 대부분 미정. 1번(시뮬레이터)은 주말 Isaac 하루 시험 뒤, 2번(범위)은 해 보면서. 9번 중 **상태 토픽은 12/10 넣기로 결정**, 정지 방식·폭주 감지·감시 위치(8·9번)는 F-5·H에서 보고 정함 |
-| microSD 굽기, Pi 첫 부팅 | 안 함. 12/10 데스크탑에 Imager 2.0.12 있음 → microSD 리더기를 꽂을 수 있을 때(컴퓨터 앞에서) |
+| microSD 굽기, Pi 첫 부팅 | **굽기는 12/10 완료.** Pi 첫 부팅은 안 함(카드를 들고 Pi 앞에서, B단계. 접속할 컴퓨터도 휴대폰 핫스팟에 연결) |
 | 데스크탑 Ubuntu 듀얼부팅 | **안 함.** 12/10엔 WSL2만 설치(D-0). 듀얼부팅은 USB 메모리·BitLocker 복구 키 들고 컴퓨터 앞에서(0-4, D단계). Isaac Sim·Pi와 ROS 2 통신·RViz는 듀얼부팅 쪽 |
 | ESP32 펌웨어 | **12/10: PlatformIO판 micro-ROS 포함 빌드 성공**(컴파일까지만). 남은 것: ① ESP32 업로드 경로(WSL에 `usbipd-win`으로 USB 넘기기, 또는 WSL에서 만든 `firmware.bin`을 Windows PlatformIO로 올리기) 정하기 ② F-5 시험(에이전트 연결, 토픽, `/esp32_status`) ③ 정지 방식·폭주 감지·감시 위치(13장 8·9번)를 F-5·H에서 보고 정하기 ④ `/odom` 확인 대기 20ms·연속 실패 50번을 실측으로 조정 ⑤ `odom → base_link` TF를 누가 낼지(2-3 "아직 안 정한 것") |
 | Isaac Sim 하루 시험 | 데스크탑 VRAM 12GB < 공식 최소 16GB(12/10 확인). 공식 OS 목록에 WSL은 없어서 듀얼부팅 Ubuntu 또는 Windows에서 시험 |
