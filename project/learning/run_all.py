@@ -50,6 +50,9 @@ def main():
     ap.add_argument("--seed", type=int, default=0,
                     help="학습 쪽 씨앗(시연·DAgger 배치, 신경망 초기값). 평가 배치는 바뀌지 않음")
     ap.add_argument("--out", default=HERE, help="data/, models/, results/ 를 만들 폴더 (기본: 이 폴더)")
+    ap.add_argument("--wall-mode", default="near", choices=("near", "far", "mix"),
+                    help="학습 데이터(시연·DAgger·A_eq)의 벽 위치 방식 (sim2d.World). 기본 near = 주 결과")
+    ap.add_argument("--eval-wall-mode", default="near", choices=("near", "far", "mix"), help="평가 배치의 벽 위치 방식")
     a = ap.parse_args()
     if a.quick:
         a.n_demo, a.n_dagger, a.rounds, a.n_eval, a.epochs, a.ft_epochs = 120, 60, 1, 60, 15, 8
@@ -81,7 +84,7 @@ def main():
     demo_parts, demo_stats = [], {}
     for k, cnd in enumerate(CONDS):
         res = run_parallel(pool, "teacher", None, cnd, range(TRAIN_BASE + off, TRAIN_BASE + off + a.n_demo), chunk=20,
-                           opts={"lead": True})
+                           opts={"lead": True, "wall_mode": a.wall_mode})
         part = results_to_dataset(res, "sim_teacher", id_offset=k * 1_000_000, only_success=True)
         save_dataset(os.path.join(D, f"teacher_{cnd}.npz"), *part)
         demo_parts.append(part)
@@ -111,7 +114,7 @@ def main():
         for k, cnd in enumerate(CONDS):
             seeds = range(DAGGER_BASE + off + rnd * 50_000, DAGGER_BASE + off + rnd * 50_000 + a.n_dagger)
             res = run_parallel(pool, "dagger", ("student", cur_path), cnd, seeds, chunk=20,
-                               opts={"lead": True, "beta": 0.0})
+                               opts={"lead": True, "beta": 0.0, "wall_mode": a.wall_mode})
             part = results_to_dataset(res, "sim_dagger", id_offset=rnd * 10_000_000 + k * 1_000_000)
             save_dataset(os.path.join(D, f"dagger_r{rnd}_{cnd}.npz"), *part)
             parts.append(part)
@@ -144,7 +147,7 @@ def main():
         parts = [demo]
         for k, cnd in enumerate(CONDS):
             res = run_parallel(pool, "teacher", None, cnd, range(EXTRA_BASE + off, EXTRA_BASE + off + n_extra), chunk=20,
-                               opts={"lead": True})
+                               opts={"lead": True, "wall_mode": a.wall_mode})
             parts.append(results_to_dataset(res, "sim_teacher", id_offset=5_000_000 + k * 1_000_000,
                                             only_success=True))
         eq = concat(parts)
@@ -166,7 +169,7 @@ def main():
     for name, spec in policies:
         for cnd in CONDS:
             res = run_parallel(pool, "eval", spec, cnd, range(EVAL_BASE, EVAL_BASE + a.n_eval),
-                               chunk=5 if spec[0] == "perceived" else 20, opts={"path_seeds": path_seeds})
+                               chunk=5 if spec[0] == "perceived" else 20, opts={"path_seeds": path_seeds, "wall_mode": a.eval_wall_mode})
             rows.append(summarize(name, cnd, res))
             for r in res:
                 ep_rows.append(dict(policy=name, condition=cnd, seed=r["seed"], status=r["status"],
@@ -193,7 +196,7 @@ def main():
     plots.success_bars(rows, LABELS, os.path.join(R, "success_rates.png"))
     for cnd in CONDS:
         plots.trajectories(paths_by, {k: v.replace("\n", " ") for k, v in LABELS.items()}, path_seeds, cnd,
-                           os.path.join(R, f"trajectories_{cnd}.png"))
+                           os.path.join(R, f"trajectories_{cnd}.png"), wall_mode=a.eval_wall_mode)
     plots.loss_curves(hist, os.path.join(R, "training_loss.png"))
     if dag_rows:
         plots.dagger_rounds(dag_rows, os.path.join(R, "dagger_rounds.png"))

@@ -1,0 +1,89 @@
+{
+ "n_eval": 300,
+ "eval_seeds": "1000000~1000299",
+ "eval_seconds": 145.7,
+ "near_matches_main": true,
+ "near_mismatch": [],
+ "wallmix_training": {
+  "n_train_A": 250374,
+  "n_train_C": 610862,
+  "demo": {
+   "clean": {
+    "episodes": 1000,
+    "success": 904,
+    "steps": 125270
+   },
+   "clutter": {
+    "episodes": 1000,
+    "success": 903,
+    "steps": 125104
+   }
+  },
+  "dagger_rounds": [
+   {
+    "round": 0,
+    "condition": "clean",
+    "success_rate": 0.525,
+    "n": 400,
+    "steps": 53980
+   },
+   {
+    "round": 0,
+    "condition": "clutter",
+    "success_rate": 0.2975,
+    "n": 400,
+    "steps": 53397
+   },
+   {
+    "round": 1,
+    "condition": "clean",
+    "success_rate": 0.9,
+    "n": 400,
+    "steps": 60902
+   },
+   {
+    "round": 1,
+    "condition": "clutter",
+    "success_rate": 0.705,
+    "n": 400,
+    "steps": 64598
+   },
+   {
+    "round": 2,
+    "condition": "clean",
+    "success_rate": 0.8825,
+    "n": 400,
+    "steps": 59689
+   },
+   {
+    "round": 2,
+    "condition": "clutter",
+    "success_rate": 0.7175,
+    "n": 400,
+    "steps": 67922
+   }
+  ],
+  "timing_s": {
+   "collect_demo_s": 25.6,
+   "train_A_s": 60.8,
+   "dagger_s": 161.0,
+   "eval_s": 23.1,
+   "total_s": 272.1
+  },
+  "args": {
+   "quick": false,
+   "n_demo": 1000,
+   "n_dagger": 400,
+   "rounds": 3,
+   "n_eval": 300,
+   "epochs": 40,
+   "ft_epochs": 15,
+   "workers": 16,
+   "skip_perceived": true,
+   "no_same_data": true,
+   "seed": 0,
+   "wall_mode": "mix",
+   "eval_wall_mode": "near"
+  }
+ }
+}

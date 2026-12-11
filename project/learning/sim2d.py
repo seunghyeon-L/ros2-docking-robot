@@ -27,6 +27,7 @@ WHEEL_V_MAX = 0.30   # 바퀴 선속도 한계 [m/s] (가정)
 
 WALL, OBST, PLATE, ARM = 0, 1, 2, 3
 CONDITIONS = ("clean", "clutter")
+WALL_MODES = ("near", "far", "mix")
 
 
 def wrap(a):
@@ -87,19 +88,32 @@ def _point_seg_dist(p, a, b):
 
 
 class World:
-    def __init__(self, seed, condition):
+    def __init__(self, seed, condition, wall_mode="near"):
+        """wall_mode: 'near' = 충전대가 뒷벽 앞(틈 1~25cm, 옆벽 0.7~2m, 기본·주 결과),
+        'far' = 뒷벽·옆벽 모두 충전대에서 1.5~3.5m (3m 넘으면 스캔에서는 벽이 없는 것과 같음),
+        'mix' = 씨앗마다 반반 (별도 난수로 골라 나머지 무작위 값은 'near'와 같은 순서로 뽑힘)."""
         assert condition in CONDITIONS
+        assert wall_mode in WALL_MODES
         rng = np.random.default_rng(seed)
         self.seed, self.condition = seed, condition
+        if wall_mode == "mix":
+            wall_mode = "far" if np.random.default_rng([seed, 7]).random() < 0.5 else "near"
+        self.wall_mode = wall_mode
         # 출발 자세
         self.x0 = rng.uniform(0.5, 1.2)
         self.y0 = rng.uniform(-0.3, 0.3)
         self.th0 = math.pi + math.radians(rng.uniform(-30, 30))
-        # 방: 충전대는 뒷벽 앞에 놓임 (뒷벽과 접점판 사이 틈 1~25cm)
-        self.x_min = -rng.uniform(0.01, 0.25)
-        self.x_max = rng.uniform(1.7, 4.0)
-        self.y_min = -rng.uniform(0.7, 2.0)
-        self.y_max = rng.uniform(0.7, 2.0)
+        # 방 (같은 횟수로 뽑아서 출발점·장애물·로봇 무작위 값이 두 방식에서 거의 같게)
+        if wall_mode == "near":  # 충전대는 뒷벽 앞에 놓임 (뒷벽과 접점판 사이 틈 1~25cm)
+            self.x_min = -rng.uniform(0.01, 0.25)
+            self.x_max = rng.uniform(1.7, 4.0)
+            self.y_min = -rng.uniform(0.7, 2.0)
+            self.y_max = rng.uniform(0.7, 2.0)
+        else:                    # 'far': 충전대가 방 가운데 (모든 벽에서 1.5m 이상)
+            self.x_min = -rng.uniform(1.5, 3.5)
+            self.x_max = rng.uniform(1.7, 4.0)
+            self.y_min = -rng.uniform(1.5, 3.5)
+            self.y_max = rng.uniform(1.5, 3.5)
         segs = [(np.array(a, float), np.array(b, float), k) for a, b, k in _dock_segments()]
         x0, x1, y0, y1 = self.x_min, self.x_max, self.y_min, self.y_max
         room = [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))]
@@ -225,8 +239,8 @@ def footprint_hits(world, x, y, th):
 
 # ------------------------------------------------------------------ 에피소드
 class Episode:
-    def __init__(self, seed, condition, keep_path=False):
-        self.w = World(seed, condition)
+    def __init__(self, seed, condition, keep_path=False, wall_mode="near"):
+        self.w = World(seed, condition, wall_mode)
         self.rng = np.random.default_rng(self.w.noise_seed)
         self.x, self.y, self.th = self.w.x0, self.w.y0, self.w.th0
         self.vl = self.vr = 0.0
@@ -309,17 +323,17 @@ class Episode:
         return self.status
 
 
-def start_is_free(seed, condition):
-    w = World(seed, condition)
+def start_is_free(seed, condition, wall_mode="near"):
+    w = World(seed, condition, wall_mode)
     return not footprint_hits(w, w.x0, w.y0, w.th0)
 
 
-def rollout(seed, condition, actor, labeler=None, record=False, keep_path=False):
+def rollout(seed, condition, actor, labeler=None, record=False, keep_path=False, wall_mode="near"):
     """actor(ep, scan) -> (v, w) 로 한 에피소드를 돌린다.
 
     record=True 이면 매 제어 주기의 (scan, label) 을 모은다. label = labeler(ep, scan) 또는 actor 출력.
     """
-    ep = Episode(seed, condition, keep_path=keep_path)
+    ep = Episode(seed, condition, keep_path=keep_path, wall_mode=wall_mode)
     if hasattr(actor, "reset"):
         actor.reset()
     scans, cmds, ts = [], [], []

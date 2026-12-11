@@ -20,22 +20,23 @@ def _job(args):
     from policies import Mixed, Student, Teacher, make_actor
     from sim2d import rollout
     out = []
+    wm = opts.get("wall_mode", "near")  # 벽 위치 방식 (sim2d.World)
     if kind == "eval":
         actor = make_actor(spec)
         keep = set(opts.get("path_seeds", ()))
         for s in seeds:
-            r = rollout(s, cond, actor, keep_path=s in keep)
+            r = rollout(s, cond, actor, keep_path=s in keep, wall_mode=wm)
             r["n_lost"] = getattr(actor, "n_lost_total", 0)
             out.append(r)
     elif kind == "teacher":
         actor = Teacher(lead=opts.get("lead", True))
         for s in seeds:
-            out.append(rollout(s, cond, actor, record=True))
+            out.append(rollout(s, cond, actor, record=True, wall_mode=wm))
     elif kind == "dagger":
         teacher = Teacher(lead=opts.get("lead", True))
         actor = Mixed(Student(spec[1]), teacher, opts.get("beta", 0.0), np.random.default_rng(seeds[0]))
         for s in seeds:
-            out.append(rollout(s, cond, actor, labeler=teacher, record=True))
+            out.append(rollout(s, cond, actor, labeler=teacher, record=True, wall_mode=wm))
     else:
         raise ValueError(kind)
     return out

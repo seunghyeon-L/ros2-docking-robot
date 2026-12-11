@@ -58,13 +58,13 @@ def success_bars(rows, labels, path):
     plt.close(fig)
 
 
-def trajectories(paths_by, labels, seeds, cond, path):
+def trajectories(paths_by, labels, seeds, cond, path, wall_mode="near"):
     """paths_by[(policy, cond, seed)] = (status, path array)"""
     pols = list(dict.fromkeys(k[0] for k in paths_by))
     nr, nc = len(seeds), len(pols)
     fig, axes = plt.subplots(nr, nc, figsize=(2.6 * nc, 2.5 * nr), squeeze=False)
     for i, s in enumerate(seeds):
-        w = World(s, cond)
+        w = World(s, cond, wall_mode)
         for j, p in enumerate(pols):
             ax = axes[i, j]
             draw_world(ax, w)
