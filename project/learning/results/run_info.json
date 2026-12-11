@@ -1,0 +1,84 @@
+{
+ "args": {
+  "quick": false,
+  "n_demo": 1000,
+  "n_dagger": 400,
+  "rounds": 3,
+  "n_eval": 300,
+  "epochs": 40,
+  "ft_epochs": 15,
+  "workers": 16,
+  "skip_perceived": false,
+  "no_same_data": false,
+  "seed": 0,
+  "out": "."
+ },
+ "demo": {
+  "clean": {
+   "episodes": 1000,
+   "success": 904,
+   "steps": 125270
+  },
+  "clutter": {
+   "episodes": 1000,
+   "success": 903,
+   "steps": 125238
+  }
+ },
+ "dagger_rounds": [
+  {
+   "round": 0,
+   "condition": "clean",
+   "success_rate": 0.5275,
+   "n": 400,
+   "steps": 54297
+  },
+  {
+   "round": 0,
+   "condition": "clutter",
+   "success_rate": 0.3575,
+   "n": 400,
+   "steps": 53531
+  },
+  {
+   "round": 1,
+   "condition": "clean",
+   "success_rate": 0.88,
+   "n": 400,
+   "steps": 59713
+  },
+  {
+   "round": 1,
+   "condition": "clutter",
+   "success_rate": 0.7425,
+   "n": 400,
+   "steps": 63182
+  },
+  {
+   "round": 2,
+   "condition": "clean",
+   "success_rate": 0.8975,
+   "n": 400,
+   "steps": 57706
+  },
+  {
+   "round": 2,
+   "condition": "clutter",
+   "success_rate": 0.81,
+   "n": 400,
+   "steps": 63128
+  }
+ ],
+ "n_train_A": 250508,
+ "n_train_C": 602065,
+ "n_train_A_eq": 596660,
+ "timing": {
+  "collect_demo_s": 28.71936869621277,
+  "train_A_s": 68.52379083633423,
+  "dagger_s": 176.62636017799377,
+  "A_eq_s": 197.59978723526,
+  "eval_s": 82.44461131095886,
+  "total_s": 555.7469253540039
+ },
+ "numpy_torch_match": true
+}

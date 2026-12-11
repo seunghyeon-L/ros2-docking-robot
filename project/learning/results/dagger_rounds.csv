@@ -1,0 +1,7 @@
+round,condition,success_rate,n,steps
+0,clean,0.5275,400,54297
+0,clutter,0.3575,400,53531
+1,clean,0.8800,400,59713
+1,clutter,0.7425,400,63182
+2,clean,0.8975,400,57706
+2,clutter,0.8100,400,63128

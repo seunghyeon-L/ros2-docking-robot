@@ -1,0 +1,85 @@
+{
+ "args": {
+  "quick": false,
+  "n_demo": 1000,
+  "n_dagger": 400,
+  "rounds": 3,
+  "n_eval": 300,
+  "epochs": 40,
+  "ft_epochs": 15,
+  "workers": 16,
+  "skip_perceived": false,
+  "no_same_data": false,
+  "seed": 0,
+  "out": "."
+ },
+ "demo": {
+  "clean": {
+   "episodes": 1000,
+   "success": 977,
+   "steps": 138535
+  },
+  "clutter": {
+   "episodes": 1000,
+   "success": 981,
+   "steps": 139198
+  }
+ },
+ "dagger_rounds": [
+  {
+   "round": 0,
+   "condition": "clean",
+   "success_rate": 0.5525,
+   "n": 400,
+   "steps": 56376
+  },
+  {
+   "round": 0,
+   "condition": "clutter",
+   "success_rate": 0.345,
+   "n": 400,
+   "steps": 55697
+  },
+  {
+   "round": 1,
+   "condition": "clean",
+   "success_rate": 0.925,
+   "n": 400,
+   "steps": 61073
+  },
+  {
+   "round": 1,
+   "condition": "clutter",
+   "success_rate": 0.7725,
+   "n": 400,
+   "steps": 65855
+  },
+  {
+   "round": 2,
+   "condition": "clean",
+   "success_rate": 0.9875,
+   "n": 400,
+   "steps": 60004
+  },
+  {
+   "round": 2,
+   "condition": "clutter",
+   "success_rate": 0.8725,
+   "n": 400,
+   "steps": 64762
+  }
+ ],
+ "n_train_A": 277733,
+ "n_train_C": 641500,
+ "n_train_A_eq": 641500,
+ "timing": {
+  "collect_demo_s": 26.038586616516113,
+  "train_A_s": 81.67131614685059,
+  "dagger_s": 191.35955619812012,
+  "A_eq_s": 215.46318173408508,
+  "eval_s": 73.37569880485535,
+  "total_s": 590.0705230236053
+ },
+ "numpy_torch_match": true,
+ "note": "접점 0.075m + 반원 범퍼 가정으로 한 처음 실행 (12/12 형상 결정 전)"
+}
