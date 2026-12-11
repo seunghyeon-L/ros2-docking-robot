@@ -795,6 +795,10 @@ gh repo clone seunghyeon-L/ros2-docking-robot
 
 **제안(12/9, 일정이 밀려서):** 12/11까지 **하루** 안에 Isaac Sim에서 로봇 + 2D 라이다 + 충전대가 돌아가면 Isaac, 아니면 대체. 남은 시간이 12일이라 이보다 오래 쓰면 실제 로봇 일정이 무너집니다. 대체를 무엇으로 할지는 **사용자 결정**(13장 1번)입니다.
 
+**12/12 사용자 결정: 세 가지를 모두 해 보고 정함** (2D 직접 제작, Gazebo 시험, Isaac 12GB 조사). 발표가 12/14(월)로 정정됨.
+- **Isaac 조사 결과(12/12, 설치 없이 문서·포럼 조사):** 판정 **"될 수도 있으나 위험, 이번 일정에는 안 맞음"**. ① 공식 요구사항(5.1): 최소 RTX 4080·VRAM 16GB, RAM 32GB(64GB는 Good), Windows 10/11·Ubuntu 22.04/24.04 지원, 16GB 미만이면 일부 튜토리얼·센서가 많은 작업이 안 될 수 있음 ② **WSL2는 사실상 안 됨**(NVIDIA 포럼 2025-10 답변: 컨테이너 미지원, 고급 렌더링 안 됨) → Windows 직접 설치나 듀얼부팅 필요 ③ Windows 실패 사례는 대부분 VRAM이 아니라 환경 문제(MSI Afterburner, Vulkan 호환 팩, 드라이버) ④ Isaac Lab은 필요 없음, 2D 라이다는 RTX 방식 RPLIDAR 자산 있음 ⑤ 12GB 카드 직접 성공·실패 사례는 못 찾음(미확인) ⑥ 설치 1~2시간 + 최소 장면 1~3일(추정). 근거 링크: [요구사항](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/requirements.html), [pip 설치](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_python.html), [WSL2 포럼](https://forums.developer.nvidia.com/t/is-it-possible-to-run-isaac-sim-in-wsl2/349609), [4070 Ti SUPER 크래시(Afterburner)](https://forums.developer.nvidia.com/t/isaac-sim-launch-crash-with-rtx-4070-ti-super/344829), [8GB 문의](https://forums.developer.nvidia.com/t/is-8gb-vram-enough-for-basic-isaac-sim-5-1-usage/373600). 발표 문장 제안: "공식 최소 사양이 VRAM 16GB인데 우리 GPU는 12GB라, 일정과 위험을 고려해 2D 시뮬레이션과 실제 로봇 데이터를 썼다. Isaac은 직접 돌려 보지 않았고 공식 문서로 판단했다."
+- 2D 시뮬레이터(`project/learning/`)와 Gazebo 시험(`project/sim_gazebo/`)은 진행 중(결과는 각 폴더 README).
+
 | 선택지 | 장점 | 단점 |
 |---|---|---|
 | **Isaac Sim 5.1** (원래 결정) | 키워드 "Isaac" 유지. 무작위화한 환경 대량 실행에 강함 | 설치·학습 곡선이 큼. **12/10 공식 요구사항 페이지 확인: 최소 사양 RTX 4080, VRAM 16GB, RAM 32GB, Linux 드라이버 580.65.06.** 데스크탑은 RTX 4070 SUPER **12GB**라 VRAM이 최소보다 적음(RAM 64GB는 "Good" 등급). 공식 문서는 16GB 미만이면 일부 튜토리얼이 안 돌 수 있고 센서가 많은 작업이 특히 영향을 받는다고 씀. 우리 장면(라이다 하나, 상자 몇 개)이 도는지는 해 봐야 앎(미확인). 설계 상세본의 "메모리 16GB는 충족"은 틀린 근거였음. 12/9 웹 검색에서 Ubuntu 24.04 + 40·50시리즈 튕김 사용자 보고가 보임 |
@@ -1336,6 +1340,8 @@ ros2-docking-robot/
 ---
 
 ## 20. 세션 인수인계 (대화를 지운 뒤 이어가기)
+
+> **⚠️ 12/12 아침부터는 [`project/주말_진행판.md`](project/주말_진행판.md)를 먼저 보세요.** 발표가 12/14(월)로 정정되어, 사용자가 자는 동안 Claude가 혼자 진행하는 작업의 현재 상태·다음 할 일·결정이 거기에 짧게 정리돼 있습니다. 아래 20-1~20-4는 그 전까지의 자세한 기록입니다.
 
 > 12/10 대화를 지우기(`/clear`) 전에 정리했습니다(노트북, 커밋 `a493dee`). 그 뒤 **12/10 오후~12/11 새벽 데스크탑 세션**(원격 → 집에서 직접)의 일을 20-2 아래쪽 표에, 지금 상태를 20-1·20-3·20-4에 적었습니다. **12/12 이 데스크탑 세션의 대화를 지우기 전에 다시 정리**했습니다. 새 Claude 세션은 `CLAUDE.md` → 이 README 순서로 읽고, **이 장부터** 보면 됩니다.
 >
