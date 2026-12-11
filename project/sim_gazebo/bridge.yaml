@@ -1,3 +1,4 @@
+# ros_gz_bridge 설정. 실제 로봇과 같은 토픽 이름: /scan /odom /cmd_vel (+ 시뮬레이션 시계 /clock, 평가용 정답 자세)
 - ros_topic_name: /clock
   gz_topic_name: /clock
   ros_type_name: rosgraph_msgs/msg/Clock
@@ -15,6 +16,12 @@
   direction: GZ_TO_ROS
 - ros_topic_name: /odom
   gz_topic_name: /odom
+  ros_type_name: nav_msgs/msg/Odometry
+  gz_type_name: gz.msgs.Odometry
+  direction: GZ_TO_ROS
+# 평가용(실물에는 없음): 모델 원점(바퀴축 가운데)의 세계 자세. sim_contact.py가 이것으로 /dock_contact를 만듦
+- ros_topic_name: /ground_truth/odom
+  gz_topic_name: /ground_truth/odom
   ros_type_name: nav_msgs/msg/Odometry
   gz_type_name: gz.msgs.Odometry
   direction: GZ_TO_ROS

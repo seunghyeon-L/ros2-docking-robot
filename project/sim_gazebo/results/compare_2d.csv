@@ -1,0 +1,37 @@
+label,layout,start,n,success,rate,failures
+fuzzy,near,S1,50,50,100,
+fuzzy,near,S2,50,50,100,
+fuzzy,near,S3,50,50,100,
+fuzzy,near,S4,50,50,100,
+fuzzy,near,S5,50,50,100,
+fuzzy,near,S6,50,50,100,
+fuzzy,far,S1,50,50,100,
+fuzzy,far,S2,50,50,100,
+fuzzy,far,S3,50,50,100,
+fuzzy,far,S4,50,50,100,
+fuzzy,far,S5,50,50,100,
+fuzzy,far,S6,50,50,100,
+policy_C,near,S1,50,50,100,
+policy_C,near,S2,50,50,100,
+policy_C,near,S3,50,50,100,
+policy_C,near,S4,50,50,100,
+policy_C,near,S5,50,50,100,
+policy_C,near,S6,50,50,100,
+policy_C,far,S1,50,50,100,
+policy_C,far,S2,50,20,40,dock_arm:26 misaligned:3 timeout:1
+policy_C,far,S3,50,49,98,misaligned:1
+policy_C,far,S4,50,50,100,
+policy_C,far,S5,50,16,32,dock_arm:27 misaligned:7
+policy_C,far,S6,50,0,0,dock_arm:50
+policy_A,near,S1,50,29,58,dock_arm:17 misaligned:4
+policy_A,near,S2,50,34,68,dock_arm:14 misaligned:2
+policy_A,near,S3,50,33,66,dock_arm:12 misaligned:5
+policy_A,near,S4,50,29,58,dock_arm:15 misaligned:6
+policy_A,near,S5,50,34,68,dock_arm:13 misaligned:3
+policy_A,near,S6,50,33,66,dock_arm:14 misaligned:3
+policy_A,far,S1,50,29,58,dock_arm:20 misaligned:1
+policy_A,far,S2,50,0,0,collision:50
+policy_A,far,S3,50,0,0,collision:8 dock_arm:42
+policy_A,far,S4,50,28,56,dock_arm:18 misaligned:4
+policy_A,far,S5,50,6,12,dock_arm:44
+policy_A,far,S6,50,0,0,collision:39 timeout:11

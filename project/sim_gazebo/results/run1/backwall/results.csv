@@ -1,0 +1,19 @@
+ep,label,condition,start,verdict,end,rec_result,rec_ttd,t_contact,lat_cm,head_deg,t_wing,final_tip_x_cm,final_lat_cm,final_head_deg,sim_s,wall_s,rtf,rec_mode,rec_file
+1,policy_C,backwall,S1,success,contact,success,12.34,12.34,-0.04,+0.1,,0.3,-0.0,+0.1,13.8,13.8,1.00,policy policy_C.npz speed_scale=1.0,ep_0001_policy_C_backwall_20261212_075304.npz
+2,policy_C,backwall,S2,success,contact,success,12.86,12.86,+0.00,+5.0,,0.5,+0.0,+4.9,14.4,14.4,1.00,policy policy_C.npz speed_scale=1.0,ep_0002_policy_C_backwall_20261212_075322.npz
+3,policy_C,backwall,S3,success,contact,success,12.77,12.77,-0.26,-4.3,,0.4,-0.3,-4.3,14.3,14.3,1.00,policy policy_C.npz speed_scale=1.0,ep_0003_policy_C_backwall_20261212_075340.npz
+4,policy_C,backwall,S4,success,contact,success,10.33,10.33,+0.03,-0.6,,0.4,+0.0,-0.6,11.8,11.8,1.00,policy policy_C.npz speed_scale=1.0,ep_0004_policy_C_backwall_20261212_075357.npz
+5,policy_C,backwall,S5,success,contact,success,10.18,10.18,-0.05,+0.9,,0.4,-0.1,+0.9,11.7,11.7,1.00,policy policy_C.npz speed_scale=1.0,ep_0005_policy_C_backwall_20261212_075413.npz
+6,policy_C,backwall,S6,success,contact,success,14.72,14.72,+0.03,+5.0,,0.5,+0.0,+5.0,16.2,16.2,1.00,policy policy_C.npz speed_scale=1.0,ep_0006_policy_C_backwall_20261212_075434.npz
+7,policy_A,backwall,S1,success,contact,success,12.18,12.18,+0.13,-0.1,,0.3,+0.1,-0.1,13.7,13.7,1.00,policy policy_A.npz speed_scale=1.0,ep_0001_policy_A_backwall_20261212_075503.npz
+8,policy_A,backwall,S2,success,contact,success,12.63,12.63,-0.24,+5.8,,0.5,-0.2,+5.8,14.1,14.1,1.00,policy policy_A.npz speed_scale=1.0,ep_0002_policy_A_backwall_20261212_075521.npz
+9,policy_A,backwall,S3,success,contact,success,12.58,12.58,+0.38,-6.0,,0.6,+0.4,-6.0,14.1,14.1,1.00,policy policy_A.npz speed_scale=1.0,ep_0003_policy_A_backwall_20261212_075539.npz
+10,policy_A,backwall,S4,success,contact,success,10.08,10.08,-0.29,-0.5,,0.4,-0.3,-0.5,11.6,11.6,1.00,policy policy_A.npz speed_scale=1.0,ep_0004_policy_A_backwall_20261212_075556.npz
+11,policy_A,backwall,S5,success,contact,success,9.96,9.96,+0.31,+0.3,,0.4,+0.3,+0.3,11.5,11.5,1.00,policy policy_A.npz speed_scale=1.0,ep_0005_policy_A_backwall_20261212_075611.npz
+12,policy_A,backwall,S6,success,contact,success,14.52,14.52,-0.27,+5.8,,0.5,-0.3,+5.8,16.0,16.0,1.00,policy policy_A.npz speed_scale=1.0,ep_0006_policy_A_backwall_20261212_075633.npz
+13,fuzzy,backwall,S1,success,contact,success,12.04,12.04,+0.15,-0.6,,0.4,+0.2,-0.6,13.5,13.5,1.00,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,ep_0001_fuzzy_backwall_20261212_075701.npz
+14,fuzzy,backwall,S2,success,contact,success,12.46,12.46,+0.09,+5.1,,0.5,+0.1,+5.1,14.0,14.0,1.00,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,ep_0002_fuzzy_backwall_20261212_075719.npz
+15,fuzzy,backwall,S3,success,contact,success,12.46,12.46,-0.04,-5.2,,0.5,-0.0,-5.2,14.0,14.0,1.00,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,ep_0003_fuzzy_backwall_20261212_075738.npz
+16,fuzzy,backwall,S4,success,contact,success,10.06,10.06,-0.09,+0.0,,0.3,-0.1,+0.0,11.6,11.6,1.00,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,ep_0004_fuzzy_backwall_20261212_075753.npz
+17,fuzzy,backwall,S5,success,contact,success,9.88,9.88,-0.12,+0.6,,0.3,-0.1,+0.5,11.4,11.4,1.00,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,ep_0005_fuzzy_backwall_20261212_075810.npz
+18,fuzzy,backwall,S6,success,contact,success,14.46,14.46,-0.03,+5.3,,0.5,-0.0,+5.3,16.0,16.0,1.00,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,ep_0006_fuzzy_backwall_20261212_075830.npz

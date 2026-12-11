@@ -1,6 +1,8 @@
 """Gazebo 에피소드 속도 측정: /cmd_vel로 직진시키고 /odom·/scan·/clock을 받으며,
 gz set_pose 서비스로 로봇을 되돌려 에피소드를 반복한다. (시뮬레이션이 이미 떠 있어야 함)
 사용: python3 episode_bench.py [에피소드수] [에피소드당 시뮬레이션 초]
+12/12 처음 속도 측정용(옛 충전대). 지금 월드는 real_time_factor=1(실시간)이라 이 측정값(약 12배)이 그대로 안 나옴.
+최대 속도로 재려면 make_world.py의 world(..., rtf=0)으로 월드를 만들어 쓸 것.
 """
 import sys, time, subprocess, math, random
 import rclpy

@@ -1,0 +1,7 @@
+ep,label,condition,start,verdict,end,rec_result,rec_ttd,t_contact,lat_cm,head_deg,t_wing,final_tip_x_cm,final_lat_cm,final_head_deg,sim_s,wall_s,rtf,rec_mode,rec_file
+1,fuzzy,clutter,S2,success,contact,success,12.52,12.52,-0.00,+5.7,,0.6,-0.0,+5.7,14.0,14.0,1.00,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,ep_0001_fuzzy_clutter_20261212_074946.npz
+2,fuzzy,clutter,S6,success,contact,success,14.50,14.50,+0.00,+5.3,,0.5,+0.0,+5.3,16.0,16.0,1.00,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,ep_0002_fuzzy_clutter_20261212_075006.npz
+3,policy_C,clutter,S2,success,contact,success,14.60,14.60,-0.14,+8.1,,0.6,-0.1,+8.1,16.1,16.1,1.00,policy policy_C.npz speed_scale=1.0,ep_0001_policy_C_clutter_20261212_075037.npz
+4,policy_C,clutter,S6,fail_timeout,timeout,timeout,,,,,,61.8,+28.8,-9.5,31.0,31.0,1.00,policy policy_C.npz speed_scale=1.0,ep_0002_policy_C_clutter_20261212_075112.npz
+5,policy_A,clutter,S2,success,contact,success,12.96,12.96,+1.05,+7.6,,0.6,+1.0,+7.6,14.5,14.5,1.00,policy policy_A.npz speed_scale=1.0,ep_0001_policy_A_clutter_20261212_075141.npz
+6,policy_A,clutter,S6,fail_timeout,timeout,timeout,,,,,,65.2,+21.7,-2.2,31.0,31.0,1.00,policy policy_A.npz speed_scale=1.0,ep_0002_policy_A_clutter_20261212_075216.npz
