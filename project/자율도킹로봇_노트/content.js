@@ -458,9 +458,9 @@ PAGES.push({
 <div class="rule"><b>통신 워치독:</b> Pi 명령(0.05~0.1초마다)이 <b>0.2초</b> 넘게 없으면 모터 정지.<br>
 <b>하드웨어 워치독:</b> ESP32 코드(초안에서는 모터 태스크)가 1초 멈추면 칩이 재시작하고 모터 신호가 꺼진다.<br>
 <b>주의(12/10):</b> 통신 워치독의 정지는 "목표 속도 0"이라 엔코더 방향이 맞고 바퀴가 실제로 돌 수 있어야 멈춘다. 바퀴가 못 돌면(충전대 밀착, 엔코더 빠짐, 모터 없는 시험) 출력이 남는다(계산: 43~85%). 바퀴를 들고 고정 출력으로 엔코더 부호부터 확인한다.<br>
-<b>12/10 결정:</b> 상태 토픽 <code>/esp32_status</code>를 넣는다. 정지 방식·폭주 감지·감시 위치는 F-5·H단계에서 이 토픽으로 직접 보며 정한다(모터 연결 전까지). 펌웨어는 PlatformIO판 <code>project/sw/esp32_pio/</code>로 옮겼다. micro-ROS가 들어간 빌드는 12/10 WSL2 Ubuntu에서 성공했다(Jazzy, 경고 0). 실물 연결 시험은 아직.</div>` },
+<b>12/10 결정:</b> 상태 토픽 <code>/esp32_status</code>를 넣는다. 정지 방식·폭주 감지·감시 위치는 F-5·H단계에서 정하기로 했다가 <b>12/12 모터 연결 전에 펌웨어에 반영</b>했다(<code>project/sw/esp32_pio/CHANGES_1212.md</code>): 명령이 0.2초 끊기거나 0 명령이 오면 PI를 건너뛰고 적분을 비운 뒤 출력을 0까지 내리고 STBY LOW, 폭주·엔코더 빠짐 감지(출력 60% 넘는데 그 방향으로 거의 안 돎 0.5초 → ESP32 리셋 전까지 정지), 통신 감시는 motor 태스크 안(10ms마다), H-2용 <code>/motor_test</code>, 바퀴별 방향·부호 상수, <code>/esp32_status</code> 17칸. 호스트 시험(모형)은 통과, 실물 시험은 아직. 펌웨어는 PlatformIO판 <code>project/sw/esp32_pio/</code>로 옮겼다. micro-ROS가 들어간 빌드는 12/10 WSL2 Ubuntu에서 성공했다(Jazzy, 경고 0). 실물 연결 시험은 아직.</div>` },
     { h: "3. 통신: MQTT 대신 micro-ROS", html: `
-<p>토픽: <code>/scan</code>(라이다), <code>/cmd_vel</code>(속도 명령), <code>/odom</code>(오도메트리), <code>/imu</code>. ESP32가 <code>/cmd_vel</code>을 구독하고 <code>/odom</code>, <code>/imu</code>, 접점 상태, <code>/battery_voltage</code>, <code>/esp32_status</code>(12/10 추가)를 발행한다.</p>
+<p>토픽: <code>/scan</code>(라이다), <code>/cmd_vel</code>(속도 명령), <code>/odom</code>(오도메트리), <code>/imu</code>. ESP32가 <code>/cmd_vel</code>(시험용 <code>/motor_test</code>도, 12/12)을 구독하고 <code>/odom</code>, <code>/imu</code>, 접점 상태, <code>/battery_voltage</code>, <code>/esp32_status</code>(12/10 추가)를 발행한다.</p>
 <div class="scroller"><table>
 <thead><tr><th></th><th>MQTT (스마트팜 시절)</th><th>micro-ROS (지금)</th></tr></thead>
 <tbody>
