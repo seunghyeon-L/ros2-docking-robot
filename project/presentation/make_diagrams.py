@@ -30,7 +30,7 @@ def fig_system():
 
     # ---- 데스크탑
     container(ax, 1, 84, W - 2, 15.5, "desk", "데스크탑",
-              "WSL2 Ubuntu 24.04 · ROS 2 Jazzy · RTX 4070 SUPER 12GB · Pi와 Wi-Fi로 연결")
+              "WSL2 Ubuntu 24.04 · ROS 2 Jazzy · RTX 4070 SUPER 12GB · 같은 공유기에 연결(데스크탑 유선, Pi Wi-Fi)")
     box(ax, 4, 85.5, 44, 8.5, "desk", "2D 시뮬레이터 · 학습", "선생 시연 → 정책 (PyTorch)")
     box(ax, 62, 85.5, 30, 8.5, "desk", "RViz", "라이다 · 위치 화면")
     box(ax, 104, 85.5, 37, 8.5, "human", "키보드 조종 (사람 개입)", "teleop_twist_keyboard")
@@ -78,13 +78,16 @@ def fig_system():
     label(ax, 38, 81, "데이터 ↑  모델 ↓", color=C_DATA)
 
     # ---- ESP32
-    container(ax, 1, 13, W - 2, 18, "esp", "ESP32 DevKitC", "FreeRTOS 태스크 · micro-ROS")
+    # 12/12 안전 수정판 main.cpp 기준: 태스크 3개(motor 10 ms, imu 10 ms, comm 20 ms). 따로 있던 감시 태스크는 없앰
+    container(ax, 1, 13, W - 2, 18, "esp", "ESP32 DevKitC",
+              "FreeRTOS 태스크 3개 · micro-ROS · 12/12 수정판, 실물 미시험")
     ey, eh = 14, 12.8
-    box(ax, 4, ey, 26, eh, "esp", "motor 100 Hz", "엔코더(PCNT) → PI\n→ PWM")
-    box(ax, 33, ey, 19, eh, "esp", "watchdog", "명령이 0.2 s\n끊기면 정지")
-    box(ax, 55, ey, 49, eh, "esp", "센서 읽기", "IMU 자이로 · 도킹 접점\n배터리 전압(ADC)")
-    box(ax, 107, ey, 34, eh, "esp", "micro-ROS 클라이언트",
-        "받음 /cmd_vel\n보냄 /odom · /dock_contact\n/battery_voltage · /esp32_status", sub_fs=12)
+    box(ax, 4, ey, 43, eh, "esp", "motor 10 ms (100 Hz)",
+        "엔코더(PCNT) → 바퀴 PI → PWM\n명령 0.2 s 끊김 → 정지\n폭주 감지 → STBY LOW", sub_fs=12)
+    box(ax, 50, ey, 21, eh, "esp", "imu 10 ms", "MPU-6050\n자이로 · 가속도")
+    box(ax, 74, ey, 67, eh, "esp", "comm 20 ms · micro-ROS 클라이언트",
+        "받음 /cmd_vel · /motor_test(시험용)\n보냄 /odom · /imu · /dock_contact (50 Hz)\n"
+        "/esp32_status (10 Hz) · /battery_voltage (1 Hz)", sub_fs=12)
     arrow(ax, (c3 + 13.5, r3), (c3 + 13.5, ey + eh), color=C_ESP, lw=2.6, both=True)
     label(ax, c3 + 13.5, 33.2, "USB 921600 bps", color=C_ESP)
 
@@ -92,11 +95,11 @@ def fig_system():
     container(ax, 1, 1, 105, 10, "hw")
     hy, hh = 2, 8
     box(ax, 4, hy, 26, hh, "hw", "TB6612 · 모터 ×2", "PWM ↓ · 엔코더 A/B ↑", fs=13.5, sub_fs=12)
-    box(ax, 55, hy, 15.5, hh, "hw", "MPU-6050", "I2C 21/22", fs=13.5, sub_fs=12)
-    box(ax, 72, hy, 16, hh, "hw", "동테이프 접점", "GPIO23", fs=13.5, sub_fs=12)
-    box(ax, 89.5, hy, 14.5, hh, "hw", "배터리 분압", "GPIO34", fs=13.5, sub_fs=12)
+    box(ax, 52, hy, 15.5, hh, "hw", "MPU-6050", "I2C 21/22", fs=13.5, sub_fs=12)
+    box(ax, 69.5, hy, 16, hh, "hw", "동테이프 접점", "GPIO23", fs=13.5, sub_fs=12)
+    box(ax, 87, hy, 18, hh, "hw", "배터리 분압", "GPIO34(연결 전)", fs=13.5, sub_fs=12)
     arrow(ax, (17, hy + hh), (17, ey), color=C_HW, both=True)
-    for xc in (62.75, 80, 96.75):
+    for xc in (59.75, 77.5, 96):
         arrow(ax, (xc, hy + hh), (xc, ey), color=C_HW)
 
     # ---- 범례 (2 x 2)
@@ -170,7 +173,7 @@ def fig_flow():
 
     arrow(ax, (cx, 23), (cx, 20.5))
     diamond(ax, cx, 16, 36, 10, "접점 닿음?\n/dock_contact", fs=13.5)
-    terminal(ax, 72, 11.5, 28, 9, "ok", "성공", "시뮬레이션은 옆 ±2 cm,\n각도 ±10° 안일 때만")
+    terminal(ax, 72, 11.5, 28, 9, "ok", "성공", "옆 ±2 cm·각도 ±10° 안\n실물은 기록지로 확인")
     arrow(ax, (cx + 18, 16), (72, 16), color=C_AUTO)
     label(ax, cx + 19.8, 18.2, "예", color=C_AUTO, bg=None)
     arrow(ax, (cx, 11.5), (cx, 9.0))
@@ -210,27 +213,29 @@ def fig_loop():
     box(ax, 80, 2, 38, 19, "data", "⑤ 개입 데이터",
         "틀어진 장면 +\n되돌아오는 사람 명령\n기록 노드 → 같은 형식 .npz")
     box(ax, 50, 30, 32, 21, "data", "⑥ 미세조정",
-        "시뮬 데이터 + 개입 데이터\n→ 정책 C")
+        "시뮬 데이터 + 개입 데이터\n→ 정책 C_real")
     curved(ax, (118, 68), (127, 51), -0.35, C_HUMAN)
     curved(ax, (127, 30), (118, 11), -0.35, C_DATA)
     curved(ax, (80, 11), (66, 30), -0.35, C_DATA)
     curved(ax, (66, 51), (84, 65), -0.35, C_AUTO)
-    label(ax, 97, 47, "데이터 루프", color=C_DATA, fs=19, bg=None)
-    label(ax, 97, 41.5, "DAgger 방식", color=C_DATA, fs=14, bg=None)
-    label(ax, 97, 36.5, "이번 학기: 1회차 필수", color=SUB, fs=12.5, bold=False, bg=None)
+    label(ax, 97, 47, "실물 데이터 루프", color=C_DATA, fs=19, bg=None)
+    label(ax, 97, 41.5, "HG-DAgger 방식", color=C_DATA, fs=14, bg=None)
+    label(ax, 97, 36.5, "이번 학기: 1회차 목표", color=SUB, fs=12.5, bold=False, bg=None)
     label(ax, 135, 61, "실패할 때", color=C_HUMAN, fs=12.5, bg=None)
     label(ax, 136.5, 21, "기록", color=C_DATA, fs=12.5, bg=None)
     label(ax, 62, 17.5, "데이터 합치기", color=C_DATA, fs=12.5, bg=None)
-    label(ax, 54, 59.5, "정책 C 다시 배포", color=C_AUTO, fs=12.5, bg=None)
+    label(ax, 56, 59.5, "C_real 다시 배포", color=C_AUTO, fs=12.5, bg=None)
 
     # 왜 개입 데이터인가
     ax.add_patch(FancyBboxPatch((2, 2), 42, 55, boxstyle="round,pad=0,rounding_size=1.2", fc="#FAFAFA",
                                 ec="#DADCE0", lw=1.5, zorder=1))
     ax.text(4.5, 54, "왜 사람 개입 데이터인가", ha="left", va="top", fontsize=15, fontweight="bold",
             color=INK, zorder=2)
+    # C_sim(2D 시뮬레이터, 자동 선생 교정)과 C_real(실물, 사람 키보드 개입)을 구분 (12/12 리뷰 1-1)
     lines = ["시연만 본 정책은 경로를", "벗어나면 돌아오는 법을 모름",
              "", "틀어진 순간에 사람이 고친", "'회복' 장면을 모아 다시 학습",
-             "", "비교 대상", "퍼지 = 사람이 쓴 규칙", "A = 시뮬레이션만", "C = 시뮬 + 실제 개입 1회차"]
+             "", "비교 대상", "퍼지 = 사람이 쓴 규칙", "A = 시뮬레이션 시연만 (BC)",
+             "C_sim = 시뮬 자동 선생 교정 3회차", "    (사람 개입 아님)", "C_real = A + 실물 키보드 개입"]
     y = 47.5
     for ln in lines:
         if ln == "":
@@ -259,12 +264,13 @@ def fig_sequence():
         arrow(ax, (X[i], y), (X[j], y), color=color, ls=ls, lw=2.0, ms=15)
         label(ax, (X[i] + X[j]) / 2, y + 1.6, text, color=color, fs=fs, bg="white", pad=0.05)
 
-    def note(i, y, text, kind="plain", w=None):
+    def note(i, y, text, kind="plain", w=None, cx=None):
         w = w or (len(text) * 1.25 + 3)
+        cx = X[i] if cx is None else cx
         f, e = PAL[kind]
-        ax.add_patch(FancyBboxPatch((X[i] - w / 2, y - 1.9), w, 3.8, boxstyle="round,pad=0,rounding_size=0.6",
+        ax.add_patch(FancyBboxPatch((cx - w / 2, y - 1.9), w, 3.8, boxstyle="round,pad=0,rounding_size=0.6",
                                     fc="#FFFDE7", ec="#C9B458", lw=1.2, zorder=5))
-        ax.text(X[i], y, text, ha="center", va="center", fontsize=12, color=INK, zorder=6)
+        ax.text(cx, y, text, ha="center", va="center", fontsize=12, color=INK, zorder=6)
 
     def frame(y0, y1, tag, color):
         ax.add_patch(FancyBboxPatch((1, y0), 142, y1 - y0, boxstyle="round,pad=0,rounding_size=0.8",
@@ -292,7 +298,7 @@ def fig_sequence():
     msg(3, 4, 19.2, "/cmd_vel_teleop", color=C_HUMAN)
     msg(3, 5, 14.8, "개입 구간 기록", color=C_HUMAN, ls="--")
     msg(4, 6, 10.4, "/cmd_vel = 사람 명령", color=C_HUMAN)
-    note(7, 3.6, "명령이 0.2 s 끊기면 watchdog가 정지", w=36)
+    note(7, 3.6, "명령이 0.2 s 끊기면 motor 태스크가 정지 (실물 미시험)", w=56, cx=114)
     return save(fig, "sequence_diagram")
 
 
@@ -352,7 +358,7 @@ def fig_power():
                                 ec="#9AA0A6", lw=1.4, zorder=1))
     ax.text(33, 86.6, "전원 설계 요점 (12/9 확정)", fontsize=13.5, fontweight="bold", color=INK, va="center")
     pts = ["퓨즈를 배터리 바로 뒤에: 충전구 합선도 막음",
-           "배터리 전압 측정 → 10.2 V 아래면 Pi 정상 종료",
+           "10.2 V 아래면 Pi 종료하도록 설계 (실물 미시험)",
            "모터 귀환선과 신호 기준선을 나눔",
            "실측 0~7단계 통과 (12/10~11, 멀티미터)"]
     for k, t in enumerate(pts):
