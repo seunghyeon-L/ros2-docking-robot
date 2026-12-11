@@ -9,11 +9,11 @@ import collections
 import math
 import subprocess
 
-import rclpy
-from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from std_msgs.msg import Float32
+
+from dock_robot.node_main import run_node
 
 
 class BatteryMonitor(Node):
@@ -86,15 +86,7 @@ class BatteryMonitor(Node):
 
 
 def main(args=None):
-    rclpy.init(args=args)
-    node = BatteryMonitor()
-    try:
-        rclpy.spin(node)
-    except (KeyboardInterrupt, ExternalShutdownException):
-        pass
-    finally:
-        node.destroy_node()
-        rclpy.try_shutdown()
+    run_node(BatteryMonitor, args)
 
 
 if __name__ == '__main__':

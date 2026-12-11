@@ -9,9 +9,9 @@
 | 실행 이름 | 하는 일 | 받는 토픽 | 내는 토픽·서비스 |
 |---|---|---|---|
 | `dock_detector` | 라이다에서 V자 충전대를 찾음 | `/scan`, `/odom`(있으면 예측에 씀) | `/dock/pose`, `/dock/state` |
-| `fuzzy_dock` | 퍼지 규칙 15개로 도킹 (README 8장과 같은 규칙) | `/dock/state`, `/dock_contact` | `/cmd_vel_auto` 15Hz, 서비스 `/dock/enable` |
-| `policy_node` | 학습 정책(.npz, numpy)으로 도킹 | `/scan`, `/dock_contact` | `/cmd_vel_auto` 15Hz, 서비스 `/dock/enable` |
-| `twist_mux` (설정만) | 사람 > 자동 > Nav2 중 하나를 골라 `/cmd_vel`로 | `/cmd_vel_teleop`(100), `/cmd_vel_auto`(50), `/cmd_vel_nav`(10) | `/cmd_vel` |
+| `fuzzy_dock` | 퍼지 규칙 15개로 도킹 (README 8장과 같은 규칙) | `/dock/state`, `/dock_contact`, `/odom`(멈춤 감시) | `/cmd_vel_auto` 15Hz, 서비스 `/dock/enable` |
+| `policy_node` | 학습 정책(.npz, numpy)으로 도킹 | `/scan`, `/dock_contact`, `/odom`(멈춤 감시) | `/cmd_vel_auto` 15Hz, 서비스 `/dock/enable` |
+| `twist_mux` (설정만) | 사람 > 자동 > Nav2 중 하나를 골라 `/cmd_vel`로. `/dock_stop`=true면 전부 막음(비상 잠금) | `/cmd_vel_teleop`(100), `/cmd_vel_auto`(50), `/cmd_vel_nav`(10), `/dock_stop`(255) | `/cmd_vel` |
 | `episode_recorder` | 실험 한 번(에피소드)을 10Hz로 기록 | `/scan`, `/cmd_vel`, `/cmd_vel_teleop`, `/dock_contact`, `/odom` | `~/dock_data/` 파일, 서비스 `/episode/*` |
 | `odom_to_tf` | `/odom` → TF `odom→base_link`, 정적 TF `base_link→laser` | `/odom` | `/tf`, `/tf_static` |
 | `battery_monitor` | 배터리 경고 (NaN 무시) | `/battery_voltage` | 로그 (자동 종료는 기본 꺼짐) |
@@ -55,6 +55,15 @@ source install/setup.bash          # ~/.bashrc에 이미 있으면 새 터미널
 - **micro-ROS 에이전트**는 `project/sw/pi_setup/pi_microros_agent.sh`로 `~/uros_ws`에 빌드합니다(그 스크립트가 `~/.bashrc`에 `source ~/uros_ws/install/local_setup.bash`를 넣음).
   bringup이 에이전트를 같이 띄우므로, launch하는 터미널에서 `ros2 pkg list | grep micro_ros_agent`가 보여야 합니다. 안 보이면 `source ~/uros_ws/install/local_setup.bash`.
   에이전트 없이 띄우려면 `use_agent:=false` (그래도 에이전트가 없으면 그 줄만 오류가 나고 나머지는 뜸).
+- **멈추기 단축 명령(한 번만):** Pi의 `~/.bashrc` 끝에 아래 세 줄을 넣고 `source ~/.bashrc`.
+  ```bash
+  alias stop='ros2 service call /dock/enable std_srvs/srv/SetBool "{data: false}"'
+  alias estop='ros2 service call /dock/enable std_srvs/srv/SetBool "{data: false}"; ros2 topic pub -t 3 /dock_stop std_msgs/msg/Bool "{data: true}"'
+  alias unlock='ros2 topic pub -t 3 /dock_stop std_msgs/msg/Bool "{data: false}"'
+  ```
+  - `stop` = 자동 도킹 끄기(퍼지·정책이 0을 한 번 보내고 멈춤. 키보드 조종은 계속 됨). **평소 멈추기는 이것.**
+  - `estop` = 자동을 끄고 twist_mux를 **잠금**(우선순위 255: 키보드·자동·Nav2 전부 막음). 풀 때까지 아무 명령도 안 나가서 ESP32 워치독이 0.2초 안에 세움. 풀기는 `unlock`.
+  - 키보드 teleop의 `k`(또는 정해지지 않은 아무 키)는 0을 **한 번**만 보냅니다. 0.5초 뒤에는 twist_mux가 다시 자동 명령으로 넘어가므로, 자동을 멈추려면 `stop`을 씁니다.
 
 ## 3. 처음 한 번: 라이다·ESP32 포트 이름 고정 (udev)
 
@@ -66,9 +75,9 @@ source install/setup.bash          # ~/.bashrc에 이미 있으면 새 터미널
    ```bash
    sudo bash ~/ros2_ws/src/dock_robot/scripts/make_udev_rules.sh
    ```
-3. 스크립트가 꽂힌 장치(`/dev/ttyUSB*`), 제품 문자열, 일련번호, `/dev/serial/by-id`, `/dev/serial/by-path`를 보여 줍니다.
-   - 제품 문자열로 추측이 되면(DevKitC는 보통 "CP2102N ...", 라이다 어댑터는 "CP2102 ..." — **미확인**) "맞습니까? [y/n]"를 묻습니다. 확실하지 않으면 `n`.
-   - `n`이거나 추측이 안 되면: **"ESP32 USB 케이블만 뽑은 뒤 Enter"** → 남은 하나가 라이다 → **"같은 구멍에 다시 꽂은 뒤 Enter"** → 새로 생긴 것이 ESP32. (이 방법이 확실함)
+3. 스크립트가 꽂힌 장치(`/dev/ttyUSB*`), 제품 문자열, 일련번호, `/dev/serial/by-id`, `/dev/serial/by-path`를 보여 줍니다(참고용).
+   그다음 **"ESP32 USB 케이블만 뽑은 뒤 Enter"** → 남은 하나가 라이다 → **"같은 구멍에 다시 꽂은 뒤 Enter"** → 새로 생긴 것이 ESP32.
+   칩 이름으로는 추측하지 않습니다(ESP32 보드가 CP2102, 라이다 어댑터가 CP2102N일 수 있어 거꾸로 될 수 있음).
 4. 규칙 `/etc/udev/rules.d/99-dockbot.rules`를 씁니다:
    두 장치의 USB 일련번호가 있고 서로 다르면 일련번호로 맞추고(아무 구멍에 꽂아도 됨),
    아니면(값싼 CP2102는 일련번호가 모두 `0001`인 경우가 있음) **꽂은 USB 구멍**으로 맞춥니다(앞으로도 **같은 구멍**에 꽂아야 함).
@@ -95,22 +104,28 @@ source install/setup.bash          # ~/.bashrc에 이미 있으면 새 터미널
    왼쪽 값이 정면 값보다 약 +90 크면 `scan_flip=false`, 약 −90 작으면(시계 방향) `scan_flip=true`.
    ② **방향(offset):** 정한 flip으로 `ros2 run dock_robot scan_check --ros-args -p scan_flip:=<값> -p scan_yaw_offset:=0.0`을 돌리고 정면 상자의 각도 B를 봅니다.
    `scan_yaw_offset = (지금 offset) − B × π/180` (라디안). 이 값으로 다시 돌려 정면 0도, 왼쪽 +90도, 오른쪽 −90도가 나오면 끝.
-   차체(Pi·케이블)가 가리는 방향은 `config/dock_robot.yaml`의 `mask_deg`(예: `'150,180; -180,-150'`)로 뺄 수 있습니다.
+   차체(Pi·케이블)가 가리는 방향은 launch 인자 `mask_deg:="'150,180; -180,-150'"`(로봇 좌표, 도)로 뺄 수 있습니다. 인식·정책·기록에 같이 들어갑니다.
 2. **퍼지 도킹 (처음엔 바퀴를 들고)**: 라이다 드라이버(1번)는 끄고
    ```bash
    ros2 launch dock_robot fuzzy.launch.py scan_yaw_offset:=<값> scan_flip:=<값> contact_offset:=<실측> speed_scale:=0.5
    ```
    이 하나로 에이전트(`/dev/esp32`)·라이다(`/dev/rplidar`)·나머지가 다 뜹니다.
+   **ESP32 연결 확인:** 에이전트 로그에 연결이 뜬 뒤 다른 터미널에서 `ros2 topic list`에 `/odom`, `/dock_contact`가 보여야 합니다.
+   안 보이면 `ROS_DOMAIN_ID=0 ros2 topic list`를 해 봅니다. 거기서 `/odom`이 보이면 ESP32의 펌웨어가 도메인 17로 고치기 **전** 것이므로 다시 올립니다(펌웨어를 도메인 17로 바꾸기로 함, 12/12).
    충전대 앞 0.5~1m에 두고 로그 `충전대 찾음: d=... alpha=... phi=...`가 줄자로 잰 값과 맞는지 먼저 봅니다.
-   켜기: `ros2 service call /dock/enable std_srvs/srv/SetBool "{data: true}"`, 멈추기: `"{data: false}"`.
+   켜기: `ros2 service call /dock/enable std_srvs/srv/SetBool "{data: true}"`, **멈추기: `stop`** (2장 단축 명령, = `/dock/enable false`), 비상: `estop`.
    접점이 닿으면(`/dock_contact`=true) 저절로 멈춥니다. **급할 때는 Ctrl+C로 launch를 끄면 명령이 끊겨 0.2초 뒤 ESP32 워치독이 멈춤.** (12/12 펌웨어부터 ESP32는 0 명령(|v|, |w| < 0.001)을 받으면 바로 출력 0·STBY LOW로 멈춥니다. `project/sw/esp32_pio/CHANGES_1212.md`)
 3. **사람 개입(키보드)** — 다른 터미널(SSH도 됨):
    ```bash
    ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/cmd_vel_teleop -p speed:=0.1 -p turn:=0.5
    ```
-   키를 누르는 동안 사람 명령이 자동 명령보다 먼저 나가고(twist_mux), 마지막 키 뒤 0.5초가 지나면 자동으로 돌아갑니다.
-   기본 속도(0.5m/s, 1.0rad/s)는 이 로봇에 너무 빨라서 `speed`·`turn`을 꼭 줄입니다.
-   **주의:** 이 키보드 노드는 키를 누를 때만 한 번씩 보냅니다. 꾹 누르면 반복 입력이 시작되기 전 잠깐 끊겨 ESP32 워치독(0.2초)이 멈출 수 있습니다(덜컥거림, 실물 미확인). 조이스틱 조종기를 만들면 10Hz 이상으로 계속 보내게 하세요.
+   - **속도 확인(꼭):** 기본 속도(0.5m/s, 1.0rad/s)는 이 로봇에 너무 빠릅니다. `-p speed:=0.1 -p turn:=0.5`는 teleop_twist_keyboard **2.4.1부터** 먹습니다(WSL Jazzy는 2.4.1 확인, Pi 판은 미확인).
+     켜질 때 나오는 줄이 `currently:	speed 0.1	turn 0.5`인지 봅니다. `speed 0.5`로 나오면 쓰기 전에 줄입니다:
+     `z` = 직진·회전 둘 다 ×0.9, `x` = 직진만 ×0.9, `c` = 회전만 ×0.9 (늘리기는 `q`, `w`, `e`). 0.5→0.1은 `x` 16번, 1.0→0.5는 `c` 7번.
+   - **개입하는 동안:** 이 키보드 노드는 키를 누를 때만 한 번씩 보냅니다. 사람이 운전하려면 **키를 꾹 누르고 있거나 계속 다시 눌러야** 합니다.
+     마지막 키 입력 뒤 0.5초가 지나면 twist_mux가 다시 자동(퍼지·정책) 명령으로 넘어가고, 로봇은 자동으로 이어 갑니다.
+     꾹 누를 때 반복 입력이 시작되기 전 잠깐(약 0.3~0.5초, 실물 미확인) 끊기면 ESP32 워치독(0.2초)이 멈춰 덜컥거릴 수 있습니다. 조이스틱 조종기를 만들면 10Hz 이상으로 계속 보내게 하세요.
+   - 자동을 아예 멈추려면 `k`가 아니라 `stop`(2장).
 4. **학습 정책** (1번에서 정한 두 값을 꼭 같이):
    ```bash
    ros2 launch dock_robot policy.launch.py scan_yaw_offset:=<값> scan_flip:=<값> contact_offset:=<실측> \
@@ -130,20 +145,32 @@ source install/setup.bash          # ~/.bashrc에 이미 있으면 새 터미널
 ros2 param set /episode_recorder condition clutter     # clean / clutter
 ros2 param set /episode_recorder start_pose P3
 ros2 service call /episode/start std_srvs/srv/Trigger   # 기록 시작 + /dock/enable true
-# 접점이 닿으면 저절로 '성공'으로 끝남. 아니면:
-ros2 service call /episode/fail std_srvs/srv/Trigger    # 실패로 끝
-ros2 service call /episode/success std_srvs/srv/Trigger # (접점 회로가 없을 때) 손으로 성공 처리
-ros2 service call /episode/abort std_srvs/srv/Trigger   # 저장 안 하고 버림
+# 접점이 닿으면 저절로 끝남 (result=contact). 아니면:
+ros2 service call /episode/fail std_srvs/srv/Trigger    # 사람이 실패로 판정하고 끝 (result=fail)
+ros2 service call /episode/success std_srvs/srv/Trigger # (접점 회로가 없을 때) 사람이 성공으로 판정하고 끝 (result=success_manual)
+ros2 service call /episode/abort std_srvs/srv/Trigger   # npz는 버리고 CSV에 abort 한 줄만
 ```
-60초가 지나면 `timeout` 실패로 끝납니다(`max_episode_sec`). 끝나면 `/dock/enable false`를 부릅니다.
+30초가 지나면 `timeout`으로 끝납니다(`max_episode_sec`, `project/experiments/실험_절차.md`와 같음). 끝나면 `/dock/enable false`를 부릅니다(컨트롤러는 접점 뒤 0 명령을 1초 더 보냄).
+- **접점 = 성공이 아닙니다.** 팔에 먼저 닿고 비뚤게 들어가도 접점은 켜집니다(Gazebo에서 각도 14.4°, 옆 2.7cm인데 접점이 켜진 경우가 있었음). 그래서 접점으로 끝나면 CSV의 `contact`=1, `success_manual`은 **빈칸**으로 남고,
+  사람이 자·각도기로 재서 **옆 어긋남 ±2cm, 각도 ±10° 안이면 1, 아니면 0**을 `success_manual`에 적습니다(`lateral_cm`, `heading_deg`, `failure_cause` 칸도 있음). `fail`·`timeout` 줄은 0, `/episode/success` 줄은 1로 미리 채워 둡니다.
+- 컨트롤러(fuzzy_dock/policy_node)가 안 떠 있으면 시작하지 않고, 켜기가 거절되면(예: 접점이 이미 닿아 있음, 정책 파일 없음) 그 에피소드는 **저장하지 않고 버립니다**(로그에 이유). 사람 운전만 기록하려면 `enable_controller:=false`.
+- 접점은 `/dock_contact`가 3번 연속 true일 때(`contact_debounce`, 50Hz면 60ms). 컨트롤러도 같은 기준으로 멈춥니다.
+- CSV `controller` 칸: 퍼지는 `fuzzy`, 정책은 정책 파일 이름(`policy_A.npz` → `policy_A`). 바꾸려면 `policy.launch.py ... controller_name:=policy_C`.
+- **실험 배치:** 충전대 뒤를 벽에 붙임(틈 10cm 이하). 학습 정책이 충전대 뒤 1~25cm에 벽이 있는 장면으로만 배웠기 때문입니다(12/12 결정, `project/experiments/실험_절차.md`).
+- **명령(`cmd`) 기록 규칙:** 개입 줄(최근 0.5초 안에 사람 명령이 있음)의 `cmd`는 **사람이 마지막으로 보낸 명령**입니다. 키보드는 키를 누를 때만 보내서 `/cmd_vel`이 잠깐 비는데, 그때 0을 넣으면 "사람이 멈추라 했다"로 잘못 배우기 때문입니다. 자동 줄의 `cmd`는 실제로 나간 `/cmd_vel`(0.3초 넘게 없으면 0). 실제로 나간 값은 모든 줄에서 `cmd_sent`로 따로 남깁니다. `finetune_real.py`는 개입 줄의 `cmd`를 정답으로 씁니다.
 
 저장 위치 `~/dock_data/` (launch 인자 `data_dir`):
-- `episodes.csv`: episode, controller, mode(컨트롤러 설정), condition, start_pose, success, result, time_to_dock(초), interventions(개입 횟수), intervention_steps, n_steps, duration, file, start_time
+- `episodes.csv`: episode, controller, mode(컨트롤러 설정), condition, start_pose, result(contact/success_manual/fail/timeout/abort), contact(0/1), **success_manual**(사람이 채움), lateral_cm, heading_deg, failure_cause, time_to_dock(접점까지 초), interventions(개입 횟수), intervention_steps, n_steps, duration, file, start_time.
+  예전 칸 순서의 파일이 있으면 `episodes_old_<날짜>.csv`로 옮기고 새로 시작합니다.
 - `episodes/ep_0001_<controller>_<condition>_<날짜>.npz`:
-  - `scan` (N,180 float32, 학습과 같은 180칸), `cmd` (N,2 float32, 실제로 나간 `/cmd_vel` [v, ω]. 0.3초 넘게 명령이 없으면 0)
+  - `scan` (N,180 float32, 학습과 같은 180칸), `cmd` (N,2 float32 [v, ω], 위 규칙), `cmd_sent` (N,2, 실제로 나간 `/cmd_vel`)
+  - `contact` (스칼라 bool), `contact_flags` (N bool, 줄마다 접점)
+  - `success` (스칼라 bool)는 **사람이 판정했을 때만** 있음(`/episode/success` → true, fail·timeout → false). 접점으로만 끝난 파일엔 없음.
+    `finetune_real.py --use-success`는 `success`가 없으면 `dock_contact`를 찾는데, 그 이름은 일부러 쓰지 않아 판정 없는 접점이 성공으로 들어가지 않습니다(시험으로 확인).
+    CSV에 적은 `success_manual`은 npz에 저절로 들어가지 않습니다(학습 쪽에서 CSV `file` 칸으로 맞춰 읽어야 함).
   - `meta` (N, 구조체) = `project/learning/datafmt.py`의 `META_DTYPE` 그대로(episode_id, source, condition, obstacle_seed=-1, t).
     source는 사람 개입 중인 줄이면 `real_interv`(학습 쪽 `<U16`에 맞게 짧게, 12/12), 아니면 `real_<controller>`. 개입 여부는 아래 `intervention` 배열이 기준입니다.
-  - `intervention` (N bool: 최근 0.5초 안에 `/cmd_vel_teleop`이 왔는가), `contact` (N bool), `odom` (N,3 [x, y, yaw]), `t` (N, 시작부터 초), `info` (JSON 문자열)
+  - `intervention` (N bool: 최근 0.5초 안에 `/cmd_vel_teleop`이 왔는가), `odom` (N,3 [x, y, yaw]), `t` (N, 시작부터 초), `info` (JSON 문자열)
   - 읽기: `datafmt.load_dataset(파일)`이 그대로 읽힘(WSL에서 확인). 나머지는 `np.load(파일)['intervention']`, `json.loads(str(np.load(파일)['info']))`.
 
 ## 6. 하드웨어 없이 시험 (WSL 등)
@@ -151,15 +178,18 @@ ros2 service call /episode/abort std_srvs/srv/Trigger   # 저장 안 하고 버�
 ```bash
 # 가짜 라이다는 로봇 앞 = 0도, 반시계로 달려 있으므로 scan_yaw_offset:=0.0 scan_flip:=false (실물 값을 쓰지 말 것)
 ros2 launch dock_robot fake_test.launch.py scan_yaw_offset:=0.0 scan_flip:=false          # 퍼지 (에이전트·라이다 없이)
-ros2 service call /episode/start std_srvs/srv/Trigger      # 가짜 로봇이 움직여 붙으면 성공 기록 (/tmp/dock_data_fake)
+ros2 service call /episode/start std_srvs/srv/Trigger      # 가짜 로봇이 움직여 붙으면 result=contact 기록 (/tmp/dock_data_fake)
 ros2 service call /fake/reset std_srvs/srv/Trigger         # 시작 자리로
 ros2 run dock_robot make_random_policy /tmp/random_policy.npz
 ros2 launch dock_robot fake_test.launch.py scan_yaw_offset:=0.0 scan_flip:=false controller:=policy policy_path:=/tmp/random_policy.npz
 ```
 (정해진 값을 시험하려면 `fake_scan_pub`의 `laser_yaw_deg`, `laser_flip`으로 가짜 라이다를 돌려 달고 같은 값을 맞춰 넣으면 됨)
-시험: `colcon test --packages-select dock_robot` (원본 퍼지·학습 전처리와 비교하려면 `DOCK_REPO_ROOT=<저장소 경로>`).
+시험: `colcon test --packages-select dock_robot` (12/12 WSL: 44개 통과. 원본 퍼지·학습 전처리·finetune_real과 비교하려면 `DOCK_REPO_ROOT=<저장소 경로>`).
 
 ## 7. 실물에서 맞출 값
+
+`config/dock_robot.yaml`을 고칠 때 **소수 값은 소수점을 붙여** 씁니다(`3.0`, `0.5`). `3`으로 쓰면 정수로 읽혀 노드가 형식 오류로 켜지지 않습니다.
+잘못된 값(`speed_scale`이 0 이하이거나 1보다 큼, `rate_hz` ≤ 0, `contact_debounce` < 1 등)은 노드가 켜질 때 `파라미터 오류: ...`를 내고 멈춥니다.
 
 | 값 | 어디서 | 기본 | 어떻게 정함 |
 |---|---|---|---|
@@ -174,7 +204,10 @@ ros2 launch dock_robot fake_test.launch.py scan_yaw_offset:=0.0 scan_flip:=false
 | `smoothing_alpha`, `gate_dist`, `switch_frames`, `hold_sec` | 설정(dock_detector) | 0.3, 0.15, 5, 3.0 | 시뮬레이터 값. 엔코더 부호가 틀리면 hold가 해로우니 `use_odom_prediction: false`(그러면 0.3초만 유지) |
 | `search_w`, `search_max_sec` | 설정(fuzzy_dock) | 0.3, 15 | 못 찾을 때 제자리 회전 속도·시간. 0이면 회전 없이 정지 |
 | `speed_scale` | launch 인자 | 1.0 | 처음 몇 번만 안전용으로 0.5. 학습과 움직임이 달라지므로 결과표는 1.0(또는 시도마다 값 기록, 4장) |
-| `final_approach_dist/speed/sec` | 설정 | 0.10 m, 0.04 m/s, 2 s | 아주 가까워져 판이 안 보일 때 직진 |
+| `final_approach_dist/speed/sec` | 설정 | 0.10 m, 0.04 m/s, 2 s | 아주 가까워져 판이 안 보일 때 직진. 그래도 접점이 없으면 정지(다시 켤 때까지) |
+| `mask_deg` | launch 인자 | '' (없음) | 차체가 라이다를 가리는 방향. 인식·정책·기록이 같이 씀 |
+| `contact_debounce` | 설정(컨트롤러·기록기) | 3 | `/dock_contact`가 이만큼 연속 true여야 닿음. 접점이 튀면 늘림 |
+| `stall_guard`, `stall_v_cmd`, `stall_v_odom`, `stall_sec` | 설정(컨트롤러) | true, 0.02, 0.005, 1.5 | 앞으로 가라는데 `/odom` 속도가 거의 0인 채 1.5초 → 정지(접점 없이 충전대·벽을 미는 경우). 실제로 나간 `/cmd_vel`이 그 컨트롤러의 명령일 때만 셈(사람 개입·`estop` 잠금 중엔 안 셈). `/odom` 없으면 감시 안 함 |
 | `warn_voltage`, `shutdown_voltage`, `shutdown_enabled` | 설정 / launch `battery_shutdown` | 10.5, 10.2, false | 분압(펌웨어 BATT_ENABLED) 연결 뒤. 자동 종료를 켜기 전 `systemctl poweroff`가 비밀번호 없이 되는지 Pi에서 확인(미확인) |
 
 ## 8. 시험 결과 (WSL, 가짜 스캔 — 실제 성능 아님)
@@ -198,9 +231,11 @@ ros2 launch dock_robot fake_test.launch.py scan_yaw_offset:=0.0 scan_flip:=false
 ## 9. 알려진 한계 (실물에서 볼 것)
 
 - 실제 RPLIDAR C1 스캔에서 안 돌려 봄: 빔 수·잡음·각도 방향·최소 거리, 충전대 판의 반사(검은 면이면 반사가 없을 수 있음)는 미확인.
-- 충전대에 아주 가까우면 판이 안 보일 수 있어 마지막 10cm는 직진(최대 2초)에 맡김.
+- 충전대에 아주 가까우면 판이 안 보일 수 있어 마지막 10cm는 직진(최대 2초)에 맡김. 그래도 접점이 없으면 정지(다시 켤 때까지).
+- 멈춤(밀기) 감시는 `/odom` 속도를 믿음. 엔코더가 헛돌거나(바퀴 미끄러짐) `/odom`이 없으면 못 잡음. 펌웨어의 폭주 감지와 같이 쓰는 보조 장치.
+- 접점 디바운스 3번(50Hz 기준 60ms)은 실물 접점의 튐을 보고 정한 값이 아님(미확인).
 - 차체 폭과 충전대 모양: 접점이 판에 닿기 전에 차체 앞 모서리가 팔에 닿는지 실물로 확인해야 함(이 코드는 접점 한 점만 봄).
 - `/odom` 예측(3초 유지 포함)은 엔코더 부호·바퀴 간격이 맞을 때만 도움이 됨(H단계 전에는 `use_odom_prediction`을 false로 두는 것도 방법).
 - 못 찾을 때 제자리 회전(최대 15초)은 주변에 사람·물건이 없는지 보고 켜 둘 것(`search_w: 0.0`이면 끔).
 - 키보드 teleop은 덜컥거릴 수 있음(4장 3번). 사람 개입 데이터 품질은 조이스틱 조종기 쪽이 좋음.
-- 미시험: `rplidar_ros` 포함 실행(WSL에 드라이버 없음), 에이전트 실제 연결(WSL에 에이전트 없음 — 없을 때 그 줄만 오류인 것은 확인), udev 스크립트의 실제 USB 장치 처리(WSL에 USB 없음 — 문법·장치 없음·`--dry-run` 경로만 확인), 배터리 자동 종료 권한.
+- 미시험: `rplidar_ros` 포함 실행(WSL에 드라이버 없음), 에이전트 실제 연결(WSL에 에이전트 없음 — 없을 때 그 줄만 오류인 것은 확인), udev 스크립트의 실제 USB 장치 처리(WSL에 USB 없음 — 문법·장치 없음·`--dry-run` 경로만 확인), 배터리 자동 종료 권한, Pi의 teleop_twist_keyboard 판(2.4.1 이상인지).

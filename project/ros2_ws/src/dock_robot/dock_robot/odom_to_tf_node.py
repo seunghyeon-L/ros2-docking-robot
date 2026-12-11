@@ -7,14 +7,14 @@ ESP32는 /odom 토픽만 보내고 TF는 안 보냄. SLAM·Nav2·RViz가 TF를 �
 """
 import math
 
-import rclpy
 from geometry_msgs.msg import TransformStamped
 from nav_msgs.msg import Odometry
-from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.time import Time
 from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
+
+from dock_robot.node_main import run_node
 
 
 def _quat(roll, pitch, yaw):
@@ -87,15 +87,7 @@ class OdomToTf(Node):
 
 
 def main(args=None):
-    rclpy.init(args=args)
-    node = OdomToTf()
-    try:
-        rclpy.spin(node)
-    except (KeyboardInterrupt, ExternalShutdownException):
-        pass
-    finally:
-        node.destroy_node()
-        rclpy.try_shutdown()
+    run_node(OdomToTf, args)
 
 
 if __name__ == '__main__':

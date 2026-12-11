@@ -10,12 +10,11 @@
 import math
 
 import numpy as np
-import rclpy
-from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
 
+from dock_robot.node_main import run_node
 from dock_robot.scan_preprocess import preprocess_scan, scan_angles
 
 
@@ -63,15 +62,7 @@ class ScanCheck(Node):
 
 
 def main(args=None):
-    rclpy.init(args=args)
-    node = ScanCheck()
-    try:
-        rclpy.spin(node)
-    except (KeyboardInterrupt, ExternalShutdownException):
-        pass
-    finally:
-        node.destroy_node()
-        rclpy.try_shutdown()
+    run_node(ScanCheck, args)
 
 
 if __name__ == '__main__':

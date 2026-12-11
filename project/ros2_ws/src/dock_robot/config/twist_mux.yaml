@@ -20,3 +20,10 @@ twist_mux:
         topic: cmd_vel_nav        # Nav2 (controller_server 출력을 이 이름으로 remap)
         timeout: 0.5
         priority: 10
+    # 비상 정지 잠금: /dock_stop (std_msgs/Bool) 이 true면 우선순위 255 아래(=모든 입력)를 막음. false로 풀 때까지 유지
+    #   잠금: ros2 topic pub -t 3 /dock_stop std_msgs/msg/Bool "{data: true}"   풀기: "{data: false}"
+    locks:
+      stop:
+        topic: dock_stop
+        timeout: 0.0
+        priority: 255

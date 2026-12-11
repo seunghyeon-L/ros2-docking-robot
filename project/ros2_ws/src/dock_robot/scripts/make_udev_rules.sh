@@ -8,9 +8,8 @@
 #   --dry-run                 규칙 내용만 보여 주고 쓰지 않음
 #   --esp32 /dev/ttyUSBx --lidar /dev/ttyUSBy   어느 쪽인지 알면 묻지 않고 바로 씀
 #
-# 어느 쪽이 ESP32인지 정하는 법:
-#   1) 제품 문자열로 추측(DevKitC는 보통 "CP2102N ...", 라이다 어댑터는 "CP2102 ..." - 미확인) -> 맞는지 물어봄
-#   2) 아니면(또는 'n') ESP32 USB 케이블만 뽑았다가 같은 구멍에 다시 꽂게 해서 정함 (확실한 방법)
+# 어느 쪽이 ESP32인지 정하는 법: ESP32 USB 케이블만 뽑았다가 같은 구멍에 다시 꽂게 해서 정함.
+#   (칩 이름으로 추측하지 않음: ESP32 보드가 CP2102, 라이다 어댑터가 CP2102N일 수 있어 추측이 거꾸로 될 수 있음)
 # 규칙: 두 장치의 USB 일련번호(serial)가 있고 서로 다르면 일련번호로, 아니면 꽂은 USB 구멍(KERNELS)으로 맞춤.
 #       구멍으로 맞춘 경우 앞으로도 같은 구멍에 꽂아야 함.
 set -e
@@ -56,35 +55,25 @@ if [ -z "$ESP" ] || [ -z "$LID" ]; then
     echo "(하나도 안 보이면: 케이블이 충전 전용인지, 'sudo dmesg | tail'에 cp210x가 나오는지 확인)"
     exit 1
   fi
-  m0="$(prop "${P[0]}" ID_MODEL)"; m1="$(prop "${P[1]}" ID_MODEL)"
-  guess_e=""; guess_l=""
-  if [[ "$m0" == *CP2102N* && "$m1" != *CP2102N* ]]; then guess_e=${P[0]}; guess_l=${P[1]}; fi
-  if [[ "$m1" == *CP2102N* && "$m0" != *CP2102N* ]]; then guess_e=${P[1]}; guess_l=${P[0]}; fi
-  if [ -n "$guess_e" ]; then
-    read -r -p "제품 문자열로 추측: ESP32=$guess_e, 라이다=$guess_l. 맞습니까? (확실하지 않으면 n) [y/n] " ans
-    if [ "$ans" = y ] || [ "$ans" = Y ]; then ESP=$guess_e; LID=$guess_l; fi
-  fi
-  if [ -z "$ESP" ]; then
-    echo
-    read -r -p "ESP32(DevKitC) USB 케이블만 Pi에서 뽑은 뒤 Enter (라이다는 그대로) " _
-    sleep 2
-    mapfile -t R < <(ports)
-    if [ "${#R[@]}" -ne 1 ]; then echo "남은 장치가 ${#R[@]}개입니다. 처음부터 다시 하세요."; exit 1; fi
-    LID=${R[0]}
-    lid_serial="$(prop "$LID" ID_SERIAL_SHORT)"; lid_k="$(port_kernels "$LID")"
-    read -r -p "이제 ESP32를 아까와 같은 USB 구멍에 다시 꽂은 뒤 Enter " _
-    for _ in 1 2 3 4 5 6 7 8 9 10; do
-      mapfile -t A < <(ports)
-      [ "${#A[@]}" -eq 2 ] && break
-      sleep 1
-    done
-    ESP=""
-    for d in "${A[@]}"; do [ "$d" != "$LID" ] && ESP=$d; done
-    if [ -z "$ESP" ]; then echo "ESP32가 다시 안 보입니다."; exit 1; fi
-    # 라이다 이름이 바뀌지 않았는지 (같은 구멍인지) 확인
-    if [ "$(port_kernels "$LID")" != "$lid_k" ] || [ "$(prop "$LID" ID_SERIAL_SHORT)" != "$lid_serial" ]; then
-      echo "장치 이름이 바뀌었습니다. 처음부터 다시 하세요."; exit 1
-    fi
+  ESP=""; LID=""
+  echo
+  read -r -p "ESP32(DevKitC) USB 케이블만 Pi에서 뽑은 뒤 Enter (라이다는 그대로) " _
+  sleep 2
+  mapfile -t R < <(ports)
+  if [ "${#R[@]}" -ne 1 ]; then echo "남은 장치가 ${#R[@]}개입니다. 처음부터 다시 하세요."; exit 1; fi
+  LID=${R[0]}
+  lid_serial="$(prop "$LID" ID_SERIAL_SHORT)"; lid_k="$(port_kernels "$LID")"
+  read -r -p "이제 ESP32를 아까와 같은 USB 구멍에 다시 꽂은 뒤 Enter " _
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    mapfile -t A < <(ports)
+    [ "${#A[@]}" -eq 2 ] && break
+    sleep 1
+  done
+  for d in "${A[@]}"; do [ "$d" != "$LID" ] && ESP=$d; done
+  if [ -z "$ESP" ]; then echo "ESP32가 다시 안 보입니다."; exit 1; fi
+  # 라이다 이름이 바뀌지 않았는지 (같은 구멍인지) 확인
+  if [ "$(port_kernels "$LID")" != "$lid_k" ] || [ "$(prop "$LID" ID_SERIAL_SHORT)" != "$lid_serial" ]; then
+    echo "장치 이름이 바뀌었습니다. 처음부터 다시 하세요."; exit 1
   fi
 fi
 

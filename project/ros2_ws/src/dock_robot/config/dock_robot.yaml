@@ -1,4 +1,5 @@
-# dock_robot 노드 파라미터 (실물에서 조정할 값). launch 인자 scan_yaw_offset, scan_flip, laser_x/y/z,
+# dock_robot 노드 파라미터 (실물에서 조정할 값).
+# 주의: 소수 파라미터는 꼭 소수점을 붙여 씀 (3.0, 0.5). '3'처럼 쓰면 정수로 읽혀 노드가 켜지지 않음(형식 오류). launch 인자 scan_yaw_offset, scan_flip, laser_x/y/z,
 # contact_offset 는 모든 노드에 같이 들어가므로 여기 말고 launch 인자로 바꿈.
 
 dock_detector:
@@ -50,21 +51,31 @@ fuzzy_dock:
     max_v: 0.15
     max_w: 1.0
     state_timeout: 0.5
-    final_approach_dist: 0.10  # 이보다 가까운데 충전대를 놓치면 천천히 직진
+    final_approach_dist: 0.10  # 이보다 가까운데 충전대를 놓치면 천천히 직진, 그래도 접점이 없으면 정지
     final_approach_speed: 0.04
     final_approach_sec: 2.0
     docked_stop_sec: 1.0
+    contact_debounce: 3        # /dock_contact true가 이만큼 연속이면 닿음 (50Hz면 60ms)
+    stall_guard: true          # 앞으로 가라는데(v > stall_v_cmd) /odom 속도 < stall_v_odom 이 stall_sec 넘으면 정지
+    stall_v_cmd: 0.02
+    stall_v_odom: 0.005
+    stall_sec: 1.5
 
 policy_node:
   ros__parameters:
     rate_hz: 15.0
     start_enabled: false
-    speed_scale: 1.0
+    speed_scale: 1.0           # 학습은 1.0으로 함. 0.5는 첫 실물 시험 안전용 (README 4장)
     max_v: 0.15
     max_w: 1.0
     scan_timeout: 0.5
     docked_stop_sec: 1.0
-    mask_deg: ''               # 차체가 라이다를 가리는 방향 (예: '150,180; -180,-150'), 무효로 처리
+    contact_debounce: 3
+    stall_guard: true
+    stall_v_cmd: 0.02
+    stall_v_odom: 0.005
+    stall_sec: 1.5
+    # mask_deg 는 launch 인자 하나로 인식·정책·기록에 같이 들어감
 
 episode_recorder:
   ros__parameters:
@@ -74,10 +85,11 @@ episode_recorder:
     condition: clean           # clean / clutter (ros2 param set 으로 에피소드마다)
     start_pose: P1
     intervention_window: 0.5
-    max_episode_sec: 60.0
-    auto_success_on_contact: true
-    enable_controller: true    # 시작·끝에서 /dock/enable 을 부름
-    mask_deg: ''
+    max_episode_sec: 30.0       # project/experiments/실험_절차.md 와 같음
+    auto_success_on_contact: true   # 접점이 닿으면 에피소드를 끝냄(result=contact). 성공 판정은 사람이 CSV에
+    enable_controller: true    # 시작·끝에서 /dock/enable 을 부름 (서비스가 없거나 거절되면 그 에피소드는 시작 안 함/버림)
+    contact_debounce: 3
+    cmd_timeout: 0.3           # 자동 줄: /cmd_vel이 이보다 오래되면 0 (개입 줄은 마지막 사람 명령, intervention_window 안)
 
 battery_monitor:
   ros__parameters:

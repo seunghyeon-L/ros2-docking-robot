@@ -7,11 +7,10 @@ import os
 import time
 
 import numpy as np
-import rclpy
-from rclpy.executors import ExternalShutdownException
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
 
+from dock_robot.node_main import run_node
 from dock_robot.dock_controller import DockController
 from dock_robot.mlp_policy import MlpPolicy
 from dock_robot.scan_preprocess import parse_mask, preprocess_scan
@@ -95,15 +94,7 @@ class PolicyNode(DockController):
 
 
 def main(args=None):
-    rclpy.init(args=args)
-    node = PolicyNode()
-    try:
-        rclpy.spin(node)
-    except (KeyboardInterrupt, ExternalShutdownException):
-        pass
-    finally:
-        node.destroy_node()
-        rclpy.try_shutdown()
+    run_node(PolicyNode, args)
 
 
 if __name__ == '__main__':

@@ -8,21 +8,24 @@
 - 그래도 못 찾으면(found=0) 마지막 alpha 쪽으로 search_w(0.3rad/s) 제자리 회전하며 찾음 (실물은 search_max_sec 뒤 정지)
 
 /dock/state (Float32MultiArray) = [found, d, alpha_deg, phi_deg, x, y, axis_yaw_deg, score] (dock_detector)
-실물에서 더한 것: 마지막 d가 final_approach_dist 안인데 못 찾으면 final_approach_speed로 직진(최대 final_approach_sec).
+실물에서 더한 것 (안전):
+- /dock/state 자체가 state_timeout 넘게 안 오면(인식 노드가 죽음·라이다 빠짐) 회전하지 않고 바로 정지
+- 마지막 d가 final_approach_dist 안인데 못 찾으면 final_approach_speed로 직진(최대 final_approach_sec),
+  그래도 접점이 없으면 정지하고 다시 켤 때까지 멈춰 있음 (팔 사이에서 찾기 회전을 하지 않음)
+- 접점 디바운스·멈춤(밀기) 감시는 dock_controller.py
 """
 import math
 
-import rclpy
-from rclpy.executors import ExternalShutdownException
 from std_msgs.msg import Float32MultiArray
 
+from dock_robot.node_main import run_node
 from dock_robot.dock_controller import DockController
 from dock_robot.fuzzy import aim_point, fuzzy_dock
 
 
 class FuzzyDock(DockController):
-    def __init__(self):
-        super().__init__('fuzzy_dock')
+    def __init__(self, **kwargs):
+        super().__init__('fuzzy_dock', **kwargs)
         p = self.declare_parameter
         self.aim_ahead = bool(p('aim_ahead', True).value)
         self.ahead_max = float(p('ahead_max', 0.25).value)
@@ -34,6 +37,10 @@ class FuzzyDock(DockController):
         self.final_dist = float(p('final_approach_dist', 0.10).value)
         self.final_speed = float(p('final_approach_speed', 0.04).value)
         self.final_sec = float(p('final_approach_sec', 2.0).value)
+        self.check_param(self.state_timeout > 0 and self.final_sec >= 0 and self.search_max_sec >= 0,
+                         'state_timeout > 0, final_approach_sec >= 0, search_max_sec >= 0')
+        self.check_param(0 <= self.final_speed <= 0.1 and 0 <= self.search_w <= 1.0,
+                         '0 <= final_approach_speed <= 0.1, 0 <= search_w <= 1.0')
         self.state = None
         self.t_state = None
         self.create_subscription(Float32MultiArray, 'dock/state', self._on_state, 10)
@@ -53,6 +60,7 @@ class FuzzyDock(DockController):
         self.last_seen = None
         self.last_d = None
         self.last_a = 0.0
+        self.final_failed = False
         self.note = ''
         self.dbg = None
 
@@ -62,13 +70,25 @@ class FuzzyDock(DockController):
 
     def _say(self, note, text, warn=False):
         if self.note != note:
-            (self.get_logger().warn if warn else self.get_logger().info)(text)
+            # rclpy는 같은 호출 줄에서 로그 등급이 바뀌면 ValueError를 냄 -> 등급마다 다른 줄에서 부름
+            if warn:
+                self.get_logger().warn(text)
+            else:
+                self.get_logger().info(text)
             self.note = note
 
     def compute(self, now):
         s = self.state
         fresh = s is not None and self.t_state is not None and now - self.t_state < self.state_timeout
-        if fresh and len(s) >= 4 and s[0] > 0.5 and all(math.isfinite(v) for v in s[1:4]):
+        if not fresh:
+            # dock_detector가 죽었거나 라이다가 빠짐 -> 찾기 회전도 하지 않고 정지
+            self._say('stale', f'/dock/state가 {self.state_timeout}초 넘게 안 옴 (dock_detector·라이다 확인) -> 정지',
+                      warn=True)
+            self.dbg = None
+            return 0.0, 0.0
+        if self.final_failed:
+            return 0.0, 0.0
+        if len(s) >= 4 and s[0] > 0.5 and all(math.isfinite(v) for v in s[1:4]):
             d, alpha = float(s[1]), float(s[2])
             a = alpha
             if self.aim_ahead and len(s) >= 7 and all(math.isfinite(v) for v in s[4:7]):
@@ -82,10 +102,16 @@ class FuzzyDock(DockController):
             return v, w
         self.dbg = None
         since = now - (self.last_seen if self.last_seen is not None else self.t_active)
-        if self.last_d is not None and self.last_d < self.final_dist and since < self.final_sec:
-            self._say('final', f'마지막 접근: 충전대가 안 보임(d={self.last_d:.3f}) -> {self.final_speed} m/s 직진, '
-                               f'최대 {self.final_sec}s')
-            return self.final_speed, 0.0
+        if self.last_d is not None and self.last_d < self.final_dist:
+            if since < self.final_sec:
+                self._say('final', f'마지막 접근: 충전대가 안 보임(d={self.last_d:.3f}) -> {self.final_speed} m/s 직진, '
+                                   f'최대 {self.final_sec}s')
+                return self.final_speed, 0.0
+            # 직진이 끝났는데 접점이 없음 -> 충전대 팔 사이에서 돌지 않게 정지 (다시 하려면 /dock/enable)
+            self.final_failed = True
+            self._say('final_fail', f'마지막 직진 {self.final_sec}초 동안 접점 없음 -> 정지 '
+                                    f'(다시 하려면 /dock/enable false 뒤 true)', warn=True)
+            return 0.0, 0.0
         if self.search_w > 0 and since < self.search_max_sec:
             sgn = 1.0 if self.last_a >= 0 else -1.0
             self._say('search', f'충전대 못 찾음 -> 제자리 회전하며 찾기 ({sgn * self.search_w:+.2f} rad/s, '
@@ -107,15 +133,7 @@ class FuzzyDock(DockController):
 
 
 def main(args=None):
-    rclpy.init(args=args)
-    node = FuzzyDock()
-    try:
-        rclpy.spin(node)
-    except (KeyboardInterrupt, ExternalShutdownException):
-        pass
-    finally:
-        node.destroy_node()
-        rclpy.try_shutdown()
+    run_node(FuzzyDock, args)
 
 
 if __name__ == '__main__':

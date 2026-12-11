@@ -32,6 +32,8 @@ def generate_launch_description():
         DeclareLaunchArgument('scan_yaw_offset', default_value='0.0',
                               description='라이다 0도 -> 로봇 앞 각도 [rad] (scan_check로 확인)'),
         DeclareLaunchArgument('scan_flip', default_value='false', description='라이다를 뒤집어 달았으면 true'),
+        DeclareLaunchArgument('mask_deg', default_value='',
+                              description="차체가 가리는 방향(로봇 좌표, 도) 예: '150,180; -180,-150'. 인식·정책·기록에 같이 씀"),
         DeclareLaunchArgument('laser_x', default_value='0.0', description='바퀴축 가운데 -> 라이다 [m], 앞 +'),
         DeclareLaunchArgument('laser_y', default_value='0.0', description='[m], 왼쪽 +'),
         DeclareLaunchArgument('laser_z', default_value='0.12', description='바닥 -> 라이다 스캔면 높이 [m]'),
@@ -52,6 +54,7 @@ def generate_launch_description():
         'laser_x': ParameterValue(LC('laser_x'), value_type=float),
         'laser_y': ParameterValue(LC('laser_y'), value_type=float),
         'contact_offset': ParameterValue(LC('contact_offset'), value_type=float),
+        'mask_deg': ParameterValue(LC('mask_deg'), value_type=str),
     }
     params = LC('params_file')
 

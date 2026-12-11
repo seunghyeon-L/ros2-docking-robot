@@ -1,27 +1,36 @@
 """에피소드 기록 노드 (실험·사람 개입 데이터). README 9-2, 10장.
 
 서비스 (std_srvs/Trigger):
-  /episode/start    기록 시작 (+ enable_controller=true면 /dock/enable true 호출)
-  /episode/success  성공으로 끝 (보통은 /dock_contact가 true가 되면 저절로 성공)
-  /episode/fail     실패로 끝
-  /episode/abort    저장하지 않고 버림
-  끝나면 /dock/enable false 호출. max_episode_sec가 지나면 'timeout' 실패로 끝.
+  /episode/start    기록 시작 (+ enable_controller=true면 /dock/enable true 호출. 서비스가 없거나 거절되면 시작 안 함/버림)
+  /episode/success  사람이 성공이라 판정하고 끝 (result=success_manual)
+  /episode/fail     사람이 실패라 판정하고 끝 (result=fail)
+  /episode/abort    npz는 저장하지 않고 CSV에 abort 한 줄만
+  /dock_contact가 contact_debounce번 연속 true면 저절로 끝 (result=contact). 접점은 성공이 아님:
+    비뚤게(팔에 먼저 닿고) 닿아도 접점은 켜지므로, 사람이 자·각도기로 재서(옆 ±2cm, 각도 ±10°) CSV에 판정을 적음.
+  끝나면 /dock/enable false 호출(컨트롤러는 접점 뒤 0 명령을 1초 더 보냄). max_episode_sec가 지나면 timeout.
 
 매 에피소드 전에 바꿀 값 (ros2 param set /episode_recorder <이름> <값>):
   controller (fuzzy/policy/...), condition (clean/clutter), start_pose (P1, P2, ...)
 
-10Hz로 기록: 180칸 스캔(scan_preprocess, 학습과 같은 규칙), 실제로 나간 명령(/cmd_vel = twist_mux 출력),
-  사람 개입(/cmd_vel_teleop을 최근 intervention_window초 안에 받았는지), /dock_contact, /odom 자세.
+10Hz로 한 줄씩 기록: 180칸 스캔(scan_preprocess, 학습과 같은 규칙), 명령, 사람 개입, 접점, /odom 자세.
+  intervention: 최근 intervention_window(0.5)초 안에 /cmd_vel_teleop을 받았는가
+  cmd (학습 정답으로 쓰는 명령):
+    개입 줄  = 사람이 마지막으로 보낸 /cmd_vel_teleop (0.5초 안). 키보드는 키를 누를 때만 보내서 /cmd_vel이 잠깐
+               비는데, 그때 0을 넣으면 '사람이 멈추라 했다'로 잘못 배우므로 마지막 사람 명령을 씀
+    자동 줄  = 실제로 나간 /cmd_vel (twist_mux 출력), cmd_timeout(0.3)초 넘게 없으면 0 (ESP32도 멈춤)
+  cmd_sent: 모든 줄에서 실제로 나간 /cmd_vel (위 규칙의 '자동 줄' 값) — 참고용
 
 저장 (data_dir, 기본 ~/dock_data):
   episodes/ep_0001_<controller>_<condition>_<날짜>.npz
-    scan (N,180 float32), cmd (N,2 float32),
+    scan (N,180 float32), cmd (N,2 float32), cmd_sent (N,2 float32),
     meta (N, 구조체: episode_id, source, condition, obstacle_seed, t) = project/learning/datafmt.py META_DTYPE
       source: 사람 개입 중인 줄은 'real_interv'(학습 쪽 <U16에 맞게 짧게), 아니면 'real_<controller>'
-    + intervention (N bool), contact (N bool), odom (N,3 [x,y,yaw]), t (N float64, 시작부터 초),
-      info (JSON 문자열: result, success, time_to_dock, interventions, ...)
-  episodes.csv 한 줄 추가: episode, controller, mode(컨트롤러 설정), condition, start_pose, success, result, time_to_dock,
-    interventions, intervention_steps, n_steps, duration, file, start_time
+    + intervention (N bool), contact_flags (N bool), contact (스칼라 bool), odom (N,3 [x,y,yaw]),
+      t (N float64, 시작부터 초), info (JSON 문자열: result, contact, success, time_to_dock, interventions, mode, ...)
+    + success (스칼라 bool): 사람이 판정했을 때만 (success_manual -> True, fail·timeout -> False). 접점만이면 없음.
+    project/learning/finetune_real.py 가 읽는 키: scan, cmd, intervention, success (없으면 'dock_contact'를 찾는데,
+      그 이름은 일부러 안 씀 -> 판정 없는 접점을 성공으로 쓰지 않음)
+  episodes.csv 한 줄 추가: CSV_FIELDS (아래). success_manual 등 사람이 채우는 칸이 있음
 """
 import csv
 import datetime
@@ -32,16 +41,15 @@ import os
 import re
 
 import numpy as np
-import rclpy
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
-from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Bool
 from std_srvs.srv import SetBool, Trigger
 
+from dock_robot.node_main import run_node
 from dock_robot.scan_preprocess import N_BEAMS, parse_mask, preprocess_scan
 
 # project/learning/datafmt.py 와 같아야 함 (학습 코드가 시뮬레이션 데이터와 합칠 때)
@@ -53,17 +61,54 @@ META_DTYPE = np.dtype([
     ('t', '<f4'),
 ])
 
-CSV_FIELDS = ['episode', 'controller', 'mode', 'condition', 'start_pose', 'success', 'result', 'time_to_dock',
-              'interventions', 'intervention_steps', 'n_steps', 'duration', 'file', 'start_time']
+# contact: 접점이 닿아 끝났는가(0/1). 닿아도 비뚤게 닿을 수 있으므로 성공이 아님.
+# success_manual, lateral_cm, heading_deg, failure_cause: 사람이 자·각도기로 재서 채우는 칸
+#   (성공 = 옆 어긋남 ±2cm, 각도 ±10° 안). fail/timeout 줄은 0, /episode/success 줄은 1로 미리 채움
+CSV_FIELDS = ['episode', 'controller', 'mode', 'condition', 'start_pose', 'result', 'contact', 'success_manual',
+              'lateral_cm', 'heading_deg', 'failure_cause', 'time_to_dock', 'interventions', 'intervention_steps',
+              'n_steps', 'duration', 'file', 'start_time']
+# result: contact(접점) / success_manual(/episode/success) / fail(/episode/fail) / timeout / abort(npz 저장 안 함)
 
 
 def _yaw_of(q):
     return math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
 
 
+def episode_arrays(rec, contact, success=None):
+    """기록 줄 목록(rec) -> npz에 넣을 배열들 (info 제외). 시험에서도 씀.
+
+    contact: 접점이 닿아 끝났는가. success: 사람이 판정한 성공(True/False). 모르면 None -> 'success' 키를 안 씀
+    (finetune_real --use-success가 '닿았지만 비뚤어진' 에피소드를 성공으로 쓰지 않게. 그래서 줄마다 접점은
+    'dock_contact'가 아니라 'contact_flags'로 저장함 — finetune_real은 'dock_contact'도 성공으로 읽음)
+    """
+    n = len(rec['t'])
+    interv = np.array(rec['interv'], dtype=bool).reshape(n)
+    meta = np.zeros(n, dtype=META_DTYPE)
+    meta['episode_id'] = rec['id']
+    if n:
+        meta['source'] = np.where(interv, 'real_interv', f'real_{rec["controller"]}')
+    meta['condition'] = rec['condition']
+    meta['obstacle_seed'] = -1
+    meta['t'] = np.array(rec['t'], dtype=np.float32)
+    out = dict(
+        scan=np.array(rec['scan'], dtype=np.float32).reshape(n, N_BEAMS),
+        cmd=np.array(rec['cmd'], dtype=np.float32).reshape(n, 2),
+        cmd_sent=np.array(rec['cmd_sent'], dtype=np.float32).reshape(n, 2),
+        meta=meta,
+        intervention=interv,
+        contact_flags=np.array(rec['contact'], dtype=bool).reshape(n),
+        contact=np.array(bool(contact)),
+        odom=np.array(rec['odom'], dtype=np.float32).reshape(n, 3),
+        t=np.array(rec['t'], dtype=np.float64),
+    )
+    if success is not None:
+        out['success'] = np.array(bool(success))
+    return out
+
+
 class EpisodeRecorder(Node):
-    def __init__(self):
-        super().__init__('episode_recorder')
+    def __init__(self, **kwargs):
+        super().__init__('episode_recorder', **kwargs)
         p = self.declare_parameter
         self.data_dir = os.path.expanduser(str(p('data_dir', '~/dock_data').value))
         self.rate_hz = float(p('rate_hz', 10.0).value)
@@ -74,14 +119,22 @@ class EpisodeRecorder(Node):
         self.window = float(p('intervention_window', 0.5).value)
         self.cmd_timeout = float(p('cmd_timeout', 0.3).value)
         self.scan_timeout = float(p('scan_timeout', 0.5).value)
-        self.max_sec = float(p('max_episode_sec', 60.0).value)
+        self.max_sec = float(p('max_episode_sec', 30.0).value)
         self.auto_success = bool(p('auto_success_on_contact', True).value)
+        self.contact_debounce = int(p('contact_debounce', 3).value)
         self.enable_ctrl = bool(p('enable_controller', True).value)
         self.yaw_off = float(p('scan_yaw_offset', 0.0).value)
         self.flip = bool(p('scan_flip', False).value)
         self.laser_x = float(p('laser_x', 0.0).value)
         self.laser_y = float(p('laser_y', 0.0).value)
         self.mask = parse_mask(p('mask_deg', '').value)
+        for ok, text in [(self.rate_hz > 0, 'rate_hz > 0'), (self.window >= 0, 'intervention_window >= 0'),
+                         (self.cmd_timeout > 0 and self.scan_timeout > 0, 'cmd_timeout, scan_timeout > 0'),
+                         (self.max_sec > 0, 'max_episode_sec > 0'),
+                         (self.contact_debounce >= 1, 'contact_debounce >= 1')]:
+            if not ok:
+                self.get_logger().error(f'파라미터 오류: {text} 이어야 함')
+                raise ValueError(text)
 
         self.create_subscription(LaserScan, 'scan', self._on_scan, qos_profile_sensor_data)
         self.create_subscription(Twist, 'cmd_vel', self._on_cmd, qos_profile_sensor_data)
@@ -89,7 +142,7 @@ class EpisodeRecorder(Node):
         self.create_subscription(Bool, 'dock_contact', self._on_contact, qos_profile_sensor_data)
         self.create_subscription(Odometry, 'odom', self._on_odom, qos_profile_sensor_data)
         self.create_service(Trigger, '/episode/start', self._srv_start)
-        self.create_service(Trigger, '/episode/success', lambda q, s: self._srv_end(s, 'success'))
+        self.create_service(Trigger, '/episode/success', lambda q, s: self._srv_end(s, 'success_manual'))
         self.create_service(Trigger, '/episode/fail', lambda q, s: self._srv_end(s, 'fail'))
         self.create_service(Trigger, '/episode/abort', self._srv_abort)
         self.enable_cli = self.create_client(SetBool, '/dock/enable')
@@ -99,8 +152,10 @@ class EpisodeRecorder(Node):
         self.t_scan = None
         self.cmd = (0.0, 0.0)
         self.t_cmd = None
+        self.teleop_cmd = (0.0, 0.0)
         self.t_teleop = None
         self.contact = False
+        self.contact_count = 0
         self.odom = (math.nan, math.nan, math.nan)
         self.rec = None
         os.makedirs(os.path.join(self.data_dir, 'episodes'), exist_ok=True)
@@ -122,6 +177,7 @@ class EpisodeRecorder(Node):
         self.t_cmd = self.now()
 
     def _on_teleop(self, msg):
+        self.teleop_cmd = (msg.linear.x, msg.angular.z)
         self.t_teleop = self.now()
 
     def _on_odom(self, msg):
@@ -129,11 +185,17 @@ class EpisodeRecorder(Node):
         self.odom = (p.position.x, p.position.y, _yaw_of(p.orientation))
 
     def _on_contact(self, msg):
-        rising = msg.data and not self.contact
-        self.contact = bool(msg.data)
-        if rising and self.rec is not None and self.auto_success:
-            self.get_logger().info('/dock_contact = true -> 성공')
-            self._finish('success')
+        if msg.data:
+            self.contact_count += 1
+        else:
+            self.contact_count = 0
+            self.contact = False
+        if not self.contact and self.contact_count >= self.contact_debounce:
+            self.contact = True
+            if self.rec is not None and self.auto_success:
+                self.get_logger().info(f'/dock_contact = true {self.contact_debounce}번 연속 -> 접점으로 끝 '
+                                       f'(성공 여부는 자·각도기로 재서 CSV success_manual에)')
+                self._finish('contact')
 
     # ---- 기록 ----
     def _next_id(self):
@@ -152,7 +214,7 @@ class EpisodeRecorder(Node):
                         pass
         return max(ids) + 1
 
-    def _call_enable(self, on):
+    def _call_enable(self, on, ep_id=None):
         if not self.enable_ctrl:
             return
         if not self.enable_cli.service_is_ready():
@@ -161,23 +223,37 @@ class EpisodeRecorder(Node):
         req = SetBool.Request()
         req.data = on
         fut = self.enable_cli.call_async(req)
-        fut.add_done_callback(lambda f: self._enable_done(f, on))
+        fut.add_done_callback(lambda f: self._enable_done(f, on, ep_id))
 
-    def _enable_done(self, fut, on):
+    def _enable_done(self, fut, on, ep_id):
         try:
             r = fut.result()
-            if not r.success:
-                self.get_logger().error(f'/dock/enable {on} 실패: {r.message}')
-            elif on and self.rec is not None and 'mode=' in r.message:
-                # 컨트롤러가 알려 준 실제 설정 (예: 'fuzzy15 aim_ahead(...)', 'policy policy_A.npz')
-                self.rec['mode'] = r.message.split('mode=', 1)[1].strip()
-                self.get_logger().info(f'컨트롤러 설정: {self.rec["mode"]}')
         except Exception as e:  # noqa: BLE001
+            r = None
             self.get_logger().error(f'/dock/enable 호출 오류: {e}')
+        rec = self.rec if (self.rec is not None and self.rec['id'] == ep_id) else None
+        if r is not None and r.success:
+            if on and rec is not None and 'mode=' in r.message:
+                # 컨트롤러가 알려 준 실제 설정 (예: 'fuzzy15 aim_ahead(...)', 'policy policy_A.npz')
+                rec['mode'] = r.message.split('mode=', 1)[1].strip()
+                self.get_logger().info(f'컨트롤러 설정: {rec["mode"]}')
+            return
+        if r is not None:
+            self.get_logger().error(f'/dock/enable {on} 실패: {r.message}')
+        if on and rec is not None:
+            # 컨트롤러가 안 켜졌는데 timeout까지 기록하면 쓸모없는 '실패'가 남으므로 버림
+            self.get_logger().error(f'에피소드 {rec["id"]} 버림 (저장 안 함): 컨트롤러가 켜지지 않음')
+            self.rec = None
 
     def _srv_start(self, req, res):
         if self.rec is not None:
             res.success, res.message = False, f'이미 에피소드 {self.rec["id"]} 기록 중'
+            return res
+        if self.enable_ctrl and not self.enable_cli.service_is_ready():
+            res.success = False
+            res.message = ('/dock/enable 서비스가 없어 시작 안 함 (fuzzy_dock/policy_node가 떠 있는지 확인. '
+                           '사람 운전만 기록하려면 enable_controller:=false)')
+            self.get_logger().error(res.message)
             return res
         gp = self.get_parameter
         controller = str(gp('controller').value)
@@ -185,11 +261,11 @@ class EpisodeRecorder(Node):
             id=self._next_id(), controller=controller, condition=str(gp('condition').value),
             start_pose=str(gp('start_pose').value), t0=self.now(),
             start_time=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-            scan=[], cmd=[], interv=[], contact=[], odom=[], t=[], t_contact=None,
+            scan=[], cmd=[], cmd_sent=[], interv=[], contact=[], odom=[], t=[], t_contact=None,
             mode=str(gp('controller_mode').value),   # /dock/enable 응답이 오면 그 값으로 바뀜
         )
-        self._call_enable(True)
         r = self.rec
+        self._call_enable(True, r['id'])
         msg = (f'에피소드 {r["id"]} 시작: controller={r["controller"]}, condition={r["condition"]}, '
                f'start_pose={r["start_pose"]}')
         self.get_logger().info(msg)
@@ -208,12 +284,20 @@ class EpisodeRecorder(Node):
         if self.rec is None:
             res.success, res.message = False, '기록 중인 에피소드 없음'
             return res
-        self._call_enable(False)
-        res.message = f'에피소드 {self.rec["id"]} 버림 (저장 안 함)'
-        self.get_logger().warn(res.message)
+        r = self.rec
         self.rec = None
+        self._call_enable(False)
+        self._append_csv(r, 'abort', n=len(r['t']), t_end=self.now() - r['t0'], file='')
+        res.message = f'에피소드 {r["id"]} 버림 (npz 저장 안 함, CSV에 abort 한 줄)'
+        self.get_logger().warn(res.message)
         res.success = True
         return res
+
+    def row_commands(self, now):
+        """(학습용 cmd, 실제로 나간 cmd_sent, 개입 여부)."""
+        sent = self.cmd if (self.t_cmd is not None and now - self.t_cmd <= self.cmd_timeout) else (0.0, 0.0)
+        interv = self.t_teleop is not None and now - self.t_teleop <= self.window
+        return (self.teleop_cmd if interv else sent), sent, interv
 
     def _on_tick(self):
         r = self.rec
@@ -228,10 +312,10 @@ class EpisodeRecorder(Node):
         if self.scan is None or now - self.t_scan > self.scan_timeout:
             self.get_logger().warn('/scan이 없어 이번 칸은 기록 안 함', throttle_duration_sec=2.0)
             return
-        cmd = self.cmd if (self.t_cmd is not None and now - self.t_cmd <= self.cmd_timeout) else (0.0, 0.0)
-        interv = self.t_teleop is not None and now - self.t_teleop <= self.window
+        cmd, sent, interv = self.row_commands(now)
         r['scan'].append(self.scan)
         r['cmd'].append(cmd)
+        r['cmd_sent'].append(sent)
         r['interv'].append(interv)
         r['contact'].append(self.contact)
         r['odom'].append(self.odom)
@@ -239,71 +323,71 @@ class EpisodeRecorder(Node):
         if self.contact and r['t_contact'] is None:
             r['t_contact'] = t
 
-    def _finish(self, result):
-        r = self.rec
-        self.rec = None
-        self._call_enable(False)
-        n = len(r['t'])
-        success = result == 'success'
-        t_end = self.now() - r['t0']
-        if success and r['t_contact'] is None:
-            r['t_contact'] = t_end
-        interv = np.array(r['interv'], dtype=bool)
-        n_events = int(np.sum(interv[1:] & ~interv[:-1]) + (interv[0] if n else 0)) if n else 0
-        src_default = f'real_{r["controller"]}'
-        meta = np.zeros(n, dtype=META_DTYPE)
-        meta['episode_id'] = r['id']
-        meta['source'] = np.where(interv, 'real_interv', src_default) if n else []
-        meta['condition'] = r['condition']
-        meta['obstacle_seed'] = -1
-        meta['t'] = np.array(r['t'], dtype=np.float32)
-        ttd = r['t_contact'] if success else None
-        info = dict(episode=r['id'], controller=r['controller'], controller_mode=r['mode'], condition=r['condition'],
-                    start_pose=r['start_pose'], result=result, success=success, time_to_dock=ttd,
-                    interventions=n_events, intervention_steps=int(interv.sum()), n_steps=n,
-                    duration=t_end, rate_hz=self.rate_hz, start_time=r['start_time'],
-                    scan_yaw_offset=self.yaw_off, scan_flip=self.flip, n_beams=N_BEAMS)
-        stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-        name = f'ep_{r["id"]:04d}_{r["controller"]}_{r["condition"]}_{stamp}.npz'
-        path = os.path.join(self.data_dir, 'episodes', name)
-        np.savez_compressed(
-            path,
-            scan=np.array(r['scan'], dtype=np.float32).reshape(n, N_BEAMS),
-            cmd=np.array(r['cmd'], dtype=np.float32).reshape(n, 2),
-            meta=meta,
-            intervention=interv,
-            contact=np.array(r['contact'], dtype=bool),
-            odom=np.array(r['odom'], dtype=np.float32).reshape(n, 3),
-            t=np.array(r['t'], dtype=np.float64),
-            info=np.array(json.dumps(info, ensure_ascii=False)),
-        )
+    @staticmethod
+    def _events(interv):
+        interv = np.asarray(interv, dtype=bool)
+        return int(np.sum(interv[1:] & ~interv[:-1]) + interv[0]) if interv.size else 0
+
+    def _append_csv(self, r, result, n, t_end, file, contact=False, success=None, ttd=None):
         csv_path = os.path.join(self.data_dir, 'episodes.csv')
+        if os.path.exists(csv_path):
+            with open(csv_path, newline='', encoding='utf-8') as fh:
+                header = next(csv.reader(fh), [])
+            if header != CSV_FIELDS:        # 예전 형식 파일이면 옆으로 치우고 새로 시작
+                old = csv_path.replace('.csv', f'_old_{datetime.datetime.now():%m%d%H%M%S}.csv')
+                os.rename(csv_path, old)
+                self.get_logger().warn(f'episodes.csv 칸이 예전 형식이라 {old}로 옮기고 새로 시작')
         new = not os.path.exists(csv_path)
+        interv = r['interv']
         with open(csv_path, 'a', newline='', encoding='utf-8') as fh:
             w = csv.DictWriter(fh, fieldnames=CSV_FIELDS)
             if new:
                 w.writeheader()
-            w.writerow(dict(episode=r['id'], controller=r['controller'], mode=r['mode'], condition=r['condition'],
-                            start_pose=r['start_pose'], success=int(success), result=result,
-                            time_to_dock='' if ttd is None else f'{ttd:.2f}', interventions=n_events,
-                            intervention_steps=int(interv.sum()), n_steps=n, duration=f'{t_end:.2f}',
-                            file=name, start_time=r['start_time']))
+            w.writerow(dict(
+                episode=r['id'], controller=r['controller'], mode=r['mode'], condition=r['condition'],
+                start_pose=r['start_pose'], result=result, contact=int(bool(contact)),
+                success_manual='' if success is None else int(bool(success)),
+                lateral_cm='', heading_deg='', failure_cause='timeout' if result == 'timeout' else '',
+                time_to_dock='' if ttd is None else f'{ttd:.2f}', interventions=self._events(interv),
+                intervention_steps=int(np.sum(interv)), n_steps=n, duration=f'{t_end:.2f}',
+                file=file, start_time=r['start_time']))
+
+    def _finish(self, result):
+        """result: contact / success_manual / fail / timeout."""
+        r = self.rec
+        self.rec = None
+        self._call_enable(False)
+        n = len(r['t'])
+        contact = result == 'contact' or bool(np.any(r['contact']))
+        # 사람이 판정한 경우만 success를 앎: /episode/success -> True, fail·timeout -> False, 접점만 -> 모름(None)
+        success = {'success_manual': True, 'fail': False, 'timeout': False}.get(result)
+        t_end = self.now() - r['t0']
+        if result in ('contact', 'success_manual') and r['t_contact'] is None:
+            r['t_contact'] = t_end
+        arrays = episode_arrays(r, contact, success)
+        n_events = self._events(arrays['intervention'])
+        ttd = r['t_contact'] if result in ('contact', 'success_manual') else None
+        info = dict(episode=r['id'], controller=r['controller'], controller_mode=r['mode'], condition=r['condition'],
+                    start_pose=r['start_pose'], result=result, contact=contact, success=success, time_to_dock=ttd,
+                    interventions=n_events, intervention_steps=int(arrays['intervention'].sum()), n_steps=n,
+                    duration=t_end, rate_hz=self.rate_hz, start_time=r['start_time'],
+                    scan_yaw_offset=self.yaw_off, scan_flip=self.flip, n_beams=N_BEAMS,
+                    intervention_window=self.window, cmd_rule='interv rows: last teleop cmd; others: /cmd_vel')
+        stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+        name = f'ep_{r["id"]:04d}_{r["controller"]}_{r["condition"]}_{stamp}.npz'
+        path = os.path.join(self.data_dir, 'episodes', name)
+        np.savez_compressed(path, **arrays, info=np.array(json.dumps(info, ensure_ascii=False)))
+        self._append_csv(r, result, n, t_end, name, contact, success, ttd)
         msg = (f'에피소드 {r["id"]} 끝: {result}, {n}칸, {t_end:.1f}초'
-               + (f', 도킹 {ttd:.1f}초' if ttd is not None else '') + f', 개입 {n_events}번 -> {path}')
+               + (f', 접점까지 {ttd:.1f}초' if ttd is not None else '') + f', 개입 {n_events}번 -> {path}')
+        if result == 'contact':
+            msg += ' | 자·각도기로 재서 CSV success_manual(1/0), lateral_cm, heading_deg를 채우세요'
         self.get_logger().info(msg)
         return msg
 
 
 def main(args=None):
-    rclpy.init(args=args)
-    node = EpisodeRecorder()
-    try:
-        rclpy.spin(node)
-    except (KeyboardInterrupt, ExternalShutdownException):
-        pass
-    finally:
-        node.destroy_node()
-        rclpy.try_shutdown()
+    run_node(EpisodeRecorder, args)
 
 
 if __name__ == '__main__':

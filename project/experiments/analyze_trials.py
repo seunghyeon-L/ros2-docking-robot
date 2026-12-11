@@ -17,7 +17,7 @@ from collections import defaultdict
 ALIASES = {
     "controller": ["controller", "방식", "policy", "mode"],
     "condition": ["condition", "조건", "env"],
-    "success": ["success", "성공", "result", "결과"],
+    "success": ["success_manual", "success", "성공", "result", "결과"],
     "time_s": ["time_s", "time_to_dock", "시간", "time"],
     "collision": ["collision", "충돌"],
     "interventions": ["interventions", "개입", "intervention_count"],

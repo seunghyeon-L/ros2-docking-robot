@@ -10,16 +10,15 @@ simulate_motion=true면 /cmd_vel을 받아 로봇을 움직이고(ESP32처럼 0.
 import math
 
 import numpy as np
-import rclpy
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
-from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Bool
 from std_srvs.srv import Trigger
 
+from dock_robot.node_main import run_node
 from dock_robot.synthetic import make_scene, simulate_scan
 
 
@@ -101,8 +100,10 @@ class FakeScanPub(Node):
         return (x + self.c_off * math.cos(th), y + self.c_off * math.sin(th))
 
     def _step(self):
+        self.v_act = self.w_act = 0.0          # 실제로 움직인 속도 (막히면 0) -> /odom twist
         if self.sim:
             v, w = self.cmd if self.now() - self.t_cmd < 0.2 else (0.0, 0.0)   # ESP32 워치독 흉내
+            self.v_act, self.w_act = v, w
             x, y, th = self.pose
             nx = x + v * math.cos(th) * self.dt
             ny = y + v * math.sin(th) * self.dt
@@ -126,6 +127,8 @@ class FakeScanPub(Node):
                 self.blocked = hit_other
                 # 접점에서 더 들어가지 않게, 돌기만 허용
                 self.pose[2] = nth if not hit_other else th
+                self.v_act = 0.0
+                self.w_act = 0.0 if hit_other else w
             else:
                 self.pose = [nx, ny, nth]
                 # 판에서 떨어지면 접점 풀림
@@ -147,7 +150,7 @@ class FakeScanPub(Node):
         od.child_frame_id = 'base_link'
         od.pose.pose.position.x, od.pose.pose.position.y = ox, oy
         od.pose.pose.orientation.z, od.pose.pose.orientation.w = math.sin(oth / 2), math.cos(oth / 2)
-        od.twist.twist.linear.x, od.twist.twist.angular.z = self.cmd if self.now() - self.t_cmd < 0.2 else (0., 0.)
+        od.twist.twist.linear.x, od.twist.twist.angular.z = float(self.v_act), float(self.w_act)
         self.pub_odom.publish(od)
 
     def _pub_scan(self):
@@ -175,15 +178,7 @@ class FakeScanPub(Node):
 
 
 def main(args=None):
-    rclpy.init(args=args)
-    node = FakeScanPub()
-    try:
-        rclpy.spin(node)
-    except (KeyboardInterrupt, ExternalShutdownException):
-        pass
-    finally:
-        node.destroy_node()
-        rclpy.try_shutdown()
+    run_node(FakeScanPub, args)
 
 
 if __name__ == '__main__':
