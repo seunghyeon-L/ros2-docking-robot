@@ -1,0 +1,84 @@
+<?xml version="1.0"?>
+<!-- 도킹 로봇 Gazebo Harmonic 월드. 충전대 중심=원점, 충전대 축=+x (sim_docking.py와 같은 좌표).
+     치수는 대부분 가정값(README 기준)이며 실측이 아님. -->
+<sdf version="1.9">
+  <world name="dock_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>0</real_time_factor> <!-- 0 = 가능한 한 빨리(제한 없음) -->
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 5 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <direction>-0.3 0.2 -1</direction>
+    </light>
+
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="c"><geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry></collision>
+        <visual name="v"><geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry>
+          <material><ambient>0.7 0.7 0.7 1</ambient><diffuse>0.7 0.7 0.7 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- 4x4 m 방 벽 (x,y = -2..2). 두께 0.1, 높이 0.4 -->
+    <model name="walls">
+      <static>true</static>
+      <link name="link">
+        <collision name="n"><pose>0 2.05 0.2 0 0 0</pose><geometry><box><size>4.2 0.1 0.4</size></box></geometry></collision>
+        <visual name="n"><pose>0 2.05 0.2 0 0 0</pose><geometry><box><size>4.2 0.1 0.4</size></box></geometry></visual>
+        <collision name="s"><pose>0 -2.05 0.2 0 0 0</pose><geometry><box><size>4.2 0.1 0.4</size></box></geometry></collision>
+        <visual name="s"><pose>0 -2.05 0.2 0 0 0</pose><geometry><box><size>4.2 0.1 0.4</size></box></geometry></visual>
+        <collision name="e"><pose>2.05 0 0.2 0 0 0</pose><geometry><box><size>0.1 4.0 0.4</size></box></geometry></collision>
+        <visual name="e"><pose>2.05 0 0.2 0 0 0</pose><geometry><box><size>0.1 4.0 0.4</size></box></geometry></visual>
+        <collision name="w"><pose>-2.05 0 0.2 0 0 0</pose><geometry><box><size>0.1 4.0 0.4</size></box></geometry></collision>
+        <visual name="w"><pose>-2.05 0 0.2 0 0 0</pose><geometry><box><size>0.1 4.0 0.4</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <!-- V자 충전대: 꼭짓점(접점판)이 원점, 두 팔이 +x 쪽으로 벌어짐(가정: 팔 길이 0.15m, 축에서 ±35도).
+         팔 중심 = 꼭짓점에서 0.075m 지점. 높이 0.12m(라이다 높이 0.13m보다 낮으면 안 보이므로 0.16m로 함) -->
+    <model name="dock">
+      <static>true</static>
+      <link name="link">
+        <collision name="arm_l"><pose>0.0614 0.043 0.08 0 0 0.6109</pose><geometry><box><size>0.15 0.01 0.16</size></box></geometry></collision>
+        <visual name="arm_l"><pose>0.0614 0.043 0.08 0 0 0.6109</pose><geometry><box><size>0.15 0.01 0.16</size></box></geometry>
+          <material><ambient>0.1 0.3 0.9 1</ambient><diffuse>0.1 0.3 0.9 1</diffuse></material></visual>
+        <collision name="arm_r"><pose>0.0614 -0.043 0.08 0 0 -0.6109</pose><geometry><box><size>0.15 0.01 0.16</size></box></geometry></collision>
+        <visual name="arm_r"><pose>0.0614 -0.043 0.08 0 0 -0.6109</pose><geometry><box><size>0.15 0.01 0.16</size></box></geometry>
+          <material><ambient>0.1 0.3 0.9 1</ambient><diffuse>0.1 0.3 0.9 1</diffuse></material></visual>
+        <!-- 접점판(꼭짓점) -->
+        <collision name="plate"><pose>-0.005 0 0.04 0 0 0</pose><geometry><box><size>0.01 0.04 0.06</size></box></geometry></collision>
+        <visual name="plate"><pose>-0.005 0 0.04 0 0 0</pose><geometry><box><size>0.01 0.04 0.06</size></box></geometry>
+          <material><ambient>0.9 0.7 0.1 1</ambient><diffuse>0.9 0.7 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="obstacle1"><static>true</static><pose>0.9 0.8 0 0 0 0.3</pose>
+      <link name="link"><collision name="c"><pose>0 0 0.15 0 0 0</pose><geometry><box><size>0.25 0.25 0.3</size></box></geometry></collision>
+      <visual name="v"><pose>0 0 0.15 0 0 0</pose><geometry><box><size>0.25 0.25 0.3</size></box></geometry><material><ambient>0.8 0.2 0.2 1</ambient><diffuse>0.8 0.2 0.2 1</diffuse></material></visual></link></model>
+    <model name="obstacle2"><static>true</static><pose>1.2 -0.9 0 0 0 0</pose>
+      <link name="link"><collision name="c"><pose>0 0 0.15 0 0 0</pose><geometry><box><size>0.4 0.15 0.3</size></box></geometry></collision>
+      <visual name="v"><pose>0 0 0.15 0 0 0</pose><geometry><box><size>0.4 0.15 0.3</size></box></geometry><material><ambient>0.2 0.7 0.2 1</ambient><diffuse>0.2 0.7 0.2 1</diffuse></material></visual></link></model>
+    <model name="obstacle3"><static>true</static><pose>-0.8 1.2 0 0 0 0</pose>
+      <link name="link"><collision name="c"><pose>0 0 0.15 0 0 0</pose><geometry><box><size>0.3 0.3 0.3</size></box></geometry></collision>
+      <visual name="v"><pose>0 0 0.15 0 0 0</pose><geometry><box><size>0.3 0.3 0.3</size></box></geometry><material><ambient>0.8 0.6 0.2 1</ambient><diffuse>0.8 0.6 0.2 1</diffuse></material></visual></link></model>
+
+    <!-- 로봇: 충전대에서 1.0m 떨어진 +x 쪽, 충전대를 향함(yaw=pi) -->
+    <include>
+      <uri>file:///mnt/c/Users/user/ros2-docking-robot/project/sim_gazebo/dockbot.sdf</uri>
+      <name>dockbot</name>
+      <pose>1.0 0 0.0325 0 0 3.14159</pose>
+    </include>
+  </world>
+</sdf>
