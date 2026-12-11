@@ -1,0 +1,22 @@
+{
+ "A_retrained/clean": [
+  171,
+  300,
+  0.31
+ ],
+ "A_retrained/clutter": [
+  113,
+  300,
+  0.44666666666666666
+ ],
+ "A_ft_demo_ctrl/clean": [
+  180,
+  300,
+  0.26
+ ],
+ "A_ft_demo_ctrl/clutter": [
+  148,
+  300,
+  0.3
+ ]
+}

@@ -1,0 +1,33 @@
+[    0.8s] demo 250508
+[    1.9s] dagger sizes {(1, 'clean'): 54297, (1, 'clutter'): 53531, (2, 'clean'): 59713, (2, 'clutter'): 63182, (3, 'clean'): 57706, (3, 'clutter'): 63128}
+[    5.4s]   [A] epoch   1  train 0.00948  val 0.00698  (n_train=451496)
+[   11.8s]   [A] epoch   5  train 0.00333  val 0.00438  (n_train=451496)
+[   19.8s]   [A] epoch  10  train 0.00200  val 0.00352  (n_train=451496)
+[   27.5s]   [A] epoch  15  train 0.00139  val 0.00302  (n_train=451496)
+[   35.8s]   [A] epoch  20  train 0.00104  val 0.00287  (n_train=451496)
+[   44.4s]   [A] epoch  25  train 0.00082  val 0.00276  (n_train=451496)
+[   52.7s]   [A] epoch  30  train 0.00067  val 0.00276  (n_train=451496)
+[   60.7s]   [A] epoch  35  train 0.00059  val 0.00273  (n_train=451496)
+[   68.5s]   [A] epoch  40  train 0.00056  val 0.00273  (n_train=451496)
+[   68.5s] retrained A vs committed A max|dW1| 0.0
+[   84.0s] extra clean 211799
+[  102.0s] extra clutter 212468
+[  104.8s]   [ctrl_r1] epoch   1  train 0.00148  val 0.00170  (n_train=644640)
+[  113.6s]   [ctrl_r1] epoch   5  train 0.00103  val 0.00168  (n_train=644640)
+[  124.4s]   [ctrl_r1] epoch  10  train 0.00082  val 0.00162  (n_train=644640)
+[  135.1s]   [ctrl_r1] epoch  15  train 0.00074  val 0.00161  (n_train=644640)
+[  135.1s] round 1 agg size 358336
+[  138.6s]   [ctrl_r2] epoch   1  train 0.00142  val 0.00153  (n_train=866280)
+[  150.0s]   [ctrl_r2] epoch   5  train 0.00106  val 0.00158  (n_train=866280)
+[  164.3s]   [ctrl_r2] epoch  10  train 0.00085  val 0.00159  (n_train=866280)
+[  178.9s]   [ctrl_r2] epoch  15  train 0.00076  val 0.00156  (n_train=866280)
+[  178.9s] round 2 agg size 481231
+[  183.3s]   [ctrl_r3] epoch   1  train 0.00131  val 0.00137  (n_train=1083630)
+[  197.6s]   [ctrl_r3] epoch   5  train 0.00103  val 0.00146  (n_train=1083630)
+[  216.0s]   [ctrl_r3] epoch  10  train 0.00082  val 0.00144  (n_train=1083630)
+[  234.6s]   [ctrl_r3] epoch  15  train 0.00073  val 0.00141  (n_train=1083630)
+[  234.6s] round 3 agg size 602065
+[  237.3s] EVAL A_retrained clean: 171/300 arm 0.310
+[  240.4s] EVAL A_retrained clutter: 113/300 arm 0.447
+[  243.1s] EVAL A_ft_demo_ctrl clean: 180/300 arm 0.260
+[  246.2s] EVAL A_ft_demo_ctrl clutter: 148/300 arm 0.300
