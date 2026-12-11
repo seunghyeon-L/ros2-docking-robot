@@ -849,6 +849,7 @@ gz sim shapes.sdf     # 창이 뜨면 설치 확인
   - Windows에서는 micro-ROS를 뺀 **점검용 빌드**(`pio run -e check_no_microros`)만 됩니다. **12/10 성공**: 경고 0, RAM 6.8%, 플래시 23.5%.
   - **12/10 WSL2 Ubuntu 24.04에서 micro-ROS가 들어간 실제 펌웨어(`esp32dev`) 빌드 성공.** micro-ROS 소스는 `jazzy` 브랜치(rcl, rclc, micro_ros_utilities 확인). 처음 빌드는 약 2분 40초(라이브러리 `libmicroros.a` 약 63MB를 만듦), 그다음부터는 몇 초. RAM 18.6%(61KB), 플래시 31.7%(415KB). `main.cpp`를 `-Wall -Wextra -Wshadow`로 따로 컴파일해도 경고 0.
   - **12/12 안전 수정(`CHANGES_1212.md`) 뒤 다시 빌드 성공:** WSL `esp32dev` RAM 18.7%(61KB), 플래시 31.8%(416KB), Windows 점검용 RAM 6.8%, 플래시 23.5%. 둘 다 경고 0(`-Wall -Wextra -Wshadow`로도 0). `micro_ros_platformio`는 커밋 `cfee17f`로 고정(`platformio.ini`). 고정 뒤 첫 빌드는 라이브러리를 다시 받고 micro-ROS를 다시 빌드해서 약 3분 30초(인터넷 필요).
+  - **ESP32는 ROS_DOMAIN_ID 17로 접속(12/12).** 펌웨어 상수 `ROS_DOMAIN`(`src/main.cpp`)이 Pi `~/.bashrc`의 `ROS_DOMAIN_ID`(17)와 같아야 합니다. 그 전 펌웨어는 0으로 접속해서 Pi(17)에서 토픽이 안 보였을 것입니다(코드 검토, 실물 미확인).
   - 이건 **컴파일이 된다는 것까지**입니다. 에이전트와 실제로 연결되는지, 토픽이 나오는지, 확인 대기 20ms가 맞는지는 ESP32를 꽂고 F-5에서 봅니다(미확인).
   - `pio run -v`(상세 출력)로 빌드하면 마지막 `firmware.bin` 단계에서 PlatformIO 스크립트가 `TypeError: '_Null' + 'str'`로 멈춥니다. 컴파일·링크는 끝난 뒤라 코드 문제는 아니고, `-v` 없이 빌드하면 됩니다.
 - 설치 (Ubuntu): VS Code 확장 "PlatformIO IDE", 또는 명령줄로 아래처럼 합니다. micro-ROS 라이브러리 빌드에 `git`, `cmake`, `python3-venv`가 필요합니다.
@@ -933,6 +934,7 @@ ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/serial/by-id/<ESP32 �
    ros2 topic list         # /cmd_vel /motor_test /odom /dock_contact /esp32_status ...
    ros2 topic echo --qos-reliability best_effort /esp32_status   # 또 다른 터미널에서 계속 봄
    ```
+   - **ESP32는 ROS_DOMAIN_ID 17로 접속(12/12).** Pi에서 `ros2 topic list`에 `/odom`이 안 보이면 `ROS_DOMAIN_ID=0 ros2 topic list`로 확인 → 거기 보이면 옛 펌웨어입니다(WSL에서 다시 빌드해 올림). 둘 다 안 보이면 에이전트 연결부터 봅니다.
 3. **시험 (12/12 수정판 기준):**
    - USB 시리얼은 micro-ROS 통로라 **시리얼 모니터로 로그를 볼 수 없습니다.** `/esp32_status` 토픽으로 확인합니다.
    - `/esp32_status` 칸 순서(17칸): [0] 명령 끊김(1/0, 0 명령으로 멈춘 건 0) [1] 왼쪽 출력(-1~1) [2] 오른쪽 출력 [3] 왼쪽 측정 속도(m/s) [4] 오른쪽 측정 속도 [5] 왼쪽 적분값 [6] 오른쪽 적분값 [7] 배터리 전압(분압 전엔 NaN) [8] IMU 읽힘(1/0) [9] 마지막 명령 뒤 지난 초 [10] Pi와 시각 맞춤(1/0) [11] 에이전트에 연결한 횟수(늘어나면 끊겼다 다시 붙은 것) [12]·[13] 왼쪽·오른쪽 누적 카운트 [14] ESP32 켜진 뒤 시간(초) [15] fault(1/0, 리셋해야 풀림) [16] 마지막 재시작 이유(1 전원·EN 버튼·업로드, 3 소프트웨어, 4 패닉, 5·6·7 워치독, 9 전압 강하).

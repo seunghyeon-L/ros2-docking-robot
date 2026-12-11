@@ -9,23 +9,24 @@
 
 | 리뷰 | 문제 (수정 전) | 바꾼 것 | `main.cpp` 위치 |
 |---|---|---|---|
-| **CRITICAL-1** 정지 방식 | 정지(estop) 중에도 PI가 "목표 0"으로 계속 돌았음. 적분이 남고, STBY는 `setup` 끝에서 HIGH가 된 뒤 내려가지 않았음. 그래서 바퀴가 못 돌면(충전대 밀착, 모터 없음) 출력이 남았고(모형 43%·85%, README 2-1 계산과 같음), 엔코더 부호가 반대면 손으로 민 것만으로 출력이 100%까지 올라갔음(모형) | 정지 경로: **PI를 건너뛰고 적분을 0으로 비움**. 출력은 기존 변화율 제한(10ms당 5%)대로 0까지 내림. **두 바퀴 출력이 0이 되면 STBY LOW**. STBY는 **달릴 때만 HIGH**이고 **motor 태스크만** 바꿈. `setup` 끝의 `digitalWrite(STBY, HIGH)`를 지움(켜면 LOW로 시작) | `wheelStep` 162행, `taskMotor` 189~220행, `setup` 571행·596행 |
-| **12/12 결정** 0 명령 | 0 명령도 PI가 "목표 0"으로 처리 → 바퀴가 막혀 있으면 쌓인 적분만큼 계속 밂(모형: 충전대에 0.5초 밀착 뒤 0 명령 중 출력 34%). 다음 명령에서 옛 적분이 튐(모형: 뒤로 빼라는 명령에 앞으로 29%) | **`/cmd_vel`의 \|v\| < 0.001이고 \|w\| < 0.001이면**(두 바퀴 목표가 0) **정지 경로와 똑같이**: PI 건너뜀, 적분 비움, 변화율 제한대로 0, 둘 다 0이면 STBY LOW. **`/motor_test` (0, 0)도 같음.** 0이 아닌 명령이 오면 적분 0에서 PI를 다시 시작. 정지 경로에선 폭주 감지를 하지 않음 | `ZERO_CMD` 99행, 205~206행, 183행 |
-| (선택 항목) 감시 위치 | 통신 감시가 별도 태스크에서 50ms마다 돌아 정지 시작이 0.20~0.25초 | 감시를 **motor 태스크 안(10ms마다)**으로 옮김. `CMD_TIMEOUT_MS`는 200 그대로. 별도 `taskWatchdog`는 지움. `millis()`는 전처럼 잠금(`portENTER_CRITICAL`) 안에서 읽음 | 199행 |
-| **HIGH-1** 고정 출력 시험 | H-2(속도 제어를 끈 채 엔코더 부호 확인)를 할 방법이 펌웨어에 없었음 | 새 토픽 **`/motor_test`** (`geometry_msgs/msg/Vector3`, best-effort 구독): x = 왼쪽 출력, y = 오른쪽 출력, **±0.3으로 자름**, NaN은 버림. 받는 동안 PI 끔, 출력은 같은 변화율 제한을 거침. **같은 0.2초 감시**가 걸림(끊기면 정지 경로). 새 `/cmd_vel`이 오면 `/motor_test` 모드가 끝나고, 새 `/motor_test`가 오면 `/cmd_vel` 모드가 끝남. **executor 핸들 1 → 2** (1이면 두 번째 구독 추가가 실패해 연결이 끝내 안 됨). 정리(`destroyEntities`)·초기화(`resetEntities`)에도 넣음 | `setRawCommand` 254행, 구독 409행, executor 424~426행, fini 434행, reset 448행 |
-| **HIGH-1** 상태 칸 | H-2·H-3에서 카운트를 볼 칸이 없었음 | `/esp32_status`를 **12칸 → 17칸**: [12] 왼쪽 누적 카운트, [13] 오른쪽 누적 카운트(켠 뒤부터, enc 부호 적용), [14] ESP32 켜진 뒤 시간(초), [15] fault(1/0), [16] 마지막 재시작 이유(독립 검토 지적, 3장) | 22~37행(설명), 500~503행 |
-| **HIGH-2** 방향 부호 | 바퀴·엔코더 방향을 뒤집을 상수가 없었음 | 바퀴마다 **`dir`(모터 방향만)·`enc`(엔코더 부호만)** 상수, 기본 +1, +1: `L_DIR`, `L_ENC`, `R_DIR`, `R_ENC`. `drive()`에서 출력 × dir, 카운트를 읽을 때 × enc → 제어 계산 전체에서 "로봇 앞 = +". 정하는 표는 4장 | 82~93행, `drive` 150행, 164행 |
-| **HIGH-3** 폭주·엔코더 빠짐 감지 | 없었음 | 한 바퀴라도 **출력 \|u\| > 0.6**인데 **그 출력 방향으로 잰 속도 < 0.02m/s**가 **50주기(0.5초) 넘게** 이어지면 **fault**: 램프 없이 바로 STBY LOW·출력 0, **ESP32 리셋 전까지 정지**(명령이 계속 와도 안 풀림). 상태 [15]에 1. `/motor_test`는 0.3까지라 이 감지에 안 걸림. 정지 경로에선 감지 안 함 | 94~97행, 181~183행, 211~216행 |
-| MEDIUM (a) IMU | I2C 오류 뒤 다시 찾을 때마다 자이로 영점을 다시 잼 → 달리는 중이면 틀린 영점 | 영점은 **처음 한 번만** 잼. 그 뒤 다시 찾을 땐 설정만 다시 씀 | 289~306행 |
+| **CRITICAL-1** 정지 방식 | 정지(estop) 중에도 PI가 "목표 0"으로 계속 돌았음. 적분이 남고, STBY는 `setup` 끝에서 HIGH가 된 뒤 내려가지 않았음. 그래서 바퀴가 못 돌면(충전대 밀착, 모터 없음) 출력이 남았고(모형 43%·85%, README 2-1 계산과 같음), 엔코더 부호가 반대면 손으로 민 것만으로 출력이 100%까지 올라갔음(모형) | 정지 경로: **PI를 건너뛰고 적분을 0으로 비움**. 출력은 기존 변화율 제한(10ms당 5%)대로 0까지 내림. **두 바퀴 출력이 0이 되면 STBY LOW**. STBY는 **달릴 때만 HIGH**이고 **motor 태스크만** 바꿈. `setup` 끝의 `digitalWrite(STBY, HIGH)`를 지움(켜면 LOW로 시작) | `wheelStep` 166행, `taskMotor` 193~224행, `setup` 582행·607행 |
+| **12/12 결정** 0 명령 | 0 명령도 PI가 "목표 0"으로 처리 → 바퀴가 막혀 있으면 쌓인 적분만큼 계속 밂(모형: 충전대에 0.5초 밀착 뒤 0 명령 중 출력 34%). 다음 명령에서 옛 적분이 튐(모형: 뒤로 빼라는 명령에 앞으로 29%) | **`/cmd_vel`의 \|v\| < 0.001이고 \|w\| < 0.001이면**(두 바퀴 목표가 0) **정지 경로와 똑같이**: PI 건너뜀, 적분 비움, 변화율 제한대로 0, 둘 다 0이면 STBY LOW. **`/motor_test` (0, 0)도 같음.** 0이 아닌 명령이 오면 적분 0에서 PI를 다시 시작. 정지 경로에선 폭주 감지를 하지 않음 | `ZERO_CMD` 99행, 209~210행, 187행 |
+| (선택 항목) 감시 위치 | 통신 감시가 별도 태스크에서 50ms마다 돌아 정지 시작이 0.20~0.25초 | 감시를 **motor 태스크 안(10ms마다)**으로 옮김. `CMD_TIMEOUT_MS`는 200 그대로. 별도 `taskWatchdog`는 지움. `millis()`는 전처럼 잠금(`portENTER_CRITICAL`) 안에서 읽음 | 203행 |
+| **HIGH-1** 고정 출력 시험 | H-2(속도 제어를 끈 채 엔코더 부호 확인)를 할 방법이 펌웨어에 없었음 | 새 토픽 **`/motor_test`** (`geometry_msgs/msg/Vector3`, best-effort 구독): x = 왼쪽 출력, y = 오른쪽 출력, **±0.3으로 자름**, NaN은 버림. 받는 동안 PI 끔, 출력은 같은 변화율 제한을 거침. **같은 0.2초 감시**가 걸림(끊기면 정지 경로). 새 `/cmd_vel`이 오면 `/motor_test` 모드가 끝나고, 새 `/motor_test`가 오면 `/cmd_vel` 모드가 끝남. **executor 핸들 1 → 2** (1이면 두 번째 구독 추가가 실패해 연결이 끝내 안 됨). 정리(`destroyEntities`)·초기화(`resetEntities`)에도 넣음 | `setRawCommand` 258행, 구독 420행, executor 435~437행, fini 445행, reset 459행 |
+| **HIGH-1** 상태 칸 | H-2·H-3에서 카운트를 볼 칸이 없었음 | `/esp32_status`를 **12칸 → 17칸**: [12] 왼쪽 누적 카운트, [13] 오른쪽 누적 카운트(켠 뒤부터, enc 부호 적용), [14] ESP32 켜진 뒤 시간(초), [15] fault(1/0), [16] 마지막 재시작 이유(독립 검토 지적, 3장) | 22~37행(설명), 511~514행 |
+| **HIGH-2** 방향 부호 | 바퀴·엔코더 방향을 뒤집을 상수가 없었음 | 바퀴마다 **`dir`(모터 방향만)·`enc`(엔코더 부호만)** 상수, 기본 +1, +1: `L_DIR`, `L_ENC`, `R_DIR`, `R_ENC`. `drive()`에서 출력 × dir, 카운트를 읽을 때 × enc → 제어 계산 전체에서 "로봇 앞 = +". 정하는 표는 4장 | 82~93행, `drive` 154행, 168행 |
+| **HIGH-3** 폭주·엔코더 빠짐 감지 | 없었음 | 한 바퀴라도 **출력 \|u\| > 0.6**인데 **그 출력 방향으로 잰 속도 < 0.02m/s**가 **50주기(0.5초) 넘게** 이어지면 **fault**: 램프 없이 바로 STBY LOW·출력 0, **ESP32 리셋 전까지 정지**(명령이 계속 와도 안 풀림). 상태 [15]에 1. `/motor_test`는 0.3까지라 이 감지에 안 걸림. 정지 경로에선 감지 안 함 | 94~97행, 185~187행, 215~220행 |
+| MEDIUM (a) IMU | I2C 오류 뒤 다시 찾을 때마다 자이로 영점을 다시 잼 → 달리는 중이면 틀린 영점 | 영점은 **처음 한 번만** 잼. 그 뒤 다시 찾을 땐 설정만 다시 씀 | 293~310행 |
 | MEDIUM (b) 라이브러리 고정 | `micro_ros_platformio`를 버전 없이 받음 → 새로 깔면 그날의 최신을 받음 | WSL에서 빌드해 온 커밋으로 고정: `#cfee17faffaa532363b7151dd13af6a85c69d3c1` (2025-09-17 "Add nightly CI (#187)") | `platformio.ini` 21~25행 |
-| LOW PCNT 필터 | 필터 100 (1.25µs) | **1023** (12.8µs, 칩 최대값). 계산: CPR 2520·0.58m/s에서 엔코더 신호 변화 간격 약 140µs라 충분히 짧음(CPR이 훨씬 크면 다시 계산) | 146행 |
-| LOW IMU 메시지 | `orientation`이 전부 0(잘못된 쿼터니언) | `orientation.w = 1`, `orientation_covariance[0] = -1`("방향 모름" 약속) | 373~374행 |
-| LOW 로그 | ESP 로그가 USB 시리얼(UART0 = micro-ROS 통로)로 나오면 micro-ROS 프레임이 깨질 수 있음 | `esp_log_level_set("*", ESP_LOG_NONE)`, `Serial.setDebugOutput(false)` | 573행, 583행 |
+| LOW PCNT 필터 | 필터 100 (1.25µs) | **1023** (12.8µs, 칩 최대값). 계산: CPR 2520·0.58m/s에서 엔코더 신호 변화 간격 약 140µs라 충분히 짧음(CPR이 훨씬 크면 다시 계산) | 150행 |
+| LOW IMU 메시지 | `orientation`이 전부 0(잘못된 쿼터니언) | `orientation.w = 1`, `orientation_covariance[0] = -1`("방향 모름" 약속) | 377~378행 |
+| LOW 로그 | ESP 로그가 USB 시리얼(UART0 = micro-ROS 통로)로 나오면 micro-ROS 프레임이 깨질 수 있음 | `esp_log_level_set("*", ESP_LOG_NONE)`, `Serial.setDebugOutput(false)` | 584행, 594행 |
 | 독립 검토 (6) 빌드 때 검사 | 상수를 잘못 고쳐도 빌드가 됨(예: dir = 2, `/motor_test` 한계가 폭주 감지 값보다 큼) | `static_assert` 3개: `RUN_U < 1`이고 `RAW_U_MAX < RUN_U`, dir·enc는 ±1만, `CMD_TIMEOUT_MS ≤ 500`. 이를 위해 그 상수들을 `constexpr`로. 일부러 틀리게 고친 사본 2개에서 빌드가 멈추는 것 확인 | 100~104행 |
-| 독립 검토 (7) | PCNT 읽기가 실패하면 초기화 안 된 값을 씀 | `int16_t raw = 0;` (실패하면 0) | 163행 |
-| 독립 검토 (8) | 받은 double을 float로 먼저 바꾼 뒤 자름 → float 범위 밖 값이면 정의되지 않은 동작 | **double에서 먼저 자르고** float로 (`/cmd_vel`, `/motor_test` 둘 다) | 243~244행, 256~257행 |
-| 독립 검토 (9) | IMU 다시 찾기 시각 비교가 `millis()`가 49일 뒤 0으로 돌아가면 틀림 | `(int32_t)(millis() - next_try) >= 0` | 294행 |
-| 독립 검토 (4) | 의도하지 않은 재시작(워치독, 전압 강하)으로 fault가 조용히 풀려도 알 수 없음 | 상태 [16] = `esp_reset_reason()`. fault를 재시작 뒤에도 남기는 기능(RTC 메모리)은 넣지 않음 | 32~35행(설명), 503행 |
+| 독립 검토 (7) | PCNT 읽기가 실패하면 초기화 안 된 값을 씀 | `int16_t raw = 0;` (실패하면 0) | 167행 |
+| 독립 검토 (8) | 받은 double을 float로 먼저 바꾼 뒤 자름 → float 범위 밖 값이면 정의되지 않은 동작 | **double에서 먼저 자르고** float로 (`/cmd_vel`, `/motor_test` 둘 다) | 247~248행, 260~261행 |
+| 독립 검토 (9) | IMU 다시 찾기 시각 비교가 `millis()`가 49일 뒤 0으로 돌아가면 틀림 | `(int32_t)(millis() - next_try) >= 0` | 298행 |
+| 독립 검토 (4) | 의도하지 않은 재시작(워치독, 전압 강하)으로 fault가 조용히 풀려도 알 수 없음 | 상태 [16] = `esp_reset_reason()`. fault를 재시작 뒤에도 남기는 기능(RTC 메모리)은 넣지 않음 | 32~35행(설명), 514행 |
+| ROS 독립 검토: 도메인 번호 | `rclc_support_init`은 ROS_DOMAIN_ID **0**으로 접속 → Pi는 `ROS_DOMAIN_ID=17`(`pi_user_setup.sh`)이라 Pi에서 ESP32 토픽(`/odom` 등)이 안 보였을 것(계산) | **`ROS_DOMAIN = 17`**(`constexpr`, `static_assert`로 0~101 검사). `rcl_init_options`를 만들어 `rcl_init_options_set_domain_id` → `rclc_support_init_with_options`. init options는 바로 `rcl_init_options_fini`로 정리: 설치된 micro-ROS Jazzy 소스에서 `rcl_init`이 options를 context 안에 복사하고(rcl `init.c` 106행) `rclc_support_init`도 안에서 똑같이 만들고 정리함을 확인 → 끊겼다 다시 연결(`destroyEntities` → `createEntities`)해도 새는 것 없음. 그 domain id는 노드를 만들 때 쓰임(`rmw_microxrcedds_c` `rmw_init.c` 227행 → `rmw_node.c` 140행) | 109~112행, 409~416행 |
 
 - 태스크끼리 주고받는 값(`raw_l`, `raw_r`, `raw_mode`, 스냅샷의 카운트·fault)은 전부 기존 `portENTER_CRITICAL(&mux)` 안에서만 읽고 씁니다. `Wheel` 구조체와 STBY 핀은 motor 태스크만 씁니다.
 - 바꾸지 않은 것: 게인(Kp 1.2, Ki 12), 변화율 제한(10ms당 5%), 감시 시간 0.2초, 핀, QoS, 다른 토픽.
@@ -42,7 +43,8 @@
 8. **`/cmd_vel`과 `/motor_test`를 동시에 보내면** 마지막에 온 쪽으로 계속 바뀝니다. H-2·H-3 동안은 `/cmd_vel`을 보내는 노드(twist_mux, dock_controller, 키보드·조이스틱)를 끕니다.
 9. **`platformio.ini`를 고정했기 때문에** WSL에서 `git pull` 뒤 **첫 빌드는 라이브러리를 다시 받고 micro-ROS를 다시 빌드**합니다(12/12 시험에서 3분 32초, 인터넷 필요). 그다음부터는 몇 초.
 10. `/esp32_status`가 17칸이 됐습니다. 칸 수를 12로 가정한 스크립트가 있으면 고쳐야 합니다(저장소에서 찾아본 범위에선 칸 수를 쓰는 코드는 없었음).
-11. **상수를 잘못 고치면 빌드가 멈춥니다**(dir·enc가 ±1이 아님, `RAW_U_MAX ≥ RUN_U`, `CMD_TIMEOUT_MS > 500`). 오류 글에 이유가 한국어로 나옵니다.
+11. **상수를 잘못 고치면 빌드가 멈춥니다**(dir·enc가 ±1이 아님, `RAW_U_MAX ≥ RUN_U`, `CMD_TIMEOUT_MS > 500`, `ROS_DOMAIN > 101`). 오류 글에 이유가 한국어로 나옵니다.
+12. **ESP32는 ROS_DOMAIN_ID 17로 접속합니다.** Pi·데스크탑도 17이어야 토픽이 보입니다. Pi에서 `ros2 topic list`에 `/odom`이 안 보이면 `ROS_DOMAIN_ID=0 ros2 topic list`로 확인 → 거기 보이면 **옛 펌웨어**(도메인 0)입니다.
 
 ## 3. `/esp32_status` 칸 순서 (17칸, 10Hz)
 
@@ -90,7 +92,7 @@
 2. **로봇을 상자 위에 올려 바퀴가 바닥에 닿지 않게** 합니다. 손은 전원 스위치 가까이.
 3. **처음 켤 때 STBY 확인 (바퀴를 든 채):** 모터 전원(스위치)을 켠 상태에서 ESP32의 **EN 버튼**을 눌러 바퀴가 꿈틀하지 않는지 봅니다. **펌웨어를 올리는 동안에도** 꿈틀하지 않는지 봅니다(dir·enc를 고쳐 다시 올릴 때 스위치를 켠 채로). 리셋·업로드 중엔 STBY 핀(GPIO32)이 떠 있고, 그때 막아 주는 TB6612 내부 풀다운은 미확인입니다. **꿈틀하면 스위치를 끄고 STBY–GND에 10kΩ을 답니다.**
 4. Pi에서 micro-ROS 에이전트만 켭니다. **`/cmd_vel`을 보내는 노드는 끕니다**(twist_mux, dock_controller, 키보드).
-5. 다른 터미널에서 상태를 봅니다: `ros2 topic echo --qos-reliability best_effort /esp32_status` → [15] = 0, [0] = 1인지. [12]·[13] 값을 적어 둡니다.
+5. 다른 터미널에서 상태를 봅니다: `ros2 topic echo --qos-reliability best_effort /esp32_status` → [15] = 0, [0] = 1인지. [12]·[13] 값을 적어 둡니다. (`ros2 topic list`에 `/esp32_status`·`/motor_test`가 없으면 `ROS_DOMAIN_ID=0 ros2 topic list`로 확인 → 거기 보이면 옛 펌웨어이니 다시 빌드·업로드)
 
 왼쪽 바퀴
 6. `ros2 topic pub -r 10 /motor_test geometry_msgs/msg/Vector3 "{x: 0.15, y: 0.0, z: 0.0}"`
@@ -131,14 +133,15 @@
 
 **① Windows 점검 빌드** (`pio run -d project\sw\esp32_pio -e check_no_microros`)
 - 성공. RAM 6.8%(22,296 B), 플래시 23.5%(308,421 B). **경고 0.**
-- `main.cpp`만 `-Wall -Wextra -Wshadow`(`PLATFORMIO_BUILD_SRC_FLAGS`)로 다시 컴파일해도 경고 0. 이 플래그가 실제로 먹는지는 `-Wfloat-equal`을 더해 경고가 나오는 것으로 확인(220행의 `L.u == 0` 비교 2곳. 일부러 쓴 정확한 0 비교라 그대로 둠: 변화율 제한이 0을 그대로 돌려줌).
+- `main.cpp`만 `-Wall -Wextra -Wshadow`(`PLATFORMIO_BUILD_SRC_FLAGS`)로 다시 컴파일해도 경고 0. 이 플래그가 실제로 먹는지는 `-Wfloat-equal`을 더해 경고가 나오는 것으로 확인(224행의 `L.u == 0` 비교 2곳. 일부러 쓴 정확한 0 비교라 그대로 둠: 변화율 제한이 0을 그대로 돌려줌).
 
-**② WSL 전체 빌드** (micro-ROS 포함 `esp32dev`, `~/work/ros2-docking-robot`는 건드리지 않고 `~/fw_build/esp32_pio`에 복사해서)
-- 성공. **RAM 18.7%(61,160 B), 플래시 31.8%(416,341 B).** 12/10(18.6%, 31.7%)보다 조금 늘었음.
+**② WSL 전체 빌드** (도메인 번호 수정 뒤 다시 함) (micro-ROS 포함 `esp32dev`, `~/work/ros2-docking-robot`는 건드리지 않고 `~/fw_build/esp32_pio`에 복사해서)
+- 성공. **RAM 18.7%(61,160 B), 플래시 31.8%(416,381 B).** 12/10(18.6%, 31.7%)보다 조금 늘었음.
 - 처음 빌드 때 고정한 커밋으로 라이브러리를 다시 받고 micro-ROS를 다시 빌드함(3분 32초). 깔린 커밋 `cfee17f…` 확인.
 - 경고 0. `-Wall -Wextra -Wshadow`로도 경고 0.
 - 빌드 전후 `~/work/ros2-docking-robot`의 커밋과 `git status`가 같음(안 건드림).
-- **컴파일까지만 확인**: 에이전트와 실제로 붙는지, `/motor_test`가 받아지는지, [16]이 실제로 어떤 값으로 찍히는지는 F-5에서 봅니다(미확인).
+- 만든 펌웨어에 `rcl_init_options_set_domain_id`·`rclc_support_init_with_options`가 들어간 것 확인(`nm`).
+- **컴파일까지만 확인**: 에이전트와 실제로 붙는지, 도메인 17에서 토픽이 보이는지, `/motor_test`가 받아지는지, [16]이 실제로 어떤 값으로 찍히는지는 F-5에서 봅니다(미확인).
 
 **③ 호스트 시험** (`test_host/`, WSL에서 `run_tests.sh`)
 - 방법: `main.cpp`를 고치지 않고 그대로 PC에서 컴파일(`NO_MICROROS` + `test_host/stubs/`의 가짜 Arduino·ESP-IDF 함수)해서 **실제 `taskMotor`·`taskImu` 코드**를 돌리고, 모터 모형과 "Pi"(정해진 시각에 `setCommand`/`setRawCommand` 호출)를 붙임. (`publishStatus`는 micro-ROS 부분이라 호스트 시험에 안 들어감 → [16]은 컴파일만 확인)
@@ -198,6 +201,7 @@
 | **정지 거리** | 능동 제동이 아니라 관성으로 멈춤(2장 2번). 0 명령으로 멈출 때도 같음 | 1m 직진 중 명령을 끊거나 0을 보내고 멈춘 거리 |
 | **0 명령 기준 0.001** | Nav2·퍼지가 "거의 0"(예: 0.002)을 보내면 정지 경로가 아니라 PI로 감 | I단계에서 Nav2·퍼지가 멈출 때 정확히 0을 보내는지 `/cmd_vel`로 확인 |
 | **[16] 실제 값** | 헤더 기준 순서이고, 워치독 재시작이 실제로 6으로 찍히는지 등은 미확인 | F-5에서 EN 버튼 뒤 [16] = 1인지 |
+| **도메인 17에서 토픽이 보이는지** | 컴파일만 확인. Pi 셸의 `ROS_DOMAIN_ID`가 17인지도 봐야 함(새 터미널은 `~/.bashrc`를 읽음) | F-5에서 `echo $ROS_DOMAIN_ID` → 17, `ros2 topic list`에 `/odom`·`/esp32_status`·`/motor_test` |
 | **부팅 직후 글자** | 로그를 껐지만 ESP32 칩 자체(ROM)가 켤 때 찍는 글자는 펌웨어로 못 끔. 에이전트가 무시하는지 미확인 | F-5에서 에이전트가 붙는지(붙으면 문제 없음) |
 | **`/motor_test` 실제 수신** | 컴파일만 확인 | F-5에서 `ros2 topic pub ... /motor_test` → [1]·[2]가 바뀌는지 (모터 없어도 출력값은 보임. 0.3 이하라 fault 안 걸림) |
 
@@ -211,9 +215,9 @@ README와 다른 문서에 직접 고쳐 넣었습니다(이 문서에 따로 "�
 | `README.md` 2-3 | `/esp32_status` 17칸, `/motor_test` 행 추가, QoS 줄에 `/motor_test`, "0 명령이면 정지" 줄 추가 |
 | `README.md` 2-4 | motor 행(통신 감시·STBY·0 명령·폭주 감지), watchdog 행 "12/12 없앰", comm 행에 `/motor_test`, 하드웨어 워치독 행에 [16], "정지에 걸리는 실제 시간" 문단 |
 | `README.md` 5-2 | 방향 뒤집기 줄 → dir/enc 상수, 왼쪽·오른쪽이 바뀐 것은 선을 바꿈 |
-| `README.md` F-1 | 구독 2개, 12/12 다시 빌드 결과·라이브러리 고정 |
+| `README.md` F-1 | 구독 2개, 12/12 다시 빌드 결과·라이브러리 고정, ROS_DOMAIN_ID 17 |
 | `README.md` F-3 | 폭주 감지·STBY LOW·감시 위치 행 "12/12 반영", 0 명령·`/motor_test`·dir/enc·작은 수정 행 추가 |
-| `README.md` F-5 | 2·3번: 17칸 순서, 볼 것 ①~④(정지, 0 명령, 폭주 감지, `/motor_test`), 기준 시간 |
+| `README.md` F-5 | 2번(도메인 17, 안 보이면 `ROS_DOMAIN_ID=0`으로 옛 펌웨어인지 확인), 3번: 17칸 순서, 볼 것 ①~④(정지, 0 명령, 폭주 감지, `/motor_test`), 기준 시간 |
 | `README.md` H단계 | 1번 아래 순서(H-2 → H-3 → H-4, CPR 전 바닥 주행 금지와 이유), 2번(처음 켤 때 EN·업로드 꿈틀 확인, `/motor_test`, 왼쪽·오른쪽 확인, dir/enc), 3번(CPR을 [12]/[13]으로, 넣은 뒤 H-4), 4번(0.05m/s부터, fault 정상, 0 명령) |
 | `README.md` 13장 8·9번 | 8번 "12/12 ②안 반영, 완료 기준 문구는 F-5·H단계 실측 뒤 확정", 9번 "반영됨" |
 | `README.md` 14장 | CPR 재는 법, 모터 최소 출력, 리셋·업로드 중 꿈틀 행 추가 |
@@ -221,7 +225,7 @@ README와 다른 문서에 직접 고쳐 넣었습니다(이 문서에 따로 "�
 | `project/자율도킹로봇_프로젝트_정리.md` 402행 | 12/10 결정 뒤에 12/12 반영 내용 |
 | `project/자율도킹로봇_노트/content.js` 461·463행 | 같은 내용, 구독에 `/motor_test` (`node --check` 통과) |
 | `project/ros2_ws/src/dock_robot/README_dock_robot.md` 101행 | 0 명령 → ESP32 출력 0·STBY LOW 한 문장만 |
-| `project/주말_하드웨어_안내.md` 7장·8장 | 17칸, 처음 켤 때 EN·업로드 꿈틀 확인, 왼쪽·오른쪽 확인, [16], 7-5 → 7-6 → H-4 순서, 기록표 29·31번 |
+| `project/주말_하드웨어_안내.md` 7장·8장 | 7-3 5번·7-5 4번(도메인 17, 옛 펌웨어 확인), 17칸, 처음 켤 때 EN·업로드 꿈틀 확인, 왼쪽·오른쪽 확인, [16], 7-5 → 7-6 → H-4 순서, 기록표 29·31번 |
 
 손대지 않은 것: README 1-7(결정 날짜표)과 20-2(지난 대화 기록)는 과거 기록이라 그대로 둠. 1-7에 "12/12 펌웨어 안전 수정·0 명령 정지" 줄을 더할지는 결정을 기록하는 쪽에서 정하면 됨. `project/presentation/결과보고서_초안.md` 141~145행(watchdog 태스크, "0.20~0.25 s")도 그대로임.
 

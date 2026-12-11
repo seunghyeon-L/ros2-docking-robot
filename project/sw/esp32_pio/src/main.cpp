@@ -106,6 +106,10 @@ const float V_CMD_MAX = V_FULL;               // 받는 명령의 최대 직진 
 const float W_CMD_MAX = 2 * V_FULL / TRACK;   // 받는 명령의 최대 회전 속도 = 제자리 회전 100% [rad/s]
 const int   ODOM_ACK_TIMEOUT_MS = 20;    // /odom 발행 뒤 에이전트 확인을 기다리는 최대 시간 (기본 1000ms는 너무 김)
 const int   ODOM_FAIL_MAX = 50;          // /odom 확인을 연달아 이만큼 못 받으면 연결이 끊긴 것으로 봄 (약 1초)
+// ROS 2 도메인 번호 (12/12). Pi ~/.bashrc의 ROS_DOMAIN_ID(17, pi_user_setup.sh)와 같아야 토픽이 보임. 0~101
+// (예전엔 0으로 접속해서 Pi에서 ROS_DOMAIN_ID=17이면 ESP32 토픽이 안 보였음)
+constexpr size_t ROS_DOMAIN = 17;
+static_assert(ROS_DOMAIN <= 101, "ROS_DOMAIN_ID는 0~101");
 const bool  BATT_ENABLED = false; // 분압을 GPIO34에 꽂은 뒤(README 4-5) true로. 그 전엔 NaN을 보냄
 const float BATT_DIV = 8.5f;      // 12/12: 10kΩ×3(위) + 1kΩ×4(아래) → 4/34 = 1/8.5 (키트 10kΩ이 5개뿐)
 const float BATT_CAL = 1.0f;      // 멀티미터와 두 점 비교 후 보정 (README 4-6)
@@ -402,7 +406,14 @@ void onTest(const void *m) {
 //  - /cmd_vel 구독은 best-effort: 막혔다 풀릴 때 늦게 도착한 옛 명령이 다시 실행되지 않게. /motor_test도 같음.
 bool createEntities() {
   alloc = rcl_get_default_allocator();
-  RCCHECK(rclc_support_init(&support, 0, NULL, &alloc));
+  // ROS_DOMAIN_ID를 정해서 접속 (12/12). init options는 rcl_init이 context 안에 복사해 두므로 바로 정리함
+  // (rclc_support_init도 안에서 똑같이 함) → 끊겼다 다시 연결해도 새는 메모리 없음. 나머지는 destroyEntities가 정리
+  rcl_init_options_t init_opts = rcl_get_zero_initialized_init_options();
+  RCCHECK(rcl_init_options_init(&init_opts, alloc));
+  bool sup_ok = rcl_init_options_set_domain_id(&init_opts, ROS_DOMAIN) == RCL_RET_OK
+             && rclc_support_init_with_options(&support, 0, NULL, &init_opts, &alloc) == RCL_RET_OK;
+  IGNORE(rcl_init_options_fini(&init_opts));
+  if (!sup_ok) return false;
   RCCHECK(rclc_node_init_default(&node, "esp32_base", "", &support));
   RCCHECK(rclc_subscription_init_best_effort(&sub_cmd, &node,
           ROSIDL_GET_MSG_TYPE_SUPPORT(geometry_msgs, msg, Twist), "cmd_vel"));
