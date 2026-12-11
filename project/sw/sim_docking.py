@@ -11,7 +11,7 @@ from fuzzy_docking import fuzzy_dock, D_SETS, A_SETS
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIG = os.path.join(HERE, "figs"); os.makedirs(FIG, exist_ok=True)
 
-L_FRONT = 0.08          # 중심~접점 [m] (가정)
+L_FRONT = 0.12          # 바퀴축 가운데~접점 끝 [m] (12/12: 범퍼 앞 0.08 + 접점 블록 약 0.04, 실측 전 가정)
 DT = 0.01               # 적분 간격
 CTRL_DT = 0.1           # 라이다·제어 주기 10Hz
 TAU = 0.10              # 바퀴 속도 응답 지연(1차, ESP32 PID 결과를 근사) [가정]
