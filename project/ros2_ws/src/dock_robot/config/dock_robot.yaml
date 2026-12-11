@@ -1,0 +1,95 @@
+# dock_robot 노드 파라미터 (실물에서 조정할 값). launch 인자 scan_yaw_offset, scan_flip, laser_x/y/z,
+# contact_offset 는 모든 노드에 같이 들어가므로 여기 말고 launch 인자로 바꿈.
+
+dock_detector:
+  ros__parameters:
+    # 충전대 모양 (12/12 결정, 시뮬레이터와 같음). 실물을 만든 뒤 재서 고침
+    plate_width: 0.08          # 뒤쪽 접점판 폭 [m]
+    arm_length: 0.20           # 팔 길이 [m]
+    half_opening_deg: 60.0     # 충전대 축과 팔 사이 각 [도] (두 팔 사이 120도)
+    # 찾는 범위
+    max_range: 1.5             # 판 가운데까지 최대 거리 [m]
+    sector_half_deg: 60.0      # 판 가운데가 로봇 앞 ±이 각도 안 [도]
+    max_view_deg: 55.0         # 충전대 축에서 이만큼 옆까지 비스듬히 봐도 됨 [도]
+    # 처음 잡을 때만 이 근처 후보를 받음 (로봇 좌표, 0 이하면 끔). 로봇을 충전대 앞 1m쯤에 세우고 시작할 때
+    # acquire_radius: 0.5 로 켜면 상자·가구가 우연히 만든 V자를 덜 잡음
+    acquire_x: 1.0
+    acquire_y: 0.0
+    acquire_radius: 0.0
+    # 직선 조각·검증 (라이다 잡음이 크면 split_dist, verify_tol을 키움. 키우면 오인식도 늘어남)
+    split_dist: 0.02
+    inlier_dist: 0.03
+    verify_tol: 0.02
+    viol_margin: 0.03
+    min_hit_ratio: 0.55
+    max_violation_ratio: 0.15
+    max_ext_hit_ratio: 0.5
+    # 시간 방향 거르기
+    # 시간 방향 거르기 = 오도메트리 누적 평균. 기본값은 2D 시뮬레이터 fuzzy_perceived(learning/policies.py)와 같음
+    smoothing_alpha: 0.3       # 새 값 비중 (시뮬레이터 k=0.3)
+    gate_dist: 0.15            # 이전 값과 이보다 멀면 바로 믿지 않음 [m] (시뮬레이터 0.15)
+    gate_yaw_deg: 25.0
+    confirm_frames: 2          # 처음 잡을 때 연속 횟수 (시뮬레이터는 1, 실물 안전을 위해 2)
+    switch_frames: 5           # 잡은 뒤 멀리 튄 값으로 갈아타는 연속 횟수 (시뮬레이터 5)
+    hold_sec: 3.0              # 못 봐도 이 시간 동안 오도메트리로 옮긴 값을 씀 (시뮬레이터 30스텝 = 3초)
+    hold_sec_no_odom: 0.3      # /odom이 없을 때는 옮길 수 없으므로 짧게
+    use_odom_prediction: true
+
+fuzzy_dock:
+  ros__parameters:
+    rate_hz: 15.0
+    start_enabled: false       # true면 켜자마자 움직임 (실물에서는 false로 두고 /dock/enable 로 켬)
+    # 12/12 결정(README 13장 4번): 시뮬레이터 기준선과 같게 '충전대 축 앞쪽 점 겨누기'가 기본
+    aim_ahead: true
+    ahead_max: 0.25            # 겨누는 점: 판 가운데에서 축을 따라 min(ahead_max, ahead_gain*d) 앞
+    ahead_gain: 0.6
+    ahead_min_d: 0.15          # d가 이보다 작으면 판 가운데를 겨눔
+    search_w: 0.3              # 못 찾으면 마지막 alpha 쪽으로 제자리 회전 [rad/s] (시뮬레이터와 같음, 0이면 정지)
+    search_max_sec: 15.0       # 이만큼 찾아도 없으면 정지 (실물 안전)
+    speed_scale: 1.0           # 처음 실물 시험은 0.5로 시작 권장
+    max_v: 0.15
+    max_w: 1.0
+    state_timeout: 0.5
+    final_approach_dist: 0.10  # 이보다 가까운데 충전대를 놓치면 천천히 직진
+    final_approach_speed: 0.04
+    final_approach_sec: 2.0
+    docked_stop_sec: 1.0
+
+policy_node:
+  ros__parameters:
+    rate_hz: 15.0
+    start_enabled: false
+    speed_scale: 1.0
+    max_v: 0.15
+    max_w: 1.0
+    scan_timeout: 0.5
+    docked_stop_sec: 1.0
+    mask_deg: ''               # 차체가 라이다를 가리는 방향 (예: '150,180; -180,-150'), 무효로 처리
+
+episode_recorder:
+  ros__parameters:
+    rate_hz: 10.0
+    controller: none           # launch가 fuzzy/policy로 바꿈
+    controller_mode: ''        # 보통은 /dock/enable 응답으로 컨트롤러가 알려 줌 (CSV mode 칸)
+    condition: clean           # clean / clutter (ros2 param set 으로 에피소드마다)
+    start_pose: P1
+    intervention_window: 0.5
+    max_episode_sec: 60.0
+    auto_success_on_contact: true
+    enable_controller: true    # 시작·끝에서 /dock/enable 을 부름
+    mask_deg: ''
+
+battery_monitor:
+  ros__parameters:
+    warn_voltage: 10.5
+    shutdown_voltage: 10.2
+    average_sec: 5.0
+    low_hold_sec: 10.0
+    shutdown_enabled: false    # true로 바꾸기 전에 Pi에서 'systemctl poweroff'가 비밀번호 없이 되는지 확인
+
+odom_to_tf:
+  ros__parameters:
+    publish_odom_tf: true
+    odom_frame: odom
+    base_frame: base_link
+    laser_frame: laser

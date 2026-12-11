@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>dock_robot</name>
+  <version>0.1.0</version>
+  <description>라이다 V자 충전대 도킹 로봇: V자 인식, 퍼지 도킹, 학습 정책 실행, 에피소드 기록, odom TF, 배터리 감시</description>
+  <maintainer email="215770170+seunghyeon-L@users.noreply.github.com">seunghyeon-L</maintainer>
+  <license>TODO</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>twist_mux</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <!-- rplidar_ros는 Pi에서 소스로 빌드해 씀(README C-3). rosdep이 바이너리를 깔지 않게 여기 적지 않음 -->
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

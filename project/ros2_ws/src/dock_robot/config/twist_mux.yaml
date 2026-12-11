@@ -1,0 +1,22 @@
+# twist_mux: 여러 속도 명령 중 하나를 골라 /cmd_vel 로 (README 2-3)
+# 우선순위가 높은 입력이 timeout 안에 들어오면 그것만 나감. 사람(teleop) > 자동 도킹 > Nav2.
+# twist_mux 출력(/cmd_vel)은 reliable로 나감 -> ESP32의 best-effort 구독과 연결됨 (reliable 발행은 best-effort 구독과 호환)
+# 주의: twist_mux는 입력이 올 때만 내보냄. ESP32 워치독(0.2초) 때문에 입력 쪽이 10Hz 이상으로 보내야 함.
+twist_mux:
+  ros__parameters:
+    # 꼭 false: Jazzy twist_mux 4.5.0은 안 적으면 true(TwistStamped)로 동작함(12/12 WSL에서 확인).
+    # 우리 노드·teleop_twist_keyboard·ESP32는 geometry_msgs/Twist 라 true면 명령이 하나도 안 나감.
+    use_stamped: false
+    topics:
+      teleop:
+        topic: cmd_vel_teleop     # 키보드·조이스틱 (사람 개입)
+        timeout: 0.5
+        priority: 100
+      auto:
+        topic: cmd_vel_auto       # fuzzy_dock / policy_node
+        timeout: 0.5
+        priority: 50
+      nav:
+        topic: cmd_vel_nav        # Nav2 (controller_server 출력을 이 이름으로 remap)
+        timeout: 0.5
+        priority: 10
