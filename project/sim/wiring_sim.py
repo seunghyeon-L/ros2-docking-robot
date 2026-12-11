@@ -536,7 +536,7 @@ def test_runtime():
           f"충전 시간은 2.5Ah ÷ 1.5A ≈ 1.7시간 + 마무리 충전 (약 2시간)")
     check("시간", "배터리가 다 되면 Pi가 갑자기 꺼짐", "WARN",
           "지금 설계에는 배터리 전압을 재는 선이 없음. BMS가 끊으면 빌린 Pi가 종료 절차 없이 꺼져 SD 카드가 깨질 수 있음.\n"
-          "제안: 배터리 → 저항 분압 → ESP32 GPIO34(ADC1). 예: 40kΩ(10kΩ 4개 직렬) + 10kΩ → 12.6V가 2.52V.\n"
+          "제안: 배터리 → 저항 분압 → ESP32 GPIO34(ADC1). 예: 40kΩ(10kΩ 4개 직렬) + 10kΩ → 12.6V가 2.52V. (초기 제안, 최종 저항은 시험 [10])\n"
           "10.2V 아래로 내려가면 Pi에 알려 정상 종료. 키트의 10kΩ 개수는 미확인")
 
 
@@ -547,12 +547,18 @@ def test_runtime():
 #   배터리 + ─[L0]─ 퓨즈 5A ─[L1]─┬─ DC 암잭 +  (충전구)
 #                                 └─ 로커 스위치 ─[L2]─┬─ DFR0884 IN+  → USB-C → Pi 5 → (라이다, ESP32)
 #                                                      ├─ XL4016 IN+   → OUT 6.0V → TB6612 VM
-#                                                      └─ 분압 50kΩ/10kΩ → ESP32 GPIO34 (배터리 전압)
+#                                                      └─ 분압 30kΩ/4kΩ → ESP32 GPIO34 (배터리 전압, 12/12 변경)
 #   배터리 − ─[L3]─ DC 암잭 −, DFR0884 IN−, XL4016 IN−
 #   TB6612 GND ─ 굵고 짧은 선 ─ XL4016 OUT− (모터 전류 귀환)
 #   TB6612 GND ─ 점퍼 1가닥 ─ ESP32 GND (신호 기준만)
-DIV_TOP = 50e3   # 10kΩ × 5 직렬 (키트 저항)
-DIV_BOT = 10e3
+# 12/12 변경: 키트의 10kΩ이 5개뿐(1kΩ 5개)이라 원래안(10kΩ×5 + 10kΩ, 1/6) 대신
+# 10kΩ×3(위) + 1kΩ×4(아래). 접점용 10kΩ 1개·1kΩ 1개를 빼고 남는 것으로 만듦.
+DIV_TOP_N = 3
+DIV_BOT_N = 4
+DIV_TOP_R = 10e3             # 윗저항 한 개 (10kΩ)
+DIV_BOT_R = 1e3              # 아래저항 한 개 (1kΩ)
+DIV_TOP = DIV_TOP_R * DIV_TOP_N   # 10kΩ × 3 직렬
+DIV_BOT = DIV_BOT_R * DIV_BOT_N   # 1kΩ × 4 직렬
 ADC_LINEAR_MAX = 2.45  # [DS] ESP32 ADC 11dB 감쇠에서 선형 구간 상한 (대략)
 SHUTDOWN_V = 3.4 * BAT_CELLS  # 10.2V: Pi 정상 종료 기준
 
@@ -589,15 +595,19 @@ def test_final_power():
     i_div = BAT_V_MAX / (DIV_TOP + DIV_BOT) * 1000
     days = BAT_AH * 1000 / i_div / 24
     st = "PASS" if BAT_V_MAX * ratio <= ADC_LINEAR_MAX else "WARN"
-    check("최종", "배터리 전압 분압 (10kΩ 5개 직렬 + 10kΩ, 1/6)", st,
+    check("최종", f"배터리 전압 분압 ({DIV_TOP_R / 1e3:.0f}kΩ {DIV_TOP_N}개 직렬 + {DIV_BOT_R / 1e3:.0f}kΩ {DIV_BOT_N}개 직렬, 1/{1 / ratio:.1f})", st,
           "\n".join(rows) + f"\n최대 {BAT_V_MAX * ratio:.2f}V로 ESP32 ADC가 정확한 구간(약 {ADC_LINEAR_MAX}V 이하) 안.\n"
           f"분압 저항으로 새는 전류 {i_div:.2f}mA (스위치 뒤에 달아서 꺼 두면 0, 켜 둬도 배터리를 비우려면 약 {days:.0f}일).\n"
           "키트 저항 오차(±5%)와 ESP32 ADC 오차 때문에 그대로 읽으면 배터리 기준 ±0.5V 가까이 틀릴 수 있음\n"
           "→ 멀티미터로 배터리를 잰 값 2개(완충 직후, 10.5V 근처)로 보정하고, 16번 이상 평균해서 씀")
     # 첫 번째 저항이 합선(0Ω)되는 고장
     check("고장", "분압 윗저항이 합선되면", "WARN",
-          f"GPIO34에 배터리 {BAT_V_MAX}V가 직접 걸려 ESP32가 망가짐. 저항 5개를 직렬로 쓰면 1개가 합선돼도 "
-          f"{BAT_V_MAX * DIV_BOT / (DIV_TOP * 4 / 5 + DIV_BOT):.2f}V라 안전.\n"
+          f"윗저항이 모두 합선되면 GPIO34에 배터리 {BAT_V_MAX}V가 직접 걸려 ESP32가 망가짐. 윗저항 {DIV_TOP_N}개를 직렬로 쓰면 1개가 합선돼도 "
+          f"{BAT_V_MAX * DIV_BOT / (DIV_TOP * (DIV_TOP_N - 1) / DIV_TOP_N + DIV_BOT):.2f}V라 안전.\n"
+          f"(10kΩ 2개 + 1kΩ 4개도 1/6이지만 1개가 합선되면 {BAT_V_MAX * DIV_BOT / (DIV_TOP_R + DIV_BOT):.2f}V라 위험 → 쓰지 않음)\n"
+          f"윗저항 2개 이상이 동시에 합선되는 경우({BAT_V_MAX * DIV_BOT / (DIV_TOP_R * (DIV_TOP_N - 2) + DIV_BOT):.2f}V 이상)는 다루지 않음.\n"
+          f"아래저항({DIV_BOT_R / 1e3:.0f}kΩ {DIV_BOT_N}개) 중 하나가 끊어지면 GPIO34가 윗저항 {DIV_TOP / 1e3:.0f}kΩ을 거쳐 배터리에 이어짐 → "
+          f"ESP32 보호 다이오드로 약 {(BAT_V_MAX - 3.6) / DIV_TOP * 1000:.1f}mA가 흐름(ESP32가 견디는지는 미확인).\n"
           "저항 다리끼리 닿지 않게 수축튜브를 씌우고, 연결 전에 GPIO34 쪽 전압을 멀티미터로 먼저 잼")
 
     # (4) 부하가 걸렸을 때 측정 지점 전압이 내려가는 양 → 종료 판단 기준

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raspberry Pi 5 첫 부팅: 꽂는 곳 3D 안내</title>
+<!-- 12/12 작성. 단자·구멍 위치는 Raspberry Pi 공식 기계 도면(RP-008347) mm 치수, 쿨러 순서는 Active Cooler 공식 설명서 기준. 쿨러 모양은 단순화. 인터넷 필요(three.js r128을 jsdelivr에서 불러옴) -->
+<style>:root{--surface-2:#fff;--text-primary:#222;--text-secondary:#666;--text-muted:#888;--border-strong:rgba(0,0,0,.25);--bg-neutral:#f1f0ec;--fill-ghost-selected:rgba(0,0,0,.08)}body{font-family:system-ui,sans-serif;max-width:680px;margin:16px auto;padding:0 12px}button{font:inherit;font-size:14px;padding:6px 12px;border:0.5px solid rgba(0,0,0,.3);border-radius:8px;background:transparent;cursor:pointer}</style>
+</head>
+<body>
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">라즈베리파이 5에 쿨러, 팬 선, microSD, USB-C 전원을 꽂는 위치를 단계별로 보여 주는 3D 그림</h2>
+<div id="pi-steps" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px"></div>
+<div id="pi-wrap" style="position:relative;width:100%;height:440px;border-radius:12px;background:var(--bg-neutral);overflow:hidden;touch-action:none">
+<svg id="pi-lines" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;color:var(--text-secondary)"></svg>
+<div id="pi-labels" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"></div>
+<div style="position:absolute;right:10px;bottom:8px;font-size:12px;color:var(--text-muted);pointer-events:none">끌어서 돌리기, 휠로 확대</div>
+</div>
+<p id="pi-cap" style="font-size:14px;line-height:1.6;color:var(--text-primary);margin:10px 0 0;min-height:46px"></p>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const wrap=document.getElementById('pi-wrap');
+if(!window.THREE||!THREE.OrbitControls){wrap.insertAdjacentHTML('beforeend','<p style="position:absolute;left:16px;top:8px;font-size:14px;color:var(--text-secondary)">3D 라이브러리를 불러오지 못했어요.</p>');return;}
+const W=()=>wrap.clientWidth,H=()=>wrap.clientHeight;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(W(),H());
+renderer.domElement.style.display='block';wrap.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(35,W()/H(),1,2000);camera.position.set(0,105,118);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.minDistance=40;controls.maxDistance=320;
+scene.add(new THREE.HemisphereLight(0xffffff,0x667788,0.95));
+const d1=new THREE.DirectionalLight(0xffffff,0.75);d1.position.set(-60,120,80);scene.add(d1);
+const d2=new THREE.DirectionalLight(0xffffff,0.4);d2.position.set(60,-90,-40);scene.add(d2);
+const mats={};
+function M(c,o){const k=c+JSON.stringify(o||{});if(!mats[k])mats[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.05},o||{}));return mats[k];}
+const SIL={roughness:.35,metalness:.55},ALU={roughness:.45,metalness:.4};
+function P(x,y,z){return new THREE.Vector3(x-42.5,z,28-y);}
+function box(w,d,h,c,x,y,z0,o,par){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,o));m.position.copy(P(x,y,z0+h/2));(par||scene).add(m);return m;}
+function cyl(r,h,c,x,y,z0,o,par,seg){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg||20),M(c,o));m.position.copy(P(x,y,z0+h/2));(par||scene).add(m);return m;}
+function ring(ri,ro,c,x,y,z,o){const m=new THREE.Mesh(new THREE.RingGeometry(ri,ro,40),new THREE.MeshBasicMaterial(Object.assign({color:c,side:THREE.DoubleSide,depthWrite:false},o||{})));m.rotation.x=-Math.PI/2;m.position.copy(P(x,y,z));scene.add(m);return m;}
+const CORNER=[[3.5,3.5],[61.5,3.5],[3.5,52.5],[61.5,52.5]],CH=[[3.5,9.5],[61.5,46.5]];
+const sh=new THREE.Shape(),r=3,x0=-42.5,y0=-28,x1=42.5,y1=28;
+sh.moveTo(x0+r,y0);sh.lineTo(x1-r,y0);sh.quadraticCurveTo(x1,y0,x1,y0+r);sh.lineTo(x1,y1-r);sh.quadraticCurveTo(x1,y1,x1-r,y1);sh.lineTo(x0+r,y1);sh.quadraticCurveTo(x0,y1,x0,y1-r);sh.lineTo(x0,y0+r);sh.quadraticCurveTo(x0,y0,x0+r,y0);
+CORNER.forEach(([x,y])=>{const p=new THREE.Path();p.absarc(x-42.5,y-28,1.35,0,Math.PI*2,true);sh.holes.push(p);});
+CH.forEach(([x,y])=>{const p=new THREE.Path();p.absarc(x-42.5,y-28,1.5,0,Math.PI*2,true);sh.holes.push(p);});
+const board=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:1.6,bevelEnabled:false,curveSegments:24}),M(0x2f8a58,{roughness:.8}));
+board.rotation.x=-Math.PI/2;board.position.y=-1.6;scene.add(board);
+CORNER.forEach(([x,y])=>{ring(1.35,3,0xd6a93c,x,y,0.03);ring(1.35,3,0xd6a93c,x,y,-1.63);});
+CH.forEach(([x,y])=>{ring(1.5,2.1,0xe4ebe4,x,y,0.03);});
+box(50.8,5.08,2.5,0x161616,32.5,52.5,0);
+const dm=new THREE.Object3D();
+const pins=new THREE.InstancedMesh(new THREE.BoxGeometry(.64,8.5,.64),M(0xd4b04a,SIL),40);let k=0;
+for(let i=0;i<20;i++)for(const yy of [51.23,53.77]){dm.position.copy(P(32.5+(i-9.5)*2.54,yy,4.25));dm.updateMatrix();pins.setMatrixAt(k++,dm.matrix);}
+scene.add(pins);
+function usb(yc,tg){box(17.8,14.5,16,0xc9ced3,79.5,yc,0,SIL);[3.0,10.6].forEach(z=>{box(.2,12.6,5.4,0x1a1a1a,88.45,yc,z);box(.3,10.5,1.3,tg,88.6,yc,z+1.7);});}
+usb(47,0xf2f2f2);usb(29.1,0x2f6fd6);
+box(21.7,16,13.5,0xc9ced3,77.55,10.2,0,SIL);box(.2,11.5,8.5,0x1a1a1a,88.5,10.2,2.5);
+box(9,7.5,3.2,0xc9ced3,11.2,3.4,0,SIL);box(7,.2,1.4,0x111111,11.2,-0.45,0.9);
+[25.8,39.2].forEach(x=>{box(6.8,7.2,3.4,0xc9ced3,x,3.4,0,SIL);box(5.4,.2,1.6,0x111111,x,-0.3,0.9);});
+[48.6,54.4].forEach(x=>{box(2.8,15.7,3,0xcdb894,x,8.85,0);box(1,14,.2,0x3a3a3a,x,8.85,3);});
+box(3.6,9.9,2.5,0xcdb894,3.25,30.45,0);box(1,8.5,.2,0x3a3a3a,3.25,30.45,2.5);
+box(3.4,5.6,4.2,0xf3f2ec,66.8,52.8,0);box(2.4,4.4,.2,0x8a8a80,66.8,52.8,4.2);
+box(3.2,4.4,3.2,0xf3f2ec,32.5,4.8,0);
+box(17.4,17.5,1.4,0xbfc4c8,33,23.15,0,SIL);box(14.8,10.2,1,0x1e1e1e,33.1,39.6,0);
+box(10.6,13,1.6,0xbfc4c8,12.3,42.8,0,SIL);box(12,12,.9,0x1e1e1e,58.3,35.6,0);
+box(6,6,.8,0x1e1e1e,64.8,23.7,0).rotation.y=Math.PI/4;
+box(6.5,5.8,.9,0x1e1e1e,10.8,15.6,0);box(3.2,3.6,2,0x151515,0.9,18.4,0);
+box(14.5,12.5,1.5,0xc9ced3,7.25,29.5,-3.1,{roughness:.35,metalness:.5,transparent:true,opacity:.5});
+const cooler=new THREE.Group();scene.add(cooler);
+box(32.5,40,1.6,0xd8dce0,17.75,28.5,2.6,ALU,cooler);box(29.5,30.5,1.6,0xd8dce0,48.75,33.25,2.6,ALU,cooler);
+const fp=[];for(let i=0;i<10;i++)for(let j=0;j<13;j++){const x=4+i*3,y=10.5+j*3;if(Math.hypot(x-3.5,y-9.5)<2.8)continue;fp.push([x,y]);}
+const fins=new THREE.InstancedMesh(new THREE.BoxGeometry(1.5,7.5,1.5),M(0xd8dce0,ALU),fp.length);
+fp.forEach(([x,y],i)=>{dm.position.copy(P(x,y,7.95));dm.updateMatrix();fins.setMatrixAt(i,dm.matrix);});cooler.add(fins);
+box(26,26,8.5,0xc6cbd0,48.5,31.5,4.2,SIL,cooler);
+cyl(9.5,.3,0x1c1c1c,48.5,31.5,12.7,{},cooler,32);cyl(3.4,.4,0x2b2b2b,48.5,31.5,12.9,{},cooler,24);
+[[37.3,20.3],[59.7,20.3],[37.3,42.7]].forEach(([x,y])=>cyl(.9,.4,0x9aa0a6,x,y,12.7,SIL,cooler,10));
+CH.forEach(([x,y])=>{cyl(1.15,9.2,0xf4f4ef,x,y,-3.6,{},cooler,16);cyl(1.35,2.4,0x9aa0a6,x,y,4.2,SIL,cooler,10);cyl(1.9,2.2,0xf4f4ef,x,y,6.6,{},cooler,6);});
+const cable=new THREE.Group();scene.add(cable);
+const cp=[[60.5,44,10],[63.2,47.6,14],[66.2,51.4,11],[66.8,52.8,6.8]];
+[[-.75,0xd32f2f],[-.25,0x1f5bd6],[.25,0x222222],[.75,0xf1c232]].forEach(([o,c])=>{const cv=new THREE.CatmullRomCurve3(cp.map(([x,y,z])=>P(x,y+o,z)));cable.add(new THREE.Mesh(new THREE.TubeGeometry(cv,40,.32,6,false),M(c)));});
+box(3,5,2.6,0xf3f2ec,66.8,52.8,4.2,{},cable);
+const card=new THREE.Group();scene.add(card);
+box(15,11,.8,0xc8222c,5,29.5,-2.95,{roughness:.5},card);box(9,8,.05,0xf2f2f2,4,29.5,-3.0,{},card);
+for(let i=0;i<8;i++)box(1.6,.9,.05,0xd8b24a,11.3,25.3+i*1.2,-2.15,SIL,card);
+const pwr=new THREE.Group();scene.add(pwr);
+box(8.2,6,2.4,0xbfc4c8,11.2,2.6,0.4,SIL,pwr);box(10.5,12,5.6,0x2a2a2a,11.2,-6.4,-1.0,{},pwr);
+const cb=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,30,16),M(0x2a2a2a));cb.rotation.x=Math.PI/2;cb.position.copy(P(11.2,-27.4,1.8));pwr.add(cb);
+const AMB=0xef9f27,HO={transparent:true,opacity:.8};
+const hl={ch:CH.map(([x,y])=>ring(2.4,3.7,AMB,x,y,0.07,HO)),fan:ring(3.6,4.6,AMB,66.8,52.8,0.07,HO),usbc:ring(6.2,7.6,AMB,11.2,3.4,0.07,HO),sd:ring(8.6,9.9,AMB,7.25,29.5,-1.67,HO)};
+const S=[
+{n:'전체 보기',c:'주황색 고리가 오늘 쓰는 곳이에요. 그림을 끌어서 돌려 볼 수 있어요.',cam:[0,80,92],tg:[0,0,2],L:['usbc','hdmi','fan','ch1','ch2','sd']},
+{n:'1. 쿨러',c:'쿨러 밑면 패드의 보호 필름을 떼고, 흰 핀 2개를 작은 구멍 2개에 맞춰 두 핀을 같이 딸깍 소리가 날 때까지 눌러요.',cam:[-28,110,95],tg:[2,4,0],L:['ch1','ch2','corner']},
+{n:'2. 팬 선',c:'팬 선을 FAN 단자에 끝까지 꽂아요. 빡빡하면 억지로 밀지 말고 방향을 다시 봐요.',cam:[48,78,22],tg:[22,4,-20],L:['fan','cable']},
+{n:'3. microSD',c:'뒤집어서 본 모습이에요. 빨간 microSD를 글자 면이 바깥, 금속 단자가 보드 쪽을 보게 끝까지 밀어 넣어요.',cam:[-80,-50,40],tg:[-33,-2,-1],L:['sd','sdface']},
+{n:'4. 전원',c:'휴대폰 USB-C 충전기를 맨 끝 USB-C 단자에 꽂아요. 옆의 작은 HDMI 단자 2개가 아니에요.',cam:[-62,48,108],tg:[-24,0,20],L:['usbc','hdmi']}];
+const LB={
+usbc:{p:[11.2,-0.6,3],t:'USB-C 전원',d:[-70,46]},
+hdmi:{p:[[25.8,-0.4,3],[39.2,-0.4,3]],t:'HDMI 2개 (전원 아님)',d:[40,58]},
+fan:{p:[66.8,52.8,4.4],t:'FAN 단자',d:[70,-30]},
+ch1:{p:[3.5,9.5,0.5],t:'쿨러 구멍 1',d:[-78,8]},
+ch2:{p:[61.5,46.5,0.5],t:'쿨러 구멍 2',d:[-40,-62]},
+corner:{p:[3.5,52.5,0.3],t:'노란 구멍 4개는 쿨러용 아님',d:[-20,-52]},
+cable:{p:[63.2,47.6,14],t:'팬 선',d:[-70,-40]},
+sd:{p:[-1,29.5,-2.4],t:'microSD 슬롯 (뒷면)',d:[-24,-64]},
+sdface:{p:[3,29.5,-3.1],t:'글자 면은 바깥, 금속 단자는 보드 쪽',d:[60,72]}};
+const lw=document.getElementById('pi-labels'),sv=document.getElementById('pi-lines'),NS='http://www.w3.org/2000/svg';
+Object.values(LB).forEach(o=>{const e=document.createElement('div');e.textContent=o.t;e.style.cssText='position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-size:12px;line-height:1.3;padding:3px 8px;border-radius:8px;background:var(--surface-2);color:var(--text-primary);border:0.5px solid var(--border-strong);white-space:nowrap;visibility:hidden';lw.appendChild(e);o.el=e;o.vs=(Array.isArray(o.p[0])?o.p:[o.p]).map(a=>P(...a));o.ln=[];o.dt=[];
+o.vs.forEach(()=>{const ln=document.createElementNS(NS,'line');ln.setAttribute('stroke','currentColor');ln.setAttribute('stroke-width','1');sv.appendChild(ln);o.ln.push(ln);
+const dt=document.createElementNS(NS,'circle');dt.setAttribute('r','3');dt.setAttribute('fill','#EF9F27');sv.appendChild(dt);o.dt.push(dt);});});
+const cap=document.getElementById('pi-cap'),sb=document.getElementById('pi-steps');
+let step=0,t0=0,tw=null;
+S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.n;b.onclick=()=>go(i);sb.appendChild(b);s.b=b;});
+const nb=document.createElement('button');nb.textContent='다음';nb.onclick=()=>go((step+1)%S.length);sb.appendChild(nb);
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function go(i){step=i;t0=performance.now();tw={fp:camera.position.clone(),ft:controls.target.clone(),tp:new THREE.Vector3(...S[i].cam),tt:new THREE.Vector3(...S[i].tg),s:t0};controls.enabled=false;cap.textContent=S[i].c;
+S.forEach((s,j)=>{s.b.style.background=j===i?'var(--fill-ghost-selected)':'';s.b.style.borderColor=j===i?'var(--text-primary)':'';});}
+function prog(el){const c=el%3.4;return c<.6?0:c<2?ease((c-.6)/1.4):1;}
+new ResizeObserver(()=>{renderer.setSize(W(),H());camera.aspect=W()/H();camera.updateProjectionMatrix();}).observe(wrap);
+function loop(now){requestAnimationFrame(loop);
+if(tw){const q=Math.min((now-tw.s)/900,1),e=ease(q);camera.position.lerpVectors(tw.fp,tw.tp,e);controls.target.lerpVectors(tw.ft,tw.tt,e);camera.lookAt(controls.target);if(q>=1){tw=null;controls.enabled=true;}}else controls.update();
+const el=(now-t0)/1000,pu=.45+.4*Math.sin(now/230);
+cooler.visible=step>=1;cooler.position.y=step===1?22*(1-prog(el)):0;
+cable.visible=step>=2;cable.position.y=step===2?7*(1-prog(el)):0;
+card.visible=step>=3;card.position.x=step===3?-22*(1-prog(el)):0;
+pwr.visible=step===4;pwr.position.z=step===4?18*(1-prog(el)):0;
+hl.ch.forEach(m=>{m.visible=step<=1;m.material.opacity=step===0?.6:pu;});
+[['fan',2],['usbc',4],['sd',3]].forEach(([n,s])=>{hl[n].visible=step===0||step===s;hl[n].material.opacity=step===0?.6:pu;});
+renderer.render(scene,camera);
+const w=W(),h=H(),on=new Set(S[step].L);
+Object.entries(LB).forEach(([key,o])=>{let vis=false;if(on.has(key)){const pts=o.vs.map(v0=>{const v=v0.clone().project(camera);return [(v.x+1)/2*w,(1-v.y)/2*h,v.z];});if(pts.every(p=>p[2]<1&&p[2]>-1)){vis=true;
+const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,cy=pts.reduce((a,p)=>a+p[1],0)/pts.length,hw=o.el.offsetWidth/2+6;
+const lx=Math.max(hw,Math.min(w-hw,cx+o.d[0])),ly=Math.max(16,Math.min(h-16,cy+o.d[1]));
+o.el.style.left=lx+'px';o.el.style.top=ly+'px';pts.forEach(([x,y],i)=>{o.ln[i].setAttribute('x1',x);o.ln[i].setAttribute('y1',y);o.ln[i].setAttribute('x2',lx);o.ln[i].setAttribute('y2',ly);o.dt[i].setAttribute('cx',x);o.dt[i].setAttribute('cy',y);});}}
+const vv=vis?'visible':'hidden';o.el.style.visibility=vv;o.ln.forEach(l=>l.style.visibility=vv);o.dt.forEach(d=>d.style.visibility=vv);});}
+go(0);requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>

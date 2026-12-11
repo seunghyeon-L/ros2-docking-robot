@@ -369,7 +369,7 @@ PAGES.push({
                     └─ 스위치 ─┬─ DFR0884 5.1V ─ USB-A→C ─ Pi 5 ─┬─ 라이다
                                │                                 └─ ESP32
                                ├─ XL4016 6.0V ─ TB6612 VM ─ 모터 2
-                               └─ 10kΩ×5 + 10kΩ 분압 → ESP32 GPIO34 (배터리 전압)
+                               └─ 10kΩ×3 + 1kΩ×4 분압 → ESP32 GPIO34 (배터리 전압, 12/12 변경)
 배터리 − ─ DC 암잭 −, DFR0884 −, XL4016 IN−
 XL4016 OUT− ─ 굵은 선 ─ TB6612 GND,  TB6612 GND ─ 점퍼 ─ ESP32 GND
 ESP32 3.3V → TB6612 VCC, 엔코더, IMU, 도킹 접점</code></pre>
@@ -398,7 +398,7 @@ ESP32 3.3V → TB6612 VCC, 엔코더, IMU, 도킹 접점</code></pre>
 <tr><td>엔코더 오른쪽 A/B</td><td>18, 19</td></tr>
 <tr><td>I2C SDA/SCL</td><td>21, 22</td></tr>
 <tr><td>도킹 접점 입력</td><td>23 <span class="pill orange">추천, 결정 대기</span> (직렬 1kΩ + 외부 10kΩ 풀다운)</td></tr>
-<tr><td>배터리 전압 (12/9 확정)</td><td>34 (ADC1, 10kΩ×5 + 10kΩ 분압, 1/6)</td></tr>
+<tr><td>배터리 전압 (12/9 확정, 12/12 저항 변경)</td><td>34 (ADC1, 10kΩ×3 + 1kΩ×4 분압, 1/8.5. 키트 10kΩ이 5개뿐)</td></tr>
 </tbody></table></div>
 <p class="sm">조립할 때 최종 확인. 예전 설계의 토양 센서(36), 서보(23)는 뺐다.</p>` },
     { h: "5. 도킹 접점과 충전대", html: `

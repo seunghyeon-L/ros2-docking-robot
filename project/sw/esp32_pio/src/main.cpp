@@ -64,7 +64,7 @@ const float W_CMD_MAX = 2 * V_FULL / TRACK;   // 받는 명령의 최대 회전 
 const int   ODOM_ACK_TIMEOUT_MS = 20;    // /odom 발행 뒤 에이전트 확인을 기다리는 최대 시간 (기본 1000ms는 너무 김)
 const int   ODOM_FAIL_MAX = 50;          // /odom 확인을 연달아 이만큼 못 받으면 연결이 끊긴 것으로 봄 (약 1초)
 const bool  BATT_ENABLED = false; // 분압을 GPIO34에 꽂은 뒤(README 4-5) true로. 그 전엔 NaN을 보냄
-const float BATT_DIV = 6.0f;      // 10kΩ×5 + 10kΩ → 1/6
+const float BATT_DIV = 8.5f;      // 12/12: 10kΩ×3(위) + 1kΩ×4(아래) → 4/34 = 1/8.5 (키트 10kΩ이 5개뿐)
 const float BATT_CAL = 1.0f;      // 멀티미터와 두 점 비교 후 보정 (README 4-6)
 const uint8_t MPU_ADDR = 0x68;    // GY-521 (AD0 = GND)
 
