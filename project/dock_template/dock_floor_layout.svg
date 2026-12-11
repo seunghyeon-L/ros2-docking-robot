@@ -1,0 +1,300 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="470mm" height="190mm" viewBox="0 0 470 190">
+<title>충전대 바닥 배치도 (1:1, 1 unit = 1 mm)</title>
+<rect x="0" y="0" width="100%" height="100%" fill="white"/>
+<polygon points="195.000,65.000 275.000,65.000 275.000,70.000 195.000,70.000" fill="rgb(219,219,219)" stroke="rgb(115,115,115)" stroke-width="0.2" stroke-dasharray="1.2 0.8"/>
+<polygon points="275.000,70.000 448.205,170.000 450.705,165.670 277.500,65.670" fill="rgb(219,219,219)" stroke="rgb(115,115,115)" stroke-width="0.2" stroke-dasharray="1.2 0.8"/>
+<polygon points="195.000,70.000 21.795,170.000 19.295,165.670 192.500,65.670" fill="rgb(219,219,219)" stroke="rgb(115,115,115)" stroke-width="0.2" stroke-dasharray="1.2 0.8"/>
+<polyline points="195.000,70.000 275.000,70.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.7" id="inner_plate_0" class="inner_plate"/>
+<polyline points="275.000,70.000 448.205,170.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.7" id="inner_armR_1" class="inner_armR"/>
+<polyline points="195.000,70.000 21.795,170.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.7" id="inner_armL_2" class="inner_armL"/>
+<polygon points="232.500,5.000 237.500,5.000 237.500,65.000 232.500,65.000" fill="none" stroke="rgb(115,115,115)" stroke-width="0.2" stroke-dasharray="0.8 0.8"/>
+<text x="231.000" y="11.000" font-size="2.4" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="end" fill="rgb(115,115,115)">버팀 삼각형 자리</text>
+<polygon points="361.937,114.420 366.268,116.920 396.268,64.958 391.937,62.458" fill="none" stroke="rgb(115,115,115)" stroke-width="0.2" stroke-dasharray="0.8 0.8"/>
+<polygon points="108.063,114.420 103.732,116.920 73.732,64.958 78.063,62.458" fill="none" stroke="rgb(115,115,115)" stroke-width="0.2" stroke-dasharray="0.8 0.8"/>
+<polyline points="275.000,130.000 275.524,129.998 276.047,129.991 276.571,129.979 277.094,129.963 277.617,129.943 278.140,129.918 278.663,129.888 279.185,129.854 279.708,129.815 280.229,129.772 280.751,129.724 281.272,129.671 281.792,129.614 282.312,129.553 282.832,129.487 283.350,129.416 283.869,129.341 284.386,129.261 284.903,129.177 285.419,129.088 285.934,128.995 286.449,128.898 286.962,128.795 287.475,128.689 287.986,128.578 288.497,128.462 289.007,128.342 289.515,128.218 290.023,128.089 290.529,127.956 291.034,127.818 291.538,127.676 292.041,127.529 292.542,127.378 293.042,127.223 293.541,127.063 294.038,126.899 294.534,126.731 295.028,126.558 295.521,126.382 296.012,126.200 296.502,126.015 296.990,125.825 297.476,125.631 297.961,125.433 298.444,125.230 298.925,125.024 299.404,124.813 299.882,124.598 300.357,124.378 300.831,124.155 301.302,123.928 301.772,123.696 302.239,123.460 302.705,123.221 303.168,122.977 303.630,122.729 304.089,122.477 304.545,122.221 305.000,121.962 305.452,121.698 305.902,121.430 306.350,121.158 306.795,120.883 307.238,120.603 307.678,120.320 308.116,120.033 308.552,119.742 308.984,119.448 309.415,119.149 309.842,118.847 310.267,118.541 310.689,118.231 311.109,117.918 311.526,117.601 311.940,117.281 312.351,116.956 312.759,116.629 313.165,116.297 313.567,115.963 313.967,115.624 314.364,115.283 314.757,114.937 315.148,114.589 315.535,114.237 315.920,113.881 316.301,113.522 316.680,113.160 317.055,112.795 317.426,112.426 317.795,112.055 318.160,111.680 318.522,111.301 318.881,110.920 319.237,110.535 319.589,110.148 319.937,109.757 320.283,109.364 320.624,108.967 320.963,108.567 321.297,108.165 321.629,107.759 321.956,107.351 322.281,106.940 322.601,106.526 322.918,106.109 323.231,105.689 323.541,105.267 323.847,104.842 324.149,104.415 324.448,103.984 324.742,103.552 325.033,103.116 325.320,102.678 325.603,102.238 325.883,101.795 326.158,101.350 326.430,100.902 326.698,100.452 326.962,100.000 327.221,99.545 327.477,99.089 327.729,98.630 327.977,98.168 328.221,97.705 328.460,97.239 328.696,96.772 328.928,96.302 329.155,95.831 329.378,95.357 329.598,94.882 329.813,94.404 330.024,93.925 330.230,93.444 330.433,92.961 330.631,92.476 330.825,91.990 331.015,91.502 331.200,91.012 331.382,90.521 331.558,90.028 331.731,89.534 331.899,89.038 332.063,88.541 332.223,88.042 332.378,87.542 332.529,87.041 332.676,86.538 332.818,86.034 332.956,85.529 333.089,85.023 333.218,84.515 333.342,84.007 333.462,83.497 333.578,82.986 333.689,82.475 333.795,81.962 333.898,81.449 333.995,80.934 334.088,80.419 334.177,79.903 334.261,79.386 334.341,78.869 334.416,78.350 334.487,77.832 334.553,77.312 334.614,76.792 334.671,76.272 334.724,75.751 334.772,75.229 334.815,74.708 334.854,74.185 334.888,73.663 334.918,73.140 334.943,72.617 334.963,72.094 334.979,71.571 334.991,71.047 334.998,70.524 335.000,70.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="275.000,125.000 275.000,130.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="276.016,128.191 276.047,129.991" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="277.031,128.165 277.094,129.963" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="278.046,128.120 278.140,129.918" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="279.060,128.058 279.185,129.854" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="279.950,126.584 280.229,129.772" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="281.084,127.881 281.272,129.671" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="282.093,127.766 282.312,129.553" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="283.100,127.634 283.350,129.416" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="284.104,127.483 284.386,129.261" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="284.551,124.164 285.419,129.088" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="286.105,127.131 286.449,128.898" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="287.100,126.928 287.475,128.689" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="288.092,126.708 288.497,128.462" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="289.080,126.471 289.515,128.218" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="289.701,124.865 290.529,127.956" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="291.042,125.945 291.538,127.676" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="292.016,125.657 292.542,127.378" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="292.985,125.351 293.541,127.063" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="293.948,125.029 294.534,126.731" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="293.811,121.683 295.521,126.382" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="295.857,124.334 296.502,126.015" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="296.802,123.962 297.476,125.631" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="297.741,123.573 298.444,125.230" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="298.672,123.168 299.404,124.813" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="299.005,121.478 300.357,124.378" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="300.513,122.310 301.302,123.928" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="301.422,121.857 302.239,123.460" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="302.323,121.388 303.168,122.977" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="303.216,120.903 304.089,122.477" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="302.500,117.631 305.000,121.962" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="304.975,119.887 305.902,121.430" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="305.841,119.356 306.795,120.883" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="306.698,118.811 307.678,120.320" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="307.545,118.250 308.552,119.742" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="307.579,116.528 309.415,119.149" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="309.209,117.085 310.267,118.541" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="310.026,116.481 311.109,117.918" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="310.831,115.862 311.940,117.281" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="311.626,115.230 312.759,116.629" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="310.353,112.132 313.567,115.963" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="313.183,113.924 314.364,115.283" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="313.943,113.251 315.148,114.589" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="314.692,112.565 315.920,113.881" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="315.429,111.866 316.680,113.160" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="315.164,110.164 317.426,112.426" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="316.866,110.429 318.160,111.680" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="317.565,109.692 318.881,110.920" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="318.251,108.943 319.589,110.148" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="318.924,108.183 320.283,109.364" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="317.132,105.353 320.963,108.567" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="320.230,106.626 321.629,107.759" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="320.862,105.831 322.281,106.940" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="321.481,105.026 322.918,106.109" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="322.085,104.209 323.541,105.267" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="321.528,102.579 324.149,104.415" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="323.250,102.545 324.742,103.552" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="323.811,101.698 325.320,102.678" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="324.356,100.841 325.883,101.795" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="324.887,99.975 326.430,100.902" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="322.631,97.500 326.962,100.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.35"/>
+<polyline points="325.903,98.216 327.477,99.089" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="326.388,97.323 327.977,98.168" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="326.857,96.422 328.460,97.239" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="327.310,95.513 328.928,96.302" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="326.478,94.005 329.378,95.357" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="328.168,93.672 329.813,94.404" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="328.573,92.741 330.230,93.444" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="328.962,91.802 330.631,92.476" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="329.334,90.857 331.015,91.502" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="326.683,88.811 331.382,90.521" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="330.029,88.948 331.731,89.534" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="330.351,87.985 332.063,88.541" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="330.657,87.016 332.378,87.542" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="330.945,86.042 332.676,86.538" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="329.865,84.701 332.956,85.529" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="331.471,84.080 333.218,84.515" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="331.708,83.092 333.462,83.497" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="331.928,82.100 333.689,82.475" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="332.131,81.105 333.898,81.449" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="329.164,79.551 334.088,80.419" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="332.483,79.104 334.261,79.386" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="332.634,78.100 334.416,78.350" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="332.766,77.093 334.553,77.312" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="332.881,76.084 334.671,76.272" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="331.584,74.950 334.772,75.229" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="333.058,74.060 334.854,74.185" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="333.120,73.046 334.918,73.140" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="333.165,72.031 334.963,72.094" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="333.191,71.016 334.991,71.047" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="330.000,70.000 335.000,70.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<text x="275.000" y="135.700" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)">0°</text>
+<text x="307.250" y="127.059" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)">30°</text>
+<text x="330.859" y="103.450" font-size="3.4" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)" font-weight="bold">60°</text>
+<text x="339.500" y="71.200" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)">90°</text>
+<text x="286.113" y="133.928" font-size="1.9" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">10</text>
+<text x="296.889" y="131.040" font-size="1.9" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">20</text>
+<text x="316.138" y="119.927" font-size="1.9" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">40</text>
+<text x="324.027" y="112.038" font-size="1.9" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">50</text>
+<text x="335.140" y="92.789" font-size="1.9" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">70</text>
+<text x="338.028" y="82.013" font-size="1.9" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">80</text>
+<polyline points="275.000,70.000 275.000,132.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2" stroke-dasharray="1.5 1"/>
+<polyline points="195.000,130.000 194.476,129.998 193.953,129.991 193.429,129.979 192.906,129.963 192.383,129.943 191.860,129.918 191.337,129.888 190.815,129.854 190.292,129.815 189.771,129.772 189.249,129.724 188.728,129.671 188.208,129.614 187.688,129.553 187.168,129.487 186.650,129.416 186.131,129.341 185.614,129.261 185.097,129.177 184.581,129.088 184.066,128.995 183.551,128.898 183.038,128.795 182.525,128.689 182.014,128.578 181.503,128.462 180.993,128.342 180.485,128.218 179.977,128.089 179.471,127.956 178.966,127.818 178.462,127.676 177.959,127.529 177.458,127.378 176.958,127.223 176.459,127.063 175.962,126.899 175.466,126.731 174.972,126.558 174.479,126.382 173.988,126.200 173.498,126.015 173.010,125.825 172.524,125.631 172.039,125.433 171.556,125.230 171.075,125.024 170.596,124.813 170.118,124.598 169.643,124.378 169.169,124.155 168.698,123.928 168.228,123.696 167.761,123.460 167.295,123.221 166.832,122.977 166.370,122.729 165.911,122.477 165.455,122.221 165.000,121.962 164.548,121.698 164.098,121.430 163.650,121.158 163.205,120.883 162.762,120.603 162.322,120.320 161.884,120.033 161.448,119.742 161.016,119.448 160.585,119.149 160.158,118.847 159.733,118.541 159.311,118.231 158.891,117.918 158.474,117.601 158.060,117.281 157.649,116.956 157.241,116.629 156.835,116.297 156.433,115.963 156.033,115.624 155.636,115.283 155.243,114.937 154.852,114.589 154.465,114.237 154.080,113.881 153.699,113.522 153.320,113.160 152.945,112.795 152.574,112.426 152.205,112.055 151.840,111.680 151.478,111.301 151.119,110.920 150.763,110.535 150.411,110.148 150.063,109.757 149.717,109.364 149.376,108.967 149.037,108.567 148.703,108.165 148.371,107.759 148.044,107.351 147.719,106.940 147.399,106.526 147.082,106.109 146.769,105.689 146.459,105.267 146.153,104.842 145.851,104.415 145.552,103.984 145.258,103.552 144.967,103.116 144.680,102.678 144.397,102.238 144.117,101.795 143.842,101.350 143.570,100.902 143.302,100.452 143.038,100.000 142.779,99.545 142.523,99.089 142.271,98.630 142.023,98.168 141.779,97.705 141.540,97.239 141.304,96.772 141.072,96.302 140.845,95.831 140.622,95.357 140.402,94.882 140.187,94.404 139.976,93.925 139.770,93.444 139.567,92.961 139.369,92.476 139.175,91.990 138.985,91.502 138.800,91.012 138.618,90.521 138.442,90.028 138.269,89.534 138.101,89.038 137.937,88.541 137.777,88.042 137.622,87.542 137.471,87.041 137.324,86.538 137.182,86.034 137.044,85.529 136.911,85.023 136.782,84.515 136.658,84.007 136.538,83.497 136.422,82.986 136.311,82.475 136.205,81.962 136.102,81.449 136.005,80.934 135.912,80.419 135.823,79.903 135.739,79.386 135.659,78.869 135.584,78.350 135.513,77.832 135.447,77.312 135.386,76.792 135.329,76.272 135.276,75.751 135.228,75.229 135.185,74.708 135.146,74.185 135.112,73.663 135.082,73.140 135.057,72.617 135.037,72.094 135.021,71.571 135.009,71.047 135.002,70.524 135.000,70.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="195.000,125.000 195.000,130.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="193.984,128.191 193.953,129.991" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="192.969,128.165 192.906,129.963" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="191.954,128.120 191.860,129.918" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="190.940,128.058 190.815,129.854" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="190.050,126.584 189.771,129.772" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="188.916,127.881 188.728,129.671" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="187.907,127.766 187.688,129.553" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="186.900,127.634 186.650,129.416" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="185.896,127.483 185.614,129.261" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="185.449,124.164 184.581,129.088" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="183.895,127.131 183.551,128.898" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="182.900,126.928 182.525,128.689" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="181.908,126.708 181.503,128.462" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="180.920,126.471 180.485,128.218" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="180.299,124.865 179.471,127.956" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="178.958,125.945 178.462,127.676" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="177.984,125.657 177.458,127.378" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="177.015,125.351 176.459,127.063" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="176.052,125.029 175.466,126.731" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="176.189,121.683 174.479,126.382" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="174.143,124.334 173.498,126.015" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="173.198,123.962 172.524,125.631" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="172.259,123.573 171.556,125.230" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="171.328,123.168 170.596,124.813" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="170.995,121.478 169.643,124.378" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="169.487,122.310 168.698,123.928" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="168.578,121.857 167.761,123.460" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="167.677,121.388 166.832,122.977" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="166.784,120.903 165.911,122.477" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="167.500,117.631 165.000,121.962" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="165.025,119.887 164.098,121.430" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="164.159,119.356 163.205,120.883" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="163.302,118.811 162.322,120.320" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="162.455,118.250 161.448,119.742" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="162.421,116.528 160.585,119.149" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="160.791,117.085 159.733,118.541" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="159.974,116.481 158.891,117.918" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="159.169,115.862 158.060,117.281" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="158.374,115.230 157.241,116.629" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="159.647,112.132 156.433,115.963" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="156.817,113.924 155.636,115.283" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="156.057,113.251 154.852,114.589" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="155.308,112.565 154.080,113.881" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="154.571,111.866 153.320,113.160" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="154.836,110.164 152.574,112.426" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="153.134,110.429 151.840,111.680" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="152.435,109.692 151.119,110.920" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="151.749,108.943 150.411,110.148" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="151.076,108.183 149.717,109.364" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="152.868,105.353 149.037,108.567" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="149.770,106.626 148.371,107.759" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="149.138,105.831 147.719,106.940" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="148.519,105.026 147.082,106.109" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="147.915,104.209 146.459,105.267" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="148.472,102.579 145.851,104.415" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="146.750,102.545 145.258,103.552" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="146.189,101.698 144.680,102.678" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="145.644,100.841 144.117,101.795" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="145.113,99.975 143.570,100.902" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="147.369,97.500 143.038,100.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.35"/>
+<polyline points="144.097,98.216 142.523,99.089" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="143.612,97.323 142.023,98.168" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="143.143,96.422 141.540,97.239" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="142.690,95.513 141.072,96.302" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="143.522,94.005 140.622,95.357" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="141.832,93.672 140.187,94.404" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="141.427,92.741 139.770,93.444" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="141.038,91.802 139.369,92.476" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="140.666,90.857 138.985,91.502" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="143.317,88.811 138.618,90.521" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="139.971,88.948 138.269,89.534" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="139.649,87.985 137.937,88.541" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="139.343,87.016 137.622,87.542" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="139.055,86.042 137.324,86.538" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="140.135,84.701 137.044,85.529" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="138.529,84.080 136.782,84.515" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="138.292,83.092 136.538,83.497" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="138.072,82.100 136.311,82.475" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="137.869,81.105 136.102,81.449" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="140.836,79.551 135.912,80.419" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="137.517,79.104 135.739,79.386" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="137.366,78.100 135.584,78.350" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="137.234,77.093 135.447,77.312" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="137.119,76.084 135.329,76.272" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="138.416,74.950 135.228,75.229" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="136.942,74.060 135.146,74.185" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="136.880,73.046 135.082,73.140" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="136.835,72.031 135.037,72.094" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="136.809,71.016 135.009,71.047" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<polyline points="140.000,70.000 135.000,70.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.15"/>
+<text x="195.000" y="135.700" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)">0°</text>
+<text x="162.750" y="127.059" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)">30°</text>
+<text x="139.141" y="103.450" font-size="3.4" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)" font-weight="bold">60°</text>
+<text x="130.500" y="71.200" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)">90°</text>
+<text x="183.887" y="133.928" font-size="1.9" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">10</text>
+<text x="173.111" y="131.040" font-size="1.9" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">20</text>
+<text x="153.862" y="119.927" font-size="1.9" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">40</text>
+<text x="145.973" y="112.038" font-size="1.9" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">50</text>
+<text x="134.860" y="92.789" font-size="1.9" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">70</text>
+<text x="131.972" y="82.013" font-size="1.9" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">80</text>
+<polyline points="195.000,70.000 195.000,132.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2" stroke-dasharray="1.5 1"/>
+<polyline points="235.000,70.000 235.000,189.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" stroke-dasharray="4 2"/>
+<polyline points="233.000,80.000 237.000,80.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="233.000,90.000 237.000,90.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="233.000,100.000 237.000,100.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="233.000,110.000 237.000,110.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="231.000,120.000 239.000,120.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<text x="240.000" y="121.000" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">판에서 50mm</text>
+<polyline points="233.000,130.000 237.000,130.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="233.000,140.000 237.000,140.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="233.000,150.000 237.000,150.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="233.000,160.000 237.000,160.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="231.000,170.000 239.000,170.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<text x="240.000" y="171.000" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">판에서 100mm</text>
+<polyline points="233.000,180.000 237.000,180.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<text x="232.000" y="187.000" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="end" fill="rgb(115,115,115)">충전대 축(가운데 선)</text>
+<polyline points="195.000,77.000 275.000,77.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+<polyline points="197.819,78.026 195.000,77.000 197.819,75.974" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+<polyline points="272.181,75.974 275.000,77.000 272.181,78.026" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+<text x="219.000" y="75.800" font-size="3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)">80 mm</text>
+<polyline points="21.795,177.000 448.205,177.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+<polyline points="24.614,178.026 21.795,177.000 24.614,175.974" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+<polyline points="445.386,175.974 448.205,177.000 445.386,178.026" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+<text x="145.000" y="175.500" font-size="3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)">입구 폭 426 mm (두 날개 끝 안쪽 면 사이)</text>
+<text x="408.404" y="138.938" font-size="3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)" transform="rotate(30.000 408.404 138.938)">날개 200 mm (안쪽 면 길이)</text>
+<text x="61.596" y="138.938" font-size="3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)" transform="rotate(-30.000 61.596 138.938)">날개 200 mm (안쪽 면 길이)</text>
+<text x="229.000" y="63.000" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="end" fill="rgb(0,0,0)">뒤 접점판 (안쪽 면 80mm)</text>
+<text x="343.000" y="56.000" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">날개는 축에서 60°</text>
+<text x="343.000" y="59.770" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">(판과 날개 사이 150°)</text>
+<text x="127.000" y="56.000" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="end" fill="rgb(0,0,0)">날개는 축에서 60°</text>
+<text x="127.000" y="59.770" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="end" fill="rgb(0,0,0)">(판과 날개 사이 150°)</text>
+<polyline points="160.000,145.000 160.000,110.000 215.000,110.000 215.000,70.000 255.000,70.000 255.000,110.000 310.000,110.000 310.000,145.000" fill="none" stroke="rgb(140,140,140)" stroke-width="0.25" stroke-dasharray="0.6 0.9"/>
+<text x="165.000" y="150.000" font-size="2.4" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(140,140,140)">참고(점선): 붙었을 때 로봇 앞 모습</text>
+<text x="165.000" y="153.480" font-size="2.4" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(140,140,140)">범퍼 폭 150mm, 접점 블록 40mm 돌출(12/12 결정)</text>
+<text x="165.000" y="156.960" font-size="2.4" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(140,140,140)">범퍼 모서리와 날개 사이에 틈이 남아야 함</text>
+<text x="8.000" y="52.000" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(115,115,115)">회색 띠 = 판 두께 예시 5mm.</text>
+<text x="8.000" y="55.770" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(115,115,115)">두께가 달라도 굵은 선(안쪽 면)에</text>
+<text x="8.000" y="59.540" font-size="2.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(115,115,115)">판의 아래 모서리를 맞춤.</text>
+<text x="8.000" y="9.000" font-size="3.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)" font-weight="bold">충전대 바닥 배치도 1/2 (위에서 본 모습, 실제 크기)</text>
+<text x="8.000" y="15.500" font-size="2.7" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">인쇄: 실제 크기(100%), '페이지에 맞춤' 끄기</text>
+<text x="8.000" y="19.415" font-size="2.7" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">굵은 선 = 판의 안쪽 면(로봇 쪽 면)</text>
+<polyline points="8.000,31.000 108.000,31.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.8" id="calib100_3" class="calib100"/>
+<polyline points="8.000,28.000 8.000,34.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="18.000,29.200 18.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="28.000,29.200 28.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="38.000,29.200 38.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="48.000,29.200 48.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="58.000,28.000 58.000,34.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="68.000,29.200 68.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="78.000,29.200 78.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="88.000,29.200 88.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="98.000,29.200 98.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="108.000,28.000 108.000,34.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<text x="58.000" y="36.000" font-size="2.8" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)">이 막대 = 100mm (자로 재서 100mm인지 확인)</text>
+<text x="362.000" y="9.000" font-size="3.6" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)" font-weight="bold">충전대 바닥 배치도 2/2 (위에서 본 모습, 실제 크기)</text>
+<text x="362.000" y="15.500" font-size="2.7" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">인쇄: 실제 크기(100%), '페이지에 맞춤' 끄기</text>
+<text x="362.000" y="19.415" font-size="2.7" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">굵은 선 = 판의 안쪽 면(로봇 쪽 면)</text>
+<polyline points="362.000,31.000 462.000,31.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.8" id="calib100_4" class="calib100"/>
+<polyline points="362.000,28.000 362.000,34.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="372.000,29.200 372.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="382.000,29.200 382.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="392.000,29.200 392.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="402.000,29.200 402.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="412.000,28.000 412.000,34.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="422.000,29.200 422.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="432.000,29.200 432.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="442.000,29.200 442.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="452.000,29.200 452.000,32.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="462.000,28.000 462.000,34.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<text x="412.000" y="36.000" font-size="2.8" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)">이 막대 = 100mm (자로 재서 100mm인지 확인)</text>
+<polyline points="262.000,2.000 262.000,188.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" stroke-dasharray="2.5 1.5" id="join_5" class="join"/>
+<text x="263.500" y="4.000" font-size="2.5" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)" transform="rotate(90.000 263.500 4.000)">2쪽은 이 점선에서 잘라 1쪽의 같은 점선에 맞춤</text>
+<polyline points="250.000,12.000 274.000,12.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.35"/>
+<polyline points="250.000,10.000 253.000,12.000 250.000,14.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+<polyline points="274.000,10.000 271.000,12.000 274.000,14.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+<polyline points="250.000,100.000 274.000,100.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.35"/>
+<polyline points="250.000,98.000 253.000,100.000 250.000,102.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+<polyline points="274.000,98.000 271.000,100.000 274.000,102.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+<polyline points="250.000,186.000 274.000,186.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.35"/>
+<polyline points="250.000,184.000 253.000,186.000 250.000,188.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+<polyline points="274.000,184.000 271.000,186.000 274.000,188.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+</svg>

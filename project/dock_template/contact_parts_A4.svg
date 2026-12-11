@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="194mm" height="281mm" viewBox="0 0 194 281">
+<title>접점 도안 (1:1, 1 unit = 1 mm)</title>
+<rect x="0" y="0" width="100%" height="100%" fill="white"/>
+<text x="4.000" y="7.000" font-size="4" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)" font-weight="bold">접점 도안 (실제 크기, A4 세로 1장)</text>
+<text x="4.000" y="13.000" font-size="2.8" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">인쇄: 실제 크기(100%), '페이지에 맞춤' 끄기</text>
+<polyline points="90.000,14.000 190.000,14.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.8" id="calib100_0" class="calib100"/>
+<polyline points="90.000,11.000 90.000,17.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="100.000,12.200 100.000,15.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="110.000,12.200 110.000,15.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="120.000,12.200 120.000,15.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="130.000,12.200 130.000,15.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="140.000,11.000 140.000,17.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="150.000,12.200 150.000,15.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="160.000,12.200 160.000,15.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="170.000,12.200 170.000,15.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="180.000,12.200 180.000,15.800" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="190.000,11.000 190.000,17.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<text x="140.000" y="19.000" font-size="2.8" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)">이 막대 = 100mm (자로 재서 100mm인지 확인)</text>
+<text x="4.000" y="28.000" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">충전대 동테이프(주황): 판 1·판 2 각각 폭 35mm, 높이 20~100mm.</text>
+<text x="4.000" y="31.335" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">5mm × 80mm 조각 7개를 세로로 나란히(점선 = 조각 경계).</text>
+<text x="4.000" y="34.670" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">가운데 틈 3mm (로봇 쪽 동테이프 5mm보다 좁게).</text>
+<text x="4.000" y="38.005" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">먼저 접착면이 전기가 통하는지 시험(안내서 6-5). 안 통해도</text>
+<text x="4.000" y="41.340" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">아래 끝 버스 전선이 조각을 모두 이어 줌 → 조각마다 0 근처 확인.</text>
+<text x="4.000" y="44.675" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">동테이프 쓰는 양: 충전대 80mm × 14, 로봇 50mm × 2 (약 1.2m)</text>
+<text x="20.000" y="67.000" font-size="2.8" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)" font-weight="bold">뒤 접점판 앞모습 (로봇 쪽에서 봄), 폭 80 × 높이 200mm</text>
+<polygon points="20.000,72.000 100.000,72.000 100.000,272.000 20.000,272.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.6" id="plate_front_1" class="plate_front"/>
+<polyline points="6.000,272.000 104.000,272.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.5"/>
+<text x="101.000" y="276.000" font-size="2.4" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">바닥</text>
+<polyline points="16.500,272.000 20.000,272.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<text x="15.500" y="273.000" font-size="2.4" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="end" fill="rgb(0,0,0)">0</text>
+<polyline points="18.200,262.000 20.000,262.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="18.200,252.000 20.000,252.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="18.200,242.000 20.000,242.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="18.200,232.000 20.000,232.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="16.500,222.000 20.000,222.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<text x="15.500" y="223.000" font-size="2.4" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="end" fill="rgb(0,0,0)">50</text>
+<polyline points="18.200,212.000 20.000,212.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="18.200,202.000 20.000,202.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="18.200,192.000 20.000,192.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="18.200,182.000 20.000,182.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="16.500,172.000 20.000,172.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<text x="15.500" y="173.000" font-size="2.4" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="end" fill="rgb(0,0,0)">100</text>
+<polyline points="18.200,162.000 20.000,162.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="18.200,152.000 20.000,152.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="18.200,142.000 20.000,142.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="18.200,132.000 20.000,132.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="16.500,122.000 20.000,122.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<text x="15.500" y="123.000" font-size="2.4" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="end" fill="rgb(0,0,0)">150</text>
+<polyline points="18.200,112.000 20.000,112.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="18.200,102.000 20.000,102.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="18.200,92.000 20.000,92.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="18.200,82.000 20.000,82.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<polyline points="16.500,72.000 20.000,72.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<text x="15.500" y="73.000" font-size="2.4" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="end" fill="rgb(0,0,0)">200</text>
+<text x="6.000" y="82.500" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">높이</text>
+<text x="6.000" y="86.000" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">mm</text>
+<polygon points="20.000,122.000 100.000,122.000 100.000,152.000 20.000,152.000" fill="none" stroke="rgb(115,115,115)" stroke-width="0.2" stroke-dasharray="1 1"/>
+<text x="23.000" y="129.000" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(115,115,115)">라이다 높이 근처(약 120~150mm)</text>
+<text x="23.000" y="132.335" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(115,115,115)">여기엔 동테이프를 붙이지 않음</text>
+<text x="23.000" y="135.670" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(115,115,115)">(실제 라이다 높이를 재서 확인)</text>
+<polygon points="23.500,172.000 58.500,172.000 58.500,252.000 23.500,252.000" fill="rgb(245,204,158)" stroke="rgb(0,0,0)" stroke-width="0.35" id="pad_2" class="pad"/>
+<polyline points="28.500,172.000 28.500,252.000" fill="none" stroke="rgb(115,115,115)" stroke-width="0.12" stroke-dasharray="1 1"/>
+<polyline points="33.500,172.000 33.500,252.000" fill="none" stroke="rgb(115,115,115)" stroke-width="0.12" stroke-dasharray="1 1"/>
+<polyline points="38.500,172.000 38.500,252.000" fill="none" stroke="rgb(115,115,115)" stroke-width="0.12" stroke-dasharray="1 1"/>
+<polyline points="43.500,172.000 43.500,252.000" fill="none" stroke="rgb(115,115,115)" stroke-width="0.12" stroke-dasharray="1 1"/>
+<polyline points="48.500,172.000 48.500,252.000" fill="none" stroke="rgb(115,115,115)" stroke-width="0.12" stroke-dasharray="1 1"/>
+<polyline points="53.500,172.000 53.500,252.000" fill="none" stroke="rgb(115,115,115)" stroke-width="0.12" stroke-dasharray="1 1"/>
+<text x="41.000" y="170.500" font-size="2.8" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)" font-weight="bold">판 1</text>
+<polyline points="24.000,246.000 58.000,246.000" fill="none" stroke="rgb(51,51,51)" stroke-width="0.45"/>
+<polygon points="42.000,259.000 41.991,259.131 41.966,259.259 41.924,259.383 41.866,259.500 41.793,259.609 41.707,259.707 41.609,259.793 41.500,259.866 41.383,259.924 41.259,259.966 41.131,259.991 41.000,260.000 40.869,259.991 40.741,259.966 40.617,259.924 40.500,259.866 40.391,259.793 40.293,259.707 40.207,259.609 40.134,259.500 40.076,259.383 40.034,259.259 40.009,259.131 40.000,259.000 40.009,258.869 40.034,258.741 40.076,258.617 40.134,258.500 40.207,258.391 40.293,258.293 40.391,258.207 40.500,258.134 40.617,258.076 40.741,258.034 40.869,258.009 41.000,258.000 41.131,258.009 41.259,258.034 41.383,258.076 41.500,258.134 41.609,258.207 41.707,258.293 41.793,258.391 41.866,258.500 41.924,258.617 41.966,258.741 41.991,258.869" fill="none" stroke="rgb(0,0,0)" stroke-width="0.3"/>
+<polygon points="61.500,172.000 96.500,172.000 96.500,252.000 61.500,252.000" fill="rgb(245,204,158)" stroke="rgb(0,0,0)" stroke-width="0.35" id="pad_3" class="pad"/>
+<polyline points="66.500,172.000 66.500,252.000" fill="none" stroke="rgb(115,115,115)" stroke-width="0.12" stroke-dasharray="1 1"/>
+<polyline points="71.500,172.000 71.500,252.000" fill="none" stroke="rgb(115,115,115)" stroke-width="0.12" stroke-dasharray="1 1"/>
+<polyline points="76.500,172.000 76.500,252.000" fill="none" stroke="rgb(115,115,115)" stroke-width="0.12" stroke-dasharray="1 1"/>
+<polyline points="81.500,172.000 81.500,252.000" fill="none" stroke="rgb(115,115,115)" stroke-width="0.12" stroke-dasharray="1 1"/>
+<polyline points="86.500,172.000 86.500,252.000" fill="none" stroke="rgb(115,115,115)" stroke-width="0.12" stroke-dasharray="1 1"/>
+<polyline points="91.500,172.000 91.500,252.000" fill="none" stroke="rgb(115,115,115)" stroke-width="0.12" stroke-dasharray="1 1"/>
+<text x="79.000" y="170.500" font-size="2.8" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)" font-weight="bold">판 2</text>
+<polyline points="62.000,246.000 96.000,246.000" fill="none" stroke="rgb(51,51,51)" stroke-width="0.45"/>
+<polygon points="80.000,259.000 79.991,259.131 79.966,259.259 79.924,259.383 79.866,259.500 79.793,259.609 79.707,259.707 79.609,259.793 79.500,259.866 79.383,259.924 79.259,259.966 79.131,259.991 79.000,260.000 78.869,259.991 78.741,259.966 78.617,259.924 78.500,259.866 78.391,259.793 78.293,259.707 78.207,259.609 78.134,259.500 78.076,259.383 78.034,259.259 78.009,259.131 78.000,259.000 78.009,258.869 78.034,258.741 78.076,258.617 78.134,258.500 78.207,258.391 78.293,258.293 78.391,258.207 78.500,258.134 78.617,258.076 78.741,258.034 78.869,258.009 79.000,258.000 79.131,258.009 79.259,258.034 79.383,258.076 79.500,258.134 79.609,258.207 79.707,258.293 79.793,258.391 79.866,258.500 79.924,258.617 79.966,258.741 79.991,258.869" fill="none" stroke="rgb(0,0,0)" stroke-width="0.3"/>
+<polyline points="41.000,261.200 79.000,261.200" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2" stroke-dasharray="0.8 0.8"/>
+<polygon points="19.000,195.000 101.000,195.000 101.000,225.000 19.000,225.000" fill="none" stroke="rgb(26,76,153)" stroke-width="0.3" stroke-dasharray="2 1"/>
+<polyline points="101.000,210.000 108.000,210.000" fill="none" stroke="rgb(26,76,153)" stroke-width="0.2"/>
+<text x="109.000" y="209.000" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(26,76,153)">← 로봇 접점 예상 높이 47~77mm</text>
+<text x="109.000" y="212.335" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(26,76,153)">(3D 조립도 추정, 미확인 → 실측해서</text>
+<text x="109.000" y="215.670" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(26,76,153)">이 띠 안에 들어오는지 확인)</text>
+<polyline points="97.000,246.000 108.000,246.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<text x="109.000" y="245.000" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">← 아래 끝 버스: 맨 전선을 가로로 대고</text>
+<text x="109.000" y="248.335" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">투명 테이프로 꾹 누름(높이 약 22~30mm)</text>
+<polyline points="97.000,259.000 108.000,259.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.2"/>
+<text x="109.000" y="258.000" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">← 구멍(지름 약 2mm, 높이 13mm): 전선을</text>
+<text x="109.000" y="261.335" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">뒤로 빼서 판 1과 판 2를 이음(점선)</text>
+<text x="108.000" y="28.000" font-size="3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)" font-weight="bold">로봇 앞 접점 블록 (범퍼 앞으로 약 40mm)</text>
+<polygon points="108.000,36.000 148.000,36.000 148.000,66.000 108.000,66.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.5" id="block_face_4" class="block_face"/>
+<polygon points="117.500,36.000 122.500,36.000 122.500,66.000 117.500,66.000" fill="rgb(245,204,158)" stroke="rgb(0,0,0)" stroke-width="0.3" id="strip_5" class="strip"/>
+<text x="120.000" y="69.600" font-size="3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)" font-weight="bold">A</text>
+<polygon points="133.500,36.000 138.500,36.000 138.500,66.000 133.500,66.000" fill="rgb(245,204,158)" stroke="rgb(0,0,0)" stroke-width="0.3" id="strip_6" class="strip"/>
+<text x="136.000" y="69.600" font-size="3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)" font-weight="bold">B</text>
+<text x="152.000" y="40.000" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">(2) 앞면 판 40×30mm</text>
+<text x="152.000" y="43.190" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">(로봇 앞에서 본 모습)</text>
+<text x="152.000" y="46.380" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">주황 = 동테이프 5mm,</text>
+<text x="152.000" y="49.570" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">A·B는 나란히, 사이 11mm</text>
+<text x="152.000" y="52.760" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">(서로 닿지 않게)</text>
+<polygon points="108.000,80.000 148.000,80.000 148.000,145.000 108.000,145.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.5" id="block_base_7" class="block_base"/>
+<text x="128.000" y="78.800" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)">앞 (여기에 앞면 판)</text>
+<polyline points="108.000,115.000 148.000,115.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" stroke-dasharray="1.2 0.8"/>
+<text x="128.000" y="98.500" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">층 조각 40×35</text>
+<text x="128.000" y="102.000" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">5장을 여기 쌓음</text>
+<text x="128.000" y="124.000" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">아래층 판 위에</text>
+<text x="128.000" y="127.500" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">양면테이프</text>
+<text x="152.000" y="84.000" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">(1) 바닥 조각 40×65mm</text>
+<text x="152.000" y="87.190" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">점선 = 범퍼 맨 앞에 맞추는 선</text>
+<text x="152.000" y="90.380" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">(점선~조각 앞 끝 35mm + 앞면 판</text>
+<text x="152.000" y="93.570" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">5mm = 범퍼 앞으로 40mm)</text>
+<text x="152.000" y="96.760" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)"></text>
+<text x="152.000" y="99.950" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">층 조각 40×35mm는 도안 없이 자로.</text>
+<text x="152.000" y="103.140" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">폼보드 5mm면 5장 + 바닥 조각</text>
+<text x="152.000" y="106.330" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">= 두께 약 30mm. 앞면 판 두께가</text>
+<text x="152.000" y="109.520" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">다르면 층 길이 = 40 - 두께</text>
+<text x="108.000" y="155.000" font-size="2.5" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)" font-weight="bold">(3) 옆에서 본 모습 (1:1, 오른쪽이 앞)</text>
+<polygon points="148.000,160.000 183.000,160.000 183.000,185.000 148.000,185.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.5"/>
+<polygon points="118.000,185.000 183.000,185.000 183.000,190.000 118.000,190.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.4"/>
+<polygon points="183.000,160.000 188.000,160.000 188.000,190.000 183.000,190.000" fill="rgb(237,237,237)" stroke="rgb(0,0,0)" stroke-width="0.5"/>
+<polygon points="108.000,190.000 148.000,190.000 148.000,193.000 108.000,193.000" fill="rgb(219,219,219)" stroke="rgb(0,0,0)" stroke-width="0.3"/>
+<text x="109.000" y="196.500" font-size="2.1" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">아래층 판 (앞 끝 = 범퍼 맨 앞)</text>
+<polyline points="188.000,160.000 188.000,190.000" fill="none" stroke="rgb(204,115,26)" stroke-width="1.2"/>
+<polyline points="168.000,160.000 188.000,160.000" fill="none" stroke="rgb(204,115,26)" stroke-width="1.2" id="fold_8" class="fold"/>
+<polyline points="168.000,159.200 116.000,159.200" fill="none" stroke="rgb(0,0,0)" stroke-width="0.3"/>
+<text x="109.000" y="159.800" font-size="2.1" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">전선</text>
+<text x="178.000" y="157.800" font-size="2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(204,115,26)">접음 20</text>
+<polyline points="148.000,199.000 188.000,199.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+<polyline points="150.819,200.026 148.000,199.000 150.819,197.974" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+<polyline points="185.181,197.974 188.000,199.000 185.181,200.026" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25"/>
+<text x="168.000" y="198.000" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)">40 (범퍼 앞 → 앞면)</text>
+</svg>
