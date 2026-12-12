@@ -1,6 +1,7 @@
 /* 핀헤더 붙이기. 단위 mm. 근거: 주말_하드웨어_안내.md 3장.
    보드 묶음(tb, gy)의 안쪽 좌표: 뒷면 y=0, 부품 면 y=1.6, 검은 플라스틱 y=1.6~4.1. x축으로 반 바퀴 돌리면 뒷면이 위.
-   핀 이름 자리는 ?로만 그림(실제 보드 인쇄 미확인). */
+   핀 이름·부품 자리는 사용자가 찍은 실물 사진(12/13)대로: TB6612는 뒷면에만, GY-521은 양면에 인쇄. 브레드보드는 흔한 모양(a~j, 실물 미확인).
+   두 줄 간격은 사진에서 잰 값으로 6칸(15.24mm). */
 {
 const P=2.54,ROW=7.62,BB=8.5,UP=BB+4.1,PI=Math.PI,px=i=>(i-3.5)*P;   // BB 브레드보드 윗면, UP 뒤집어 꽂았을 때 묶음 높이
 const J4=['j1','j2','j3','j4'],ALLJ=[...J4,'jr'];
@@ -21,11 +22,13 @@ build(c){
   const header=(par,y0,z,n=8,x0=0)=>{for(let i=0;i<n;i++){const x=x0+(i-(n-1)/2)*P;c.box(2.34,2.5,2.4,0x1d2023,[x,y0+1.25,z],{parent:par});c.box(.64,11.5,.64,GOLD,[x,y0+2.75,z],{parent:par,metal:.6});}c.box(n*P-.4,2.1,1.8,0x1d2023,[x0,y0+1.25,z],{parent:par});};
   const ring=(par,x,y,z)=>c.lathe([[.5,0],[.98,0]],0xd8a93a,[x,y,z],{parent:par,metal:.5});
   const pcb=(par,w,d,color,H)=>{c.prism([[-w,-d],[w,-d],[w,d],[-w,d]],1.6,color,[0,0,0],{parent:par,rough:.8,holes:H.map(h=>[h[0],h[1],.5])});H.forEach(([x,z])=>{ring(par,x,1.64,z);ring(par,x,-.04,z);});};
-  const name=(par,x,z)=>c.text('?',2,2,[x,1.66,z],{parent:par});
+  /* 보드 인쇄 글자: 핀 줄과 직각으로 눕힘. back=true면 뒷면(뒤집었을 때 위에서 읽힘, z는 뒤집은 뒤의 자리) */
+  const name=(par,s,x,z,back,ry,w=3.6)=>{const g=c.group(undefined,[0,0,0],{parent:par,rot:[back?PI:0,0,0]}),q=c.group(undefined,[x,back?.06:1.66,z],{parent:g,rot:[0,ry,0]});c.text(s,w,1.7,[0,0,0],{parent:q});q.traverse(m=>{m.renderOrder=5;});};
+  const N1=['PWMA','AIN2','AIN1','STBY','BIN1','BIN2','PWMB','GND'],N2=['VM','VCC','GND','AO1','AO2','BO2','BO1','GND'],NG=['INT','AD0','XCL','XDA','SDA','SCL','GND','VCC'];
   const TBH=[];for(const z of [-ROW,ROW])for(let i=0;i<8;i++)TBH.push([px(i),z]);
-  const tbBoard=par=>{pcb(par,10.5,10.5,0x1f6b4a,TBH);TBH.forEach(([x,z])=>name(par,x,z-Math.sign(z)*2.5));
-    c.box(7.4,1.1,4.6,0x1b1d20,[-1.4,2.2,0],{parent:par});for(let i=0;i<8;i++)c.box(.35,.25,6.2,0xc9ced2,[-4.6+i*.92,1.75,0],{parent:par,metal:.6});
-    c.box(1.6,1,2.4,0xb08a5a,[5,2.1,-.9],{parent:par});c.box(1.6,1,2.4,0xb08a5a,[7.4,2.1,-.9],{parent:par});};
+  const tbBoard=par=>{pcb(par,10.5,10.5,0xb5392b,TBH);N1.forEach((n,i)=>name(par,n,px(i),ROW-3.2,true,PI/2));N2.forEach((n,i)=>name(par,n,px(i),-ROW+3.2,true,PI/2));name(par,'TB6612FNG',8.4,0,false,PI/2,7.5);
+    c.box(7.4,1.1,4.6,0x1b1d20,[1.6,2.2,0],{parent:par});for(let i=0;i<8;i++)c.box(.35,.25,6.2,0xc9ced2,[-1.6+i*.92,1.75,0],{parent:par,metal:.6});
+    c.box(2.9,1.9,3.6,0xd9a441,[-6.4,2.55,0],{parent:par});for(const z of [-1.2,1.2])c.box(.9,.7,1.5,0xb08a5a,[-3.6,1.95,z],{parent:par});};
   const jt=(par,x,y,z,up,nm)=>{const g=c.group(nm,[x,y,z],{parent:par,rot:[up?0:PI,0,0]});c.lathe(good,0xdde2e6,[0,0,0],{parent:g,metal:.85,rough:.16});return g;};
   /* 작업대, 브레드보드 */
   c.box(110,3,100,0xd9c3a0,[0,-1.5,0],{name:'bench',rough:.95});
@@ -34,6 +37,10 @@ build(c){
   const im=new T.InstancedMesh(new T.BoxGeometry(1.05,.06,1.05),c.mat(0x33383c),30*hz.length),mx=new T.Matrix4();let q=0;
   for(const z of hz)for(let k=-15;k<15;k++)im.setMatrixAt(q++,mx.makeTranslation((k+.5)*P,BB+.03,z));bb.add(im);
   for(const s of [-1,1]){c.box(78,.06,.5,0xc8372d,[0,BB+.03,1.27+s*24.2],{parent:bb});c.box(78,.06,.5,0x2d5fb3,[0,BB+.03,1.27+s*17.4],{parent:bb});}
+  /* 브레드보드 줄 이름과, 두 핀 줄이 들어갈 구멍 16개(d줄·h줄) */
+  const bl=c.group('bbL'),bh=c.group('bbH');['e','d','c','b','a'].forEach((n,r)=>{const z=1.27+3.81+r*P;for(const x of [-15.3,15.3])c.text(n,2.5,2.5,[x,BB+.09,z],{parent:bl,bg:n==='d'?'#f07a13':'#f4f2ec',color:n==='d'?'#ffffff':'#5f6b73'});});
+  ['f','g','h','i','j'].forEach((n,r)=>{const z=1.27-3.81-r*P;for(const x of [-15.3,15.3])c.text(n,2.5,2.5,[x,BB+.09,z],{parent:bl,bg:n==='h'?'#f07a13':'#f4f2ec',color:n==='h'?'#ffffff':'#5f6b73'});});
+  for(const z of [ROW,-ROW])for(let i=0;i<8;i++)c.box(2.1,.05,2.1,0xf07a13,[px(i),BB+.02,z],{parent:bh,rough:1});
   /* 1단계: 핀헤더 자체 */
   const h1=c.group('h1',[0,0,0]);header(h1,3,0);
   const ha=c.group('hang',[3,0,-24]);for(let i=0;i<8;i++){c.box(2.34,2.5,2.4,0x1d2023,[px(i),1.25,0],{parent:ha});c.box(.64,.64,10,GOLD,[px(i),1.25,2.2],{parent:ha,metal:.6});c.box(.64,4.4,.64,GOLD,[px(i),3.1,-2.8],{parent:ha,metal:.6});}
@@ -45,12 +52,12 @@ build(c){
   ORDER.forEach(([i,s],k)=>jt(tbB,px(i),0,-s*ROW,false,k<4?J4[k]:'jr'));
   const br=c.sphere(1,0xdde2e6,[(px(5)+px(6))/2,-.35,-ROW],{parent:tbB,name:'bridge',metal:.85,rough:.16,scale:[1.2,.5,.7]});br.position.z=-ROW;
   const gy=c.group('gy'),gyB=c.group('gyB',[0,0,0],{parent:gy}),GH=[];for(let i=0;i<8;i++)GH.push([px(i),-6.4]);
-  pcb(gyB,10.5,8,0x274f9e,GH);GH.forEach(([x,z])=>name(gyB,x,z+2.4));c.box(4,.9,4,0x1b1d20,[.5,2.05,1.4],{parent:gyB});c.box(1.8,.8,3,0x1b1d20,[-6,2,1.2],{parent:gyB});c.box(2,.7,1.2,0xb08a5a,[6,1.95,1.2],{parent:gyB});
+  pcb(gyB,10.5,8,0x274f9e,GH);GH.forEach(([x,z],i)=>{name(gyB,NG[i],x,z+2.9,false,-PI/2,3);name(gyB,NG[i],x,-z-2.9,true,-PI/2,3);});c.box(4,.9,4,0x1b1d20,[.5,2.05,1.4],{parent:gyB});c.box(1.8,.8,3,0x1b1d20,[-6,2,1.2],{parent:gyB});c.box(2,.7,1.2,0xb08a5a,[6,1.95,1.2],{parent:gyB});
   header(c.group('gyH',[0,0,0],{parent:gy}),1.6,-6.4);for(let i=0;i<8;i++)if(i===7)jt(gyB,px(i),0,-6.4,false,'gj');
   c.box(12,2.5,4,0xe99a9a,[0,BB+1.25,-6.4],{name:'sup',rough:1});
   /* 2단계: 휴대폰, 종이 */
   const ph=c.group('phone',[15,21,-19],{rot:[.6,0,0]});c.box(33,1.4,17.5,0x23282d,[0,0,0],{parent:ph,rough:.4});const ps=c.group(undefined,[0,-.1,0],{parent:ph,rot:[0,0,0]});ps.scale.set(.74,1,.74);c.box(39,.1,21,0xdfe7ea,[0,.86,0],{parent:ps});
-  c.box(12.5,.1,12.5,0x1f6b4a,[-8.5,.95,0],{parent:ps});c.box(4.4,.1,3,0x1b1d20,[-9.2,1.02,0],{parent:ps});c.box(12.5,.1,9.4,0x274f9e,[8.5,.95,0],{parent:ps});c.box(2.6,.1,2.6,0x1b1d20,[8.6,1.02,.4],{parent:ps});
+  c.box(12.5,.1,12.5,0xb5392b,[-8.5,.95,0],{parent:ps});c.box(4.4,.1,3,0x1b1d20,[-9.2,1.02,0],{parent:ps});c.box(12.5,.1,9.4,0x274f9e,[8.5,.95,0],{parent:ps});c.box(2.6,.1,2.6,0x1b1d20,[8.6,1.02,.4],{parent:ps});
   for(const [x,z] of [[-8.5,-4.6],[-8.5,4.6],[8.5,-3.2]])for(let i=0;i<8;i++)c.box(.7,.1,.7,GOLD,[x+(i-3.5)*1.45,1.02,z],{parent:ps});
   c.box(39,.1,21,0xffffff,[0,1.15,0],{parent:ps,name:'flash',opacity:0,emissive:0xffffff});
   const pa=c.group('paper',[-19,0,-25]);c.box(30,.2,25,0xfbfaf4,[0,.1,0],{parent:pa,rough:1});[['핀 이름',-8.4,10],['1 ______',-2.4,17],['2 ______',3.2,17],['3 ______',8.8,17]].forEach(([s,z,w])=>c.text(s,w,4.4,[-13+w/2,.26,z],{parent:pa,color:'#2b3238'}));
@@ -79,7 +86,7 @@ steps:[
   anim(t,c){const k=c.loop(t,5);c.move('jump1',0,11*(1-c.ease(k,.6,1.9)+c.ease(k,3.9,4.8)),0);},
   labels:[{at:[px(0),10.5,0],text:'긴 쪽: 점퍼선 자리',off:[0,-40]},{at:[px(2),1.4,.4],text:'짧은 쪽: 보드 구멍에',tone:'act',off:[-40,50]},{at:[px(7)+1.2,4.2,0],text:'검은 플라스틱',off:[58,16]},{at:[px(7)+3,2.5,-24],text:'ㄱ자는 보관',off:[0,-40]}]},
  {title:'보드 앞뒤를 찍고 핀 이름 적기',do:['보드 두 개의 **앞면과 뒷면**을 휴대폰으로 찍어요. 구멍 옆 글자가 다 보이게 해요.','구멍 옆 글자를 종이에 **순서대로** 옮겨 적어요.','GY-521에서는 **VCC, GND, SCL, SDA** 네 개를 표시해 둬요. 우리가 쓰는 핀이에요.'],
-  warn:'그림의 **?**는 글자가 있을 자리예요. 실제 핀 위치는 아직 미확인이라서, 그림 말고 **보드에 인쇄된 글자**가 맞아요.',
+  warn:'빨간 TB6612는 핀 이름이 **뒷면에만** 있어요(12/13 사진으로 확인). 로봇에 붙이면 안 보이니 사진을 꼭 남겨요.',
   why:'핀을 붙이고 나면 검은 플라스틱이 글자를 가릴 수 있어요(미확인). 이름을 모르면 나중에 모터용 6V를 엉뚱한 핀에 넣을 수 있어요.',
   check:'종이에 TB6612 핀 **16개**, GY-521 핀 **8개**의 이름이 다 있어요.',
   cam:[0,56,50,0,6,-6],show:['bench','tb','tbB','gy','gyB','phone','flash','paper','pencil'],
@@ -105,6 +112,14 @@ steps:[
   cam:[17,36,42,0,14,0],show:['bench','bb','tb','tbB','hF','hB'],
   anim(t,c){const k=c.loop(t,8),o=c.ease(k,6.6,7.9),a=c.ease(k,.5,1.9)*(1-c.ease(o,.4,1)),d=c.ease(k,1.9,3.1)*(1-c.ease(o,0,.55));pose(c,'tb',0,UP+12*(1-d)-4*(1-a),0,PI*a);},
   labels:[{at:'tbB',text:'뒤집으면 뒷면이 위',tone:'act',off:[-40,-112]},{at:[-13,BB,17],text:'브레드보드',off:[-30,30]}]},
+ {title:'브레드보드 어디에? 홈 양쪽 d줄과 h줄',do:['브레드보드 **가운데의 긴 홈**을 찾아요. 보드는 이 홈 위에 **걸터앉아요.**','핀 한 줄(8개)은 홈에서 **두 번째 구멍 줄(d)**, 다른 한 줄은 반대쪽 **세 번째 구멍 줄(h)**에 맞춰요.','왼쪽·오른쪽으로는 어디든 괜찮아요. 넓은 가운데가 편해요.','핀 16개가 모두 구멍 위에 있는지 보고, **양쪽을 번갈아** 천천히 눌러요.'],
+  why:'브레드보드는 핀을 똑바로 잡아 주는 **받침대**로만 써요. 전기를 넣지 않고, 납땜이 끝나면 **다시 빼요.** 두 줄 사이는 6칸(약 15mm)이라 홈을 사이에 두고 d와 h가 딱 맞아요.',
+  warn:'맨 바깥의 **빨간·파란 줄(+, −)**에는 꽂지 않아요. 힘을 줘도 안 들어가면 멈춰요. 핀 하나가 구멍을 벗어나 있으면 휘어요.',
+  check:'위에서 **PWMA, VM 같은 이름이 보이고**, 검은 플라스틱이 브레드보드에 닿아 있어요. 글자(a~j)가 없는 브레드보드면 홈에서 줄을 세요.',
+  cam:[2,66,19,0,8,0],show:['bench','bb','bbL','bbH','tb','tbB','hF','hB'],
+  anim(t,c){const k=c.loop(t,8),d=c.ease(k,2.4,3.9)-c.ease(k,7,7.9);pose(c,'tb',0,UP+10*(1-d),0,PI);c.fade('tb',.3+.7*d);},
+  labels:[{at:[-15.3,BB,ROW],text:'한 줄은 d',tone:'act',off:[-46,34]},{at:[15.3,BB,-ROW],text:'다른 줄은 h',tone:'act',off:[52,-34]},{at:[19,BB,1.27],text:'가운데 홈',off:[20,4]}],
+  quiz:{q:'두 핀 줄을 모두 홈의 같은 쪽에 꽂으면 안 될까요?',a:'들어가지 않아요. 홈 한쪽에는 구멍이 5줄뿐인데, 두 핀 줄은 6칸 떨어져 있어요. 그래서 홈을 사이에 두고 걸쳐야 해요.'}},
  {title:'끝 핀 1개만 붙이고, 평평한지 보기',do:['한 줄의 **맨 끝 핀 1개만** 납땜해요.','옆에서 봐요. 보드와 검은 플라스틱 사이에 **틈**이 있으면 기운 거예요.','기울었으면 그 핀을 **다시 녹이면서** 드라이버 끝으로 보드를 살짝 눌러요.','인두를 떼고 **5초** 동안 그대로 눌러요.'],
   warn:'뜨거운 핀과 보드를 **손가락으로 누르지 않아요.**',
   why:'한 곳만 붙어 있으면 다시 녹여서 고칠 수 있어요. 여러 곳을 붙인 뒤에는 한꺼번에 녹일 수 없어서 기운 채로 남아요.',
