@@ -26,8 +26,9 @@ ALIASES = {
 }
 TRUE = {"1", "true", "t", "y", "yes", "o", "성공", "s", "success"}
 FALSE = {"0", "false", "f", "n", "no", "x", "실패", "fail", "failure"}
-ORDER_CTRL = ["fuzzy", "policy_A", "policy_C"]
-LABEL = {"fuzzy": "퍼지(고전)", "policy_A": "A(시뮬만)", "policy_C": "C(시뮬+개입)",
+ORDER_CTRL = ["fuzzy", "policy_A", "policy_C", "policy_C_real"]
+LABEL = {"fuzzy": "퍼지(고전)", "policy_A": "A(시뮬만)", "policy_C": "C_sim(시뮬 자동 교정)",
+         "policy_C_real": "C_real(실물 사람 개입)",
          "clean": "깨끗함", "clutter": "어지러움"}
 
 
@@ -75,20 +76,47 @@ def fisher_p(k1, n1, k2, n2):
 
 
 def load(paths):
-    rows = []
+    """평가에 넣을 시도만 고른다. 뺀 것은 이유별로 세어서 보여 준다(조용히 빠지면 성공률이 왜곡됨)."""
+    rows, skipped, scales = [], defaultdict(list), set()
     for p in paths:
         with open(p, encoding="utf-8-sig") as f:
-            for r in csv.DictReader(f):
+            for i, r in enumerate(csv.DictReader(f), 1):
+                tag = f"{os.path.basename(p)} {i}번째 줄"
+                start = pick(r, "start_id")
+                result = (r.get("result") or "").strip().lower()
+                if start.upper().startswith("T"):
+                    skipped["개입 데이터용 출발점(T1~T5) — 평가 아님"].append(tag)
+                    continue
+                if result == "abort":
+                    skipped["abort(버린 시도)"].append(tag)
+                    continue
                 s = to_bool(pick(r, "success"))
                 if s is None:
-                    continue  # 아직 안 한 시도(빈칸)는 건너뜀
+                    if result == "contact":
+                        skipped["**접점은 닿았는데 success_manual이 빈칸 — 자·각도기로 재서 1/0을 적어야 함**"].append(tag)
+                    else:
+                        skipped["아직 안 한 시도(빈칸)"].append(tag)
+                    continue
+                cause = pick(r, "failure_cause")
+                inter = to_float(pick(r, "interventions")) or 0.0
+                if s and inter > 0:  # 사람이 운전한 성공은 자율 도킹 성공이 아님 (실험_절차.md 2장)
+                    s, cause = False, "사람 개입(자율 성공 아님)"
+                for part in (r.get("mode") or "").split():
+                    if part.startswith("speed_scale="):
+                        scales.add(part.split("=", 1)[1])
                 rows.append(dict(controller=pick(r, "controller") or "?", condition=pick(r, "condition") or "?",
                                  success=s, time_s=to_float(pick(r, "time_s")),
                                  collision=bool(to_bool(pick(r, "collision"))),
-                                 interventions=to_float(pick(r, "interventions")) or 0.0,
-                                 failure_cause=pick(r, "failure_cause"), start_id=pick(r, "start_id"),
+                                 interventions=inter, failure_cause=cause, start_id=start,
                                  source=os.path.basename(p)))
-    return rows
+    notes = [f"{why}: {len(t)}회" + (f" ({', '.join(t[:5])}{' …' if len(t) > 5 else ''})" if "**" in why else "")
+             for why, t in skipped.items()]
+    if len(scales) > 1:
+        notes.append(f"**speed_scale이 섞여 있음({', '.join(sorted(scales))}) — 같은 값끼리만 비교해야 함**")
+    unknown = sorted({r["controller"] for r in rows} - set(ORDER_CTRL))
+    if unknown:
+        notes.append(f"**모르는 방식 이름: {', '.join(unknown)} (쓸 수 있는 이름: {', '.join(ORDER_CTRL)})**")
+    return rows, notes
 
 
 def summarize(rows):
@@ -117,7 +145,7 @@ def fmt_pct(x):
     return "-" if x is None or x != x else f"{100 * x:.0f}%"
 
 
-def write_md(summary, path):
+def write_md(summary, path, notes=()):
     lines = ["# 실물 도킹 실험 결과 (자동 생성: analyze_trials.py)", "",
              "| 조건 | 방식 | 횟수 | 성공 | 성공률 [95% 신뢰구간] | 성공 시 평균 시간 | 충돌 | 실패 원인 |",
              "|---|---|---:|---:|---|---:|---:|---|"]
@@ -130,7 +158,8 @@ def write_md(summary, path):
     conds = sorted({s["condition"] for s in summary})
     any_p = False
     for c in conds:
-        for a, b in [("fuzzy", "policy_A"), ("fuzzy", "policy_C"), ("policy_A", "policy_C")]:
+        for a, b in [("fuzzy", "policy_A"), ("fuzzy", "policy_C_real"), ("policy_A", "policy_C_real"),
+                     ("fuzzy", "policy_C"), ("policy_A", "policy_C"), ("policy_C", "policy_C_real")]:
             if (c, a) in by and (c, b) in by:
                 sa, sb = by[(c, a)], by[(c, b)]
                 p = fisher_p(sa["success"], sa["n"], sb["success"], sb["n"])
@@ -140,7 +169,9 @@ def write_md(summary, path):
     if not any_p:
         lines.append("- (scipy가 없거나 비교할 쌍이 없음)")
     lines += ["", "- 성공률 구간은 Wilson 95% 신뢰구간. 횟수가 적으면 넓다(README 10-2).",
-              "- p값은 '두 방식의 실제 성공률이 같다고 가정할 때, 이만큼 이상 차이가 우연히 나올 확률'. 0.05보다 크면 '차이가 있다고 말하기 어렵다'로 읽는다."]
+              "- p값은 '두 방식의 실제 성공률이 같다고 가정할 때, 이만큼 이상 차이가 우연히 나올 확률'. 0.05보다 크면 '차이가 있다고 말하기 어렵다'로 읽는다. 비교를 여러 번 하면 우연히 0.05 아래가 나올 확률도 커진다."]
+    if notes:
+        lines += ["", "## 뺀 시도와 주의", ""] + [f"- {x}" for x in notes]
     open(path, "w", encoding="utf-8").write("\n".join(lines) + "\n")
 
 
@@ -163,7 +194,7 @@ def plot(summary, path):
     by = {(s["condition"], s["controller"]): s for s in summary}
     fig, ax = plt.subplots(figsize=(8, 4.5), dpi=200)
     w = 0.8 / max(1, len(ctrls))
-    colors = {"fuzzy": "#7a7a7a", "policy_A": "#4C78A8", "policy_C": "#F58518"}
+    colors = {"fuzzy": "#7a7a7a", "policy_A": "#4C78A8", "policy_C": "#F58518", "policy_C_real": "#54A24B"}
     for i, c in enumerate(ctrls):
         xs, ys, el, eh = [], [], [], []
         for j, cond in enumerate(conds):
@@ -191,9 +222,10 @@ def main():
     ap.add_argument("csv", nargs="+")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "results_real"))
     a = ap.parse_args()
-    rows = load(a.csv)
+    rows, notes = load(a.csv)
     if not rows:
-        print("결과가 채워진 시도가 없음 (success 칸이 비어 있음)")
+        print("평가에 쓸 시도가 없음")
+        print("\n".join("- " + x for x in notes))
         return
     os.makedirs(a.out, exist_ok=True)
     summary = summarize(rows)
@@ -201,7 +233,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(summary[0].keys()))
         w.writeheader()
         w.writerows(summary)
-    write_md(summary, os.path.join(a.out, "summary.md"))
+    write_md(summary, os.path.join(a.out, "summary.md"), notes)
     plot(summary, os.path.join(a.out, "success_rates.png"))
     print(open(os.path.join(a.out, "summary.md"), encoding="utf-8").read())
 
