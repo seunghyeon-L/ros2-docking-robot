@@ -8,7 +8,8 @@
   같은 파일을 _tmp/vendor/에 내려받아 그 요청만 로컬 파일로 돌려준다.
 - 찍은 뒤 흰 배경을 잘라 낸다(autocrop).
 - 결과: figs/robot_3d_assembled.png, robot_3d_exploded.png, robot_3d_wiring.png, robot_3d_side.png
-- 충전대 모형(보이기 > 충전대)은 12/12 모양 변경(잘린 V자) 전 것이라 일부러 켜지 않는다.
+- 12/12: 조립도의 좌우를 바로잡고(왼쪽 모터가 로봇 왼쪽) 접점 블록을 4cm 돌출로 바꾼 뒤 다시 찍음.
+- 로봇이 크게 나오도록 충전대 모형(보이기 > 충전대)은 켜지 않고, 바닥의 방향 이름표(앞·로봇 왼쪽·오른쪽)는 숨긴다.
 """
 import sys
 import urllib.request
@@ -26,7 +27,7 @@ CDN = "https://cdn.jsdelivr.net/npm/three@0.128.0/"
 LIBS = ["build/three.min.js", "examples/js/controls/OrbitControls.js", "examples/js/renderers/CSS2DRenderer.js"]
 
 CLEAN_CSS = """
-header.band, #wiring, .panel, .tools, .hint, .msg { display: none !important; }
+header.band, #wiring, .panel, .tools, .hint, .msg, .lbl.dir { display: none !important; }
 .stage { display: block !important; padding: 0 !important; }
 .view { height: 960px !important; min-height: 960px !important; border: 0 !important; border-radius: 0 !important; }
 body { background: #ffffff !important; }

@@ -624,7 +624,7 @@ def slide4(s):
     crop = (0.07, 0.09, 0.0, 0.10)
     px, py, pw, ph = add_picture_fit(s, FIGS / "robot_3d_assembled.png", col_x, 1.8, col_w, 1.7, crop=crop)
     _, _, cap_h = add_box(s, col_x, py + ph + 0.02, col_w, 0.84,
-                          [T("3D 조립도(배치 제안·근삿값, 4 cm 접점 블록 반영 전) — 실물 사진 아님",
+                          [T("3D 조립도(배치 제안·근삿값) — 실물 사진 아님",
                              color=GRAY, role="small")],
                           lambda b: size_map(b, small_delta=0), 10, 10, "4장 3D 설명", name="3D 설명")
     slot_y = py + ph + 0.02 + cap_h + 0.04
