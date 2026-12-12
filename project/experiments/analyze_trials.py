@@ -75,12 +75,34 @@ def fisher_p(k1, n1, k2, n2):
         return None
 
 
+def read_csv(path):
+    """utf-8(BOM 있든 없든) 또는 한국어 엑셀이 저장한 cp949."""
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            with open(path, encoding=enc, newline="") as f:
+                return list(csv.DictReader(f))
+        except UnicodeDecodeError:
+            continue
+    raise SystemExit(f"{path}: 글자 형식을 읽을 수 없음(utf-8, cp949 아님)")
+
+
+def redo_notes(path):
+    """episodes.csv에서 평가용(S*) 시도 중 버리고 다시 한 횟수와 이유. 발표에 같이 적는다(좋은 것만 골랐는지 보이게)."""
+    n = defaultdict(lambda: defaultdict(int))
+    for r in read_csv(path):
+        if (r.get("start_pose") or "").upper().startswith("S") and (r.get("result") or "").strip().lower() == "abort":
+            n[r.get("controller") or "?"][(r.get("failure_cause") or "이유 없음").strip()] += 1
+    if not n:
+        return ["평가 시도 중 버리고 다시 한 것: 0회"]
+    return ["평가 시도 중 버리고 다시 한 것 — " + "; ".join(
+        f"{LABEL.get(c, c)} {sum(w.values())}회({', '.join(f'{k} {v}' for k, v in w.items())})" for c, w in sorted(n.items()))]
+
+
 def load(paths):
     """평가에 넣을 시도만 고른다. 뺀 것은 이유별로 세어서 보여 준다(조용히 빠지면 성공률이 왜곡됨)."""
     rows, skipped, scales = [], defaultdict(list), set()
     for p in paths:
-        with open(p, encoding="utf-8-sig") as f:
-            for i, r in enumerate(csv.DictReader(f), 1):
+        for i, r in enumerate(read_csv(p), 1):
                 tag = f"{os.path.basename(p)} {i}번째 줄"
                 start = pick(r, "start_id")
                 result = (r.get("result") or "").strip().lower()
@@ -221,8 +243,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv", nargs="+")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "results_real"))
+    ap.add_argument("--episodes", help="Pi의 episodes.csv. 버리고 다시 한 횟수를 표 아래에 적음")
     a = ap.parse_args()
     rows, notes = load(a.csv)
+    if a.episodes:
+        notes += redo_notes(a.episodes)
     if not rows:
         print("평가에 쓸 시도가 없음")
         print("\n".join("- " + x for x in notes))

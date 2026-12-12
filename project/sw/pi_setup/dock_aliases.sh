@@ -20,11 +20,12 @@ _dock_args(){   # 모든 launch에 같이 주는 실측값. 라이다 방향을 
 }
 
 # ---- 멈추기 (가장 중요)
+# 급하면 이것보다 launch 창의 Ctrl+C나 로커 스위치가 빠름(stop·estop은 데스크탑에서도 2~4초 걸림, Pi 미측정).
 # 컨트롤러가 죽어 있으면 service call이 끝없이 기다리므로 timeout을 둠(12/12 재검토에서 확인)
 _dock_enable(){ timeout 5 ros2 service call /dock/enable std_srvs/srv/SetBool "{data: $1}" || echo "컨트롤러(fuzzy/policy)가 대답하지 않습니다. 움직이고 있으면 estop 또는 로커 스위치." >&2; }
 stop(){   _dock_enable false; }                                                                    # 자동 도킹 끄기
-estop(){  timeout 6 ros2 topic pub -t 3 /dock_stop std_msgs/msg/Bool "{data: true}" || echo "잠금을 받을 프로그램(twist_mux)이 없습니다. 로커 스위치나 Ctrl+C." >&2; _dock_enable false; }   # 잠금을 먼저 보냄: 모든 명령이 막힘
-unlock(){ _dock_enable false; timeout 6 ros2 topic pub -t 3 /dock_stop std_msgs/msg/Bool "{data: false}"; }   # 자동을 끈 뒤에 풂(안 끄면 푸는 순간 출발함)
+estop(){  timeout 15 ros2 topic pub -t 3 /dock_stop std_msgs/msg/Bool "{data: true}" || echo "잠금을 받을 프로그램(twist_mux)이 없습니다. 로커 스위치나 Ctrl+C." >&2; _dock_enable false; }   # 잠금을 먼저 보냄: 모든 명령이 막힘
+unlock(){ _dock_enable false; timeout 15 ros2 topic pub -t 3 /dock_stop std_msgs/msg/Bool "{data: false}"; }   # 자동을 끈 뒤에 풂(안 끄면 푸는 순간 출발함)
 
 # ---- 켜기
 lidar(){      ros2 launch rplidar_ros rplidar_c1_launch.py serial_port:=/dev/rplidar; }           # 라이다만

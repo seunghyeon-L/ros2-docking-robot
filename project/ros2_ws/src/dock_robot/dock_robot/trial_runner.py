@@ -59,7 +59,7 @@ def print(*args, **kwargs):  # noqa: A001  터미널이 사라져(SSH 끊김) �
         pass
 
 
-class Quit(Exception):
+class Quit(BaseException):
     """사용자가 끝냄 (q, Ctrl+C, SSH 끊김)."""
 
 
@@ -90,6 +90,15 @@ class LineIn:
         if self.eof:
             raise Quit('입력이 닫힘 (SSH 끊김?)')
         return None
+
+    def flush(self):
+        """쌓인 입력을 버림 (전에 더 누른 Enter가 로봇을 움직이지 않게)."""
+        self.buf = b''
+        while not self.eof and select.select([self.fd], [], [], 0)[0]:
+            try:
+                self.eof = not os.read(self.fd, 4096)
+            except OSError:
+                self.eof = True
 
     def ask(self, prompt):
         print(prompt, end='', flush=True)
@@ -231,7 +240,7 @@ class Controller:
         self.stop()
         # 옛 컨트롤러가 사라진 게 보일 때까지 (컨트롤러 두 개가 겹치지 않게)
         t0 = time.monotonic()
-        while self.link.controller_servers() > 0 and time.monotonic() - t0 < 10.0:
+        while self.link.controller_servers() > 0 and time.monotonic() - t0 < 25.0:
             time.sleep(0.1)
         if self.link.controller_servers() > 0:
             raise RuntimeError('/dock/enable 서버가 아직 보임 -> 다른 컨트롤러가 떠 있는지 확인')
@@ -405,9 +414,14 @@ class TrialRunner:
         link = self.link
         link.set_recorder(controller=controller, condition=condition, start_pose=start)
         for k in (3, 2, 1):
-            print(f'\r  {k}초 뒤 시작...   ', end='', flush=True)
-            time.sleep(1.0)
+            print(f'\r  {k}초 뒤 시작...  (Enter = 취소) ', end='', flush=True)
+            if self.lin.poll(1.0) is not None:
+                print('\n  취소함: 시작하지 않았고 기록도 안 남김')
+                return None
         print('\r' + ' ' * 30 + '\r', end='')
+        if link.status and len(link.status) > 15 and link.status[15] >= 0.5:
+            print('  ESP32 fault([15]=1) -> 모터 스위치 끄고 EN 버튼, 그다음 다시')
+            return None
         if link.contact:
             print('  접점이 켜져 있어 시작하지 않음 (로봇을 충전대에서 떼기)')
             return None
@@ -427,8 +441,13 @@ class TrialRunner:
             row = self.read_episode(ep)
             if row is not None:
                 self.ep_active = None
+                link.disable()
                 print()
                 return row
+            if not self.ctrl.running():
+                print(f'\n  컨트롤러가 꺼짐 -> 버리고 다시. 로그 끝부분:\n{self.ctrl.tail()}')
+                self.abort_active()
+                return None
             t = time.monotonic() - t0
             if not checked and t > 2.0:
                 checked = True
@@ -561,7 +580,11 @@ class TrialRunner:
                 print('  이 시도는 버리고 다시 합니다.')
                 return False
         elif result == 'timeout':
-            print('  제한 시간 초과 -> 실패')
+            if not self.ask_yes('  제한 시간 초과. 로봇이 스스로 움직이다가 시간이 다 됐습니까? (안 움직였거나 stop·estop을 눌렀으면 n)'):
+                self.edit_episode(ep, lambda r: tc.mark_episode_redo(r, '장비 문제 - 다시 함'))
+                tc.clear_schedule_row(self.rows[i], f'ep{ep} 장비 문제')
+                self.save_schedule()
+                return False
             v = dict(success=False, lat=None, head=None, cause=tc.CAUSES['4'], collision=False)
         elif result in ('fail', 'success_manual'):
             cause = self.ask_cause(tc.suggest_cause(result))
@@ -581,6 +604,12 @@ class TrialRunner:
                 continue
             ep = tc.episode_in_notes(row)
             er = self.read_episode(ep) if ep is not None else None
+            if er is None:          # 기록기가 아직 옛 에피소드를 기록 중
+                try:
+                    self.link.trigger('abort')
+                    er = self.read_episode(ep)
+                except (RuntimeError, TimeoutError):
+                    pass
             print(f'\n지난번에 시도 {row.get("trial")}({LABEL.get(row["controller"], row["controller"])}, {row["start_id"]}, '
                   f'에피소드 {ep})를 하다가 진행기가 꺼졌습니다.')
             if er is not None and er.get('result') != 'abort' and tc.episode_judged(er):
@@ -653,7 +682,8 @@ class TrialRunner:
             print(f'   출발점 {row["start_id"]}: 판 가운데에서 앞으로 {row.get("start_x_m", "?")} m, '
                   f'왼쪽(+)으로 {row.get("start_y_m", "?")} m, 각도 {row.get("start_heading_deg", "?")}° '
                   f'(0° = 충전대 축과 나란히, 왼쪽 +). 바퀴축 가운데를 십자에.')
-            cmd = self.lin.ask('   로봇을 놓고 물러난 뒤 Enter  [s=나중에, r=직전 시도 다시, q=끝내기] ').lower()
+            self.lin.flush()
+            cmd = self.lin.ask('   로봇을 놓고 물러난 뒤 g+Enter  [s=나중에, r=직전 시도 다시, q=끝내기] ').lower()
             if cmd == 'q':
                 raise Quit('q')
             if cmd == 's':
@@ -665,8 +695,8 @@ class TrialRunner:
                 if j is not None:
                     queue = [j] + [q for q in queue if q != j]
                 continue
-            if cmd:
-                print('   Enter, s, r, q 가운데 하나를 입력하세요.')
+            if cmd not in ('g', 'ㅎ'):
+                print('   g, s, r, q 가운데 하나를 입력하고 Enter.')
                 continue
             if self.link.contact:
                 print('   접점이 이미 닿아 있습니다(/dock_contact=true). 로봇을 충전대에서 떼고 출발점에 다시 놓으세요.')
@@ -704,13 +734,14 @@ class TrialRunner:
             p = tc.TRAIN_STARTS[s]
             print(f'\n── 개입 에피소드 {k + 1}/{self.a.n} ── 출발점 {s}: 앞으로 {p["x"]:.2f} m, 왼쪽(+)으로 {p["y"]:+.2f} m, '
                   f'각도 {p["heading_deg"]:+d}°')
-            cmd = self.lin.ask('   로봇을 놓고 Enter  [s=이 출발점 건너뛰기, q=끝내기] ').lower()
+            self.lin.flush()
+            cmd = self.lin.ask('   로봇을 놓고 물러난 뒤 g+Enter  [s=이 출발점 건너뛰기, q=끝내기] ').lower()
             if cmd == 'q':
                 raise Quit('q')
             if cmd == 's':
                 k += 1
                 continue
-            if cmd:
+            if cmd not in ('g', 'ㅎ'):
                 continue
             if self.link.contact:
                 print('   접점이 이미 닿아 있습니다. 로봇을 떼고 다시.')
