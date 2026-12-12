@@ -1,6 +1,6 @@
 # Pi용 짧은 명령 모음 (pi_deploy_remote.sh가 ~/.bashrc에 "source ~/deploy/pi_setup/dock_aliases.sh"를 한 번 넣음)
 # 로봇마다 다른 값은 ~/dock_params.env 한 곳에만 적음 -> 모든 launch가 같은 값을 씀.
-unalias stop estop unlock lidar agent bringup fuzzy policy teleop status power 2>/dev/null   # 같은 이름의 alias가 있으면 아래 함수 정의가 문법 오류가 남
+unalias stop estop unlock lidar agent bringup fuzzy policy teleop status live power practice dockon scancheck 2>/dev/null   # 같은 이름의 alias가 있으면 아래 함수 정의가 문법 오류가 남
 DOCK_ENV="$HOME/dock_params.env"
 
 _dock_args(){   # 모든 launch에 같이 주는 실측값. 라이다 방향을 아직 안 정했으면 멈춤
@@ -23,8 +23,8 @@ _dock_args(){   # 모든 launch에 같이 주는 실측값. 라이다 방향을 
 # 컨트롤러가 죽어 있으면 service call이 끝없이 기다리므로 timeout을 둠(12/12 재검토에서 확인)
 _dock_enable(){ timeout 5 ros2 service call /dock/enable std_srvs/srv/SetBool "{data: $1}" || echo "컨트롤러(fuzzy/policy)가 대답하지 않습니다. 움직이고 있으면 estop 또는 로커 스위치." >&2; }
 stop(){   _dock_enable false; }                                                                    # 자동 도킹 끄기
-estop(){  ros2 topic pub -t 3 /dock_stop std_msgs/msg/Bool "{data: true}"; _dock_enable false; }   # 잠금을 먼저 보냄: 모든 명령이 막힘
-unlock(){ ros2 topic pub -t 3 /dock_stop std_msgs/msg/Bool "{data: false}"; }                      # 잠금 풀기
+estop(){  timeout 6 ros2 topic pub -t 3 /dock_stop std_msgs/msg/Bool "{data: true}" || echo "잠금을 받을 프로그램(twist_mux)이 없습니다. 로커 스위치나 Ctrl+C." >&2; _dock_enable false; }   # 잠금을 먼저 보냄: 모든 명령이 막힘
+unlock(){ _dock_enable false; timeout 6 ros2 topic pub -t 3 /dock_stop std_msgs/msg/Bool "{data: false}"; }   # 자동을 끈 뒤에 풂(안 끄면 푸는 순간 출발함)
 
 # ---- 켜기
 lidar(){      ros2 launch rplidar_ros rplidar_c1_launch.py serial_port:=/dev/rplidar; }           # 라이다만
@@ -40,6 +40,10 @@ dockon(){     _dock_enable true; }                # 자동 도킹 켜기
 teleop(){     echo "켜질 때 'speed 0.10  turn 0.50'이 나와야 합니다. 0.5로 나오면 x를 16번, c를 7번 눌러 줄이세요."
   ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/cmd_vel_teleop -p speed:=0.1 -p turn:=0.5; }
 
+# ---- 연습 (바퀴·라이다 없이 가짜 로봇으로 dockon, stop, estop, unlock, teleop을 쳐 봄)
+practice(){   ros2 launch dock_robot fake_test.launch.py scan_yaw_offset:=0.0 scan_flip:=false; }
+
 # ---- 보기
+live(){       ros2 topic echo --qos-reliability best_effort /esp32_status; }                       # ESP32 상태 17칸을 계속 보기(맨 위가 [0]). 끝내기 Ctrl+C
 status(){     ros2 topic echo --qos-reliability best_effort --once /esp32_status; }                # ESP32 상태 17칸
 power(){      vcgencmd get_throttled; vcgencmd measure_temp; vcgencmd pmic_read_adc EXT5V_V; }     # 0x0이어야 정상
