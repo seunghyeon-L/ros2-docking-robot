@@ -16,7 +16,7 @@ GUIDE.hw=(()=>{
       const w=c.wire([[a[0],12,a[1]],[a[0],17,a[1]],...(o.via||[m(.28),m(.72)]),[b[0],17,b[1]],[b[0],12,b[1]]],1.3,color,{parent:g,seg:70});if(o.n)H.mark(c,g,o.n,o.nx,a[1],10.5,color);if(o.m)H.mark(c,g,o.m[0],o.m[1],b[1],12,color);if(o.cap)H.mark(c,c.group('L'+name),o.cap[0],o.cap[1],o.cap[2],o.cap[3]||43,color);g.userData.curve=w.userData.curve;return g;},
     /* 점퍼를 하나씩 위에서 꽂는 움직임. 다 꽂히면 hold초 쉬고 다시 */
     plug(c,names,t,per=.65,hold=5){const k=c.loop(t,names.length*per+hold);names.forEach((n,i)=>{const e=c.ease(k,i*per+.1,i*per+.75);c.move(n,0,26*(1-e),0);c.fade(n,e);c.fade('L'+n,e);});},
-    /* TB6612FNG: 전원 쪽(x=-21)과 명령 쪽(x=21). 흔한 배치로 그림, 실물 배치는 미확인 */
+    /* TB6612FNG: 전원 쪽(x=-21)과 명령 쪽(x=21). 핀 순서는 12/13 실물 사진과 같음 */
     TB:{VM:[-21,-28],VCC:[-21,-20],GNDm:[-21,-12],AO1:[-21,-4],AO2:[-21,4],BO2:[-21,12],BO1:[-21,20],GNDp:[-21,28],PWMA:[21,-28],AIN2:[21,-20],AIN1:[21,-12],STBY:[21,-4],BIN1:[21,4],BIN2:[21,12],PWMB:[21,20],GND:[21,28]},
     tb(c){c.box(56,4,76,0x17635a,[0,-2,0],{name:'tb',rough:.8});c.box(7,2.6,15,0x16181b,[0,1.3,0],{name:'tb'});c.text('모터 드라이버 TB6612',30,3.6,[0,.12,34.6],{name:'tb'});
       Object.entries(H.TB).forEach(([n,[x,z]])=>{H.pins(c,'tb',[[x,z]]);c.text(n.replace(/[mp]$/,''),11.5,5.6,[x*.5,.12,z],{name:'tb'});});},
