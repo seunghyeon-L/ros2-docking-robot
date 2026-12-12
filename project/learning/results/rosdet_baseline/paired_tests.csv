@@ -1,0 +1,25 @@
+compare,eval_walls,condition,n,success_1,success_2,only_1,only_2,diff_pp,diff_lo,diff_hi,p_mcnemar,p_holm4
+C_sim(빔180) vs fuzzy_rosdet(빔500),near,clean,300,265,262,6,3,1,-0.9567,2.957,0.5078,0.5078
+C_sim(빔180) vs fuzzy_rosdet(빔500),near,clutter,300,250,260,11,21,-3.333,-7.01,0.3432,0.1102,0.2204
+C_sim(빔180) vs fuzzy_rosdet(빔500),far,clean,300,71,262,1,192,-63.67,-69.19,-58.15,3.091e-56,1.236e-55
+C_sim(빔180) vs fuzzy_rosdet(빔500),far,clutter,300,89,261,4,176,-57.33,-63.23,-51.44,5.647e-47,1.694e-46
+C_sim(빔500) vs fuzzy_rosdet(빔500),near,clean,300,264,262,6,4,0.6667,-1.398,2.731,0.7539,0.7539
+C_sim(빔500) vs fuzzy_rosdet(빔500),near,clutter,300,247,260,11,24,-4.333,-8.167,-0.4994,0.04096,0.08192
+C_sim(빔500) vs fuzzy_rosdet(빔500),far,clean,300,69,262,0,193,-64.33,-69.75,-58.91,1.593e-58,6.372e-58
+C_sim(빔500) vs fuzzy_rosdet(빔500),far,clutter,300,86,261,2,177,-58.33,-64.06,-52.6,4.205e-50,1.262e-49
+C_sim(빔180) vs fuzzy_rosdet(빔180),near,clean,300,265,246,23,4,6.333,3.015,9.652,0.0003107,0.0006215
+C_sim(빔180) vs fuzzy_rosdet(빔180),near,clutter,300,250,246,23,19,1.333,-2.898,5.565,0.644,0.644
+C_sim(빔180) vs fuzzy_rosdet(빔180),far,clean,300,71,245,1,175,-58,-63.66,-52.34,3.696e-51,1.478e-50
+C_sim(빔180) vs fuzzy_rosdet(빔180),far,clutter,300,89,247,8,166,-52.67,-58.89,-46.44,1.552e-39,4.657e-39
+C_mix(빔500) vs fuzzy_rosdet(빔500),near,clean,300,266,262,9,5,1.333,-1.107,3.773,0.424,0.8479
+C_mix(빔500) vs fuzzy_rosdet(빔500),near,clutter,300,202,260,7,65,-19.33,-24.43,-14.24,6.964e-13,2.786e-12
+C_mix(빔500) vs fuzzy_rosdet(빔500),far,clean,300,262,262,3,3,0,-1.6,1.6,1,1
+C_mix(빔500) vs fuzzy_rosdet(빔500),far,clutter,300,222,261,13,52,-13,-18.06,-7.942,1.169e-06,3.506e-06
+teacher vs fuzzy_rosdet(빔500),near,clean,300,265,262,3,0,1,-0.1259,2.126,0.25,0.6562
+teacher vs fuzzy_rosdet(빔500),near,clutter,300,264,260,4,0,1.333,0.03541,2.631,0.125,0.5
+teacher vs fuzzy_rosdet(빔500),far,clean,300,265,262,3,0,1,-0.1259,2.126,0.25,0.6562
+teacher vs fuzzy_rosdet(빔500),far,clutter,300,265,261,5,1,1.333,-0.2599,2.927,0.2188,0.6562
+fuzzy_perceived(빔180) vs fuzzy_rosdet(빔500),near,clean,300,250,262,8,20,-4,-7.427,-0.5726,0.0357,0.0714
+fuzzy_perceived(빔180) vs fuzzy_rosdet(빔500),near,clutter,300,142,260,10,128,-39.33,-45.59,-33.08,3.074e-27,1.229e-26
+fuzzy_perceived(빔180) vs fuzzy_rosdet(빔500),far,clean,300,263,262,5,4,0.3333,-1.626,2.293,1,1
+fuzzy_perceived(빔180) vs fuzzy_rosdet(빔500),far,clutter,300,245,261,11,27,-5.333,-9.315,-1.351,0.01385,0.04156

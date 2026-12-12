@@ -1,9 +1,10 @@
 """시뮬레이터에서 돌리는 정책들 (모두 actor(ep, scan) -> (v, w) 꼴).
 
 - Teacher:   정답 d, α 를 퍼지 제어기에 넣음 (오라클). lead=True 면 '충전대 축 앞쪽 점 겨누기'.
-- Perceived: 180칸 스캔에서 V자 인식(vdetect) -> d, α -> 같은 퍼지 제어기 (고전 기준선, 실제 로봇과 같은 방식).
+- Perceived: 180칸 스캔에서 V자 인식(vdetect) -> d, α -> 같은 퍼지 제어기 (고전 기준선 fuzzy_perceived. 인식기는 이 폴더에서 짠 간단한 것).
 - Student:   180칸 스캔 -> MLP -> [v, w] (policy_numpy, numpy만).
 - Mixed:     DAgger 수집용 (확률 beta로 선생 명령 실행, 아니면 학생).
+- rosdet.RosDet: 실제 로봇의 ROS 인식기(v_detector)와 노드 로직 + 같은 퍼지 (고전 기준선 fuzzy_rosdet).
 퍼지 규칙은 project/sw/fuzzy_docking.py 를 그대로 import 한다(복사하지 않음, 논리 동일).
 """
 import math
@@ -104,7 +105,8 @@ class Mixed:
 
 
 def make_actor(spec):
-    """spec: ('teacher', lead) / ('perceived', lead) / ('student', npz_path)"""
+    """spec: ('teacher', lead) / ('perceived', lead) / ('student', npz_path)
+    / ('rosdet', 빔 수 500|180) / ('raw500', 안쪽 spec = 빔 500개를 180칸으로 묶어 넣음)  (뒤 둘은 rosdet.py)"""
     kind, arg = spec
     if kind == "teacher":
         return Teacher(lead=bool(arg))
@@ -112,4 +114,10 @@ def make_actor(spec):
         return Perceived(lead=bool(arg))
     if kind == "student":
         return Student(arg)
+    if kind == "rosdet":
+        from rosdet import RosDet
+        return RosDet(int(arg))
+    if kind == "raw500":
+        from rosdet import RawBinned
+        return RawBinned(make_actor(arg))
     raise ValueError(spec)

@@ -1,0 +1,28 @@
+{
+ "n_eval": 300,
+ "eval_seeds": "1000000~1000299",
+ "eval_seconds": 1168.7,
+ "ros_file_sha256_12": {
+  "v_detector.py": "94f65555e3d1",
+  "synthetic.py": "44335fb9f466",
+  "fuzzy.py": "1d76082f2e66",
+  "dock_detector_node.py": "67707b71d384",
+  "fuzzy_dock_node.py": "00cae1a2f0a0"
+ },
+ "wrong_lock_m": 0.1,
+ "matches_wall_generalization": true,
+ "mismatch": [],
+ "recheck": {
+  "why": "평가 뒤 fuzzy_dock 노드 규칙이 바뀜(마지막 직진 2->3초, 정지 1초 이어지면 꺼짐)",
+  "episodes": 2400,
+  "different": 0,
+  "ros_file_sha256_12": {
+   "v_detector.py": "94f65555e3d1",
+   "synthetic.py": "44335fb9f466",
+   "fuzzy.py": "1d76082f2e66",
+   "dock_detector_node.py": "67707b71d384",
+   "fuzzy_dock_node.py": "c732555df000",
+   "dock_controller.py": "b076a30dc6e9"
+  }
+ }
+}

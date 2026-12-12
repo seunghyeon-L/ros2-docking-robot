@@ -14,3 +14,4 @@ models/policy_C_r*.npz
 
 # 평가 에피소드별 기록은 클 수 있음 (summary.csv, *.png는 올림)
 results/eval_episodes.csv
+results/rosdet_baseline/episodes.csv
