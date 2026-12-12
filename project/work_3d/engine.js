@@ -70,7 +70,7 @@ function camFor(st,ch){const c=st.cam||ch.cam;const p=new THREE.Vector3(c[0],c[1
 function go(id,i,jump){
   const ch=chapters.find(c=>c.id===id)||chapters[0];cur=ch;si=Math.max(0,Math.min(ch.steps.length-1,i|0));
   const st=ch.steps[si];$('pick').value=ch.id;renderText(ch,st);
-  try{history.replaceState(null,'','#'+ch.id+'/'+(si+1));}catch(e){}
+  try{history.replaceState(null,'','#'+ch.id+'-'+(si+1));}catch(e){}
   t0=performance.now();paused=false;$('pause').textContent='움직임 멈추기';$('pause').hidden=!st.anim;
   if(!hasGL)return;
   const {ctx,scene}=build(ch);applyStep(ch,st,ctx);
@@ -114,7 +114,7 @@ function frame(now){
 }
 function resize(){if(!hasGL)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();if(cur&&camT===1){const to=camFor(cur.steps[si],cur);camera.position.copy(to.p);controls.target.copy(to.g);camTo=to;}}
 function step(d){const ci=chapters.indexOf(cur),n=si+d;if(n<0){if(ci>0)go(chapters[ci-1].id,chapters[ci-1].steps.length-1);}else if(n>=cur.steps.length){if(ci<chapters.length-1)go(chapters[ci+1].id,0);}else go(cur.id,n);}
-function fromHash(){const m=decodeURIComponent(location.hash.slice(1)).split('/');return [m[0],(parseInt(m[1])||1)-1];}
+function fromHash(){const m=decodeURIComponent(location.hash.slice(1)).split(/[-\/]/);return [m[0],(parseInt(m[1])||1)-1];}
 window.GUIDE={
   add(ch){chapters.push(ch);},chapters,go,
   start(){
