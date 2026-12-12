@@ -136,6 +136,7 @@ window.GUIDE={
       ['show','add','hide','dim','hi'].forEach(k=>(st[k]||[]).forEach(n=>{if(!ctx.parts[n])out.push(`${w} ${k}: 없는 이름 ${n}`);}));
       go(ch.id,i,true);controls.update();camera.updateMatrixWorld();
       try{if(st.anim)for(let t=0;t<12;t+=.25){st.anim(t,ctx);Object.entries(ctx.parts).forEach(([n,a])=>a.forEach(m=>{if(![m.position.x,m.position.y,m.position.z].every(isFinite))throw new Error('위치가 숫자가 아님 '+n);}));}}catch(e){out.push(w+' anim: '+e.message);}
+      if(document.documentElement.scrollWidth>innerWidth+1)out.push(w+' 화면이 옆으로 넘침');
       try{placeLabels(ctx);lbs.forEach((a,x)=>{const [ax,ay]=a._a;if(ax<0||ay<0||ax>stage.clientWidth||ay>stage.clientHeight)out.push(`${w} 이름표 대상이 화면 밖: ${a.text}`);lbs.slice(x+1).forEach(b=>{const p=a._r,q=b._r;if(p[0]<q[2]&&q[0]<p[2]&&p[1]<q[3]&&q[1]<p[3])out.push(`${w} 이름표 겹침: ${a.text} / ${b.text}`);});});}catch(e){out.push(w+' 이름표: '+e.message);}
     });});
     go(keep[0],keep[1],true);return out.length?out:['문제 없음'];
