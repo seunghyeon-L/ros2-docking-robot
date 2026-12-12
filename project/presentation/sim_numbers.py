@@ -12,8 +12,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LEARN = HERE.parent / "learning"
 CELLS = [("near", "clean"), ("near", "clutter"), ("far", "clean"), ("far", "clutter")]
-KO = {"teacher": "선생 (정답 위치, 참고용 상한)", "fuzzy": "고전 (로봇의 V자 인식기 + 퍼지)", "A": "A (시연만)",
-      "C_sim": "C_sim (A + 자동 선생 교정)", "C_mix": "C_mix (교정 + 벽 위치 섞음)"}
+KO = {"teacher": "선생 (정답 위치, 참고용 상한)", "fuzzy": "고전 (V자 인식 + 퍼지)",
+      "A": "A 시연만 · 한 종류 방", "C_sim": "C_sim 교정 · 한 종류 방",
+      "A_rooms": "A 시연만 · 여러 방", "C_rooms": "C_sim 교정 · 여러 방"}
 
 
 def _read(p):
@@ -63,9 +64,10 @@ def figure(path):
     from rosdet_experiment import _figure
     rows = [dict(policy=p, beams="500", eval_walls=w, condition=c, **{k: float(r[k]) for k in ("success_rate", "ci_low", "ci_high")})
             for (p, w, c), r in ROWS.items()]
-    _figure(rows, str(path), 300, show=[("teacher", "500", "선생\n(정답 위치)"), ("fuzzy", "500", "고전\n(V자 인식+퍼지)"),
-                                        ("A", "500", "A\n(시연만)"), ("C_sim", "500", "C_sim\n(+교정)"),
-                                        ("C_mix", "500", "C_mix\n(+벽 섞음)")],
+    _figure(rows, str(path), 300, show=[("teacher", "500", "선생\n(상한)"), ("fuzzy", "500", "고전\n(퍼지)"),
+                                        ("A", "500", "A\n(한 종류 방)"), ("C_sim", "500", "C_sim\n(한 종류 방)"),
+                                        ("A_rooms", "500", "A\n(여러 방)"),
+                                        ("C_rooms", "500", "C_sim\n(여러 방)")],
             title="도킹 성공률: 사람이 쓴 규칙(점선 왼쪽)과 학습 정책\n2D 시뮬레이션, 칸마다 300회, 오차막대 = 95% 구간, 라이다 500점 입력")
 
 

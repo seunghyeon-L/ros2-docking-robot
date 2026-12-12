@@ -505,16 +505,16 @@ def slide1(s):
         H("주요 기능"),
         N("ESP32(FreeRTOS): 바퀴 속도 PI 100 Hz, 명령이 0.2 s 끊기면 스스로 정지하도록 설계(실물 미시험), 엔코더·IMU·접점 읽기"),
         N("Pi 5(ROS 2 Jazzy): 라이다 → [퍼지 또는 학습 정책] → twist_mux(사람 명령을 자동 명령보다 우선) → micro-ROS → ESP32"),
-        N("2D 시뮬레이터: 선생 시연 → 정책 A(행동 복제 BC: 시연을 그대로 따라 배움) → 자동 선생 교정(3회차) → C_sim. "
+        N("2D 시뮬레이터: 선생 시연 → 정책 A(행동 복제 BC: 시연을 그대로 따라 배움) → 자동 선생 교정(4회차) → C_sim. "
           "실물: A + 사람 키보드 개입 → C_real"),
         H("주요 결과"),
         D("확인된 것: Pi 5에 ROS 2 Jazzy·라이다 드라이버 설치, ESP32 micro-ROS 펌웨어 빌드 성공(업로드 전), "
           "2D 시뮬레이터·학습 파이프라인 동작"),
         D("전원 배선 실측 통과: 모터용 5.97 V, Pi용 5.09 V (멀티미터, 12/10~11)"),
-        D(B("2D 시뮬레이션"), "(조건마다 300회, 깨끗함 / 어지러움): 시연만 배운 A ", N2D.pair("A", "near", 0),
-          " → 틀어진 장면을 고쳐 준 C_sim ", B(N2D.pair("C_sim", "near", 0)), ", 고전 방식 ", B(N2D.pair("fuzzy", "near", 0))),
-        D("배운 방과 벽 위치가 다르면 C_sim은 ", B(N2D.pair("C_sim", "far", 0)), "로 무너지고, 여러 방을 섞어 배우면 ",
-          N2D.pair("C_mix", "far", 0), "로 회복. 고전 방식은 그대로 ", N2D.pair("fuzzy", "far", 0), ". ", B("실제 로봇 성능 아님")),
+        D(B("2D 시뮬레이션"), "(조건마다 300회, 깨끗함 / 어지러움): 시연만 배운 A ", N2D.pair("A_rooms", "near", 0),
+          " → 틀어진 장면을 고쳐 준 C_sim ", B(N2D.pair("C_rooms", "near", 0)), ", 고전 방식 ", B(N2D.pair("fuzzy", "near", 0))),
+        D("한 종류 방에서만 배우면 벽 위치가 바뀔 때 ", B(N2D.pair("C_sim", "far", 0)), "로 무너지고, 여러 방에서 배우면 ",
+          N2D.pair("C_rooms", "far", 0), "로 버팀. 고전 방식은 그대로 ", N2D.pair("fuzzy", "far", 0), ". ", B("실제 로봇 성능 아님")),
         D(B("[실물 결과: 12/13 측정 후 기입]", color=RED)),
         H("기대 효과"),
         D("사람 시간을 적게 들여 로봇 데이터를 모으는 방법 → 서빙·물류 로봇의 충전 자동화에 응용"),
@@ -717,7 +717,7 @@ def slide5(s):
                 emu(cm[0]), emu(cm[1] if r % 2 else 0.03), emu(cm[2]), emu(cm[3] if r % 2 else 0.03))
 
     proc = [
-        N(B("[완료]"), " 2D 시뮬레이션: 깨끗함·어지러움 두 조건, 고전·A·C_sim·C_mix를 조건마다 300회, "
+        N(B("[완료]"), " 2D 시뮬레이션: 깨끗함·어지러움 두 조건, 고전·A·C_sim을 조건마다 300회, "
           "같은 평가 배치(학습에 쓰지 않은 씨앗)로 비교 + Gazebo에서 실제 ROS 노드로 확인"),
         N(B("[예정]"), " 실물: 고전·A·C_real, 조건당 [N]회(계획 30회, 줄이면 오차 범위를 같이 표기)", sb=2),
         N(B("[예정]"), " 사람 개입 1회차: A가 실패하려는 순간 키보드로 넘겨받아 바로잡음 → 개입 구간으로 미세조정 → C_real", sb=2),
@@ -739,12 +739,12 @@ def slide5(s):
         D("성공: 접점이 닿고(/dock_contact) 그때 옆 어긋남 ≤ 2 cm·각도 ≤ 10°. 실물은 기록지로 확인"),
         D("시뮬레이터: 2D 직접 제작 + Gazebo 시험. Isaac Sim은 쓰지 않음(공식 최소 VRAM 16GB, 보유 GPU 12GB)"),
         T(B("결과 설명 (2D 시뮬레이션)", color=BLUE), role="head", sb=5),
-        D(B("① 데이터 루프는 효과가 큼: "), "C_sim − A = ", N2D.diff("C_sim", "A", "near", "clean"), " / ",
-          N2D.diff("C_sim", "A", "near", "clutter"), " (벽 가까이, 깨끗함 / 어지러움)"),
-        D(B("② 잘 만든 고전 방식은 그만큼 하거나 더 잘함: "), N2D.pair("fuzzy", "near", 0), " 대 C_sim ",
-          N2D.pair("C_sim", "near", 0)),
-        D(B("③ 학습 정책은 배운 방과 다르면 무너짐: "), "벽이 멀면 C_sim ", N2D.pair("C_sim", "far", 0),
-          " → 방을 섞어 배우면(C_mix) ", N2D.pair("C_mix", "far", 0)),
+        D(B("① 데이터 루프는 효과가 큼: "), "A → C_sim ", N2D.diff("C_rooms", "A_rooms", "near", "clean"), " / ",
+          N2D.diff("C_rooms", "A_rooms", "near", "clutter"), " (여러 방에서 배움, 벽 가까이)"),
+        D(B("② 잘 만든 고전 방식과 비슷해짐(이기지는 못함): "), "고전 ", N2D.pair("fuzzy", "near", 0), ", C_sim ",
+          N2D.pair("C_rooms", "near", 0)),
+        D(B("③ 배운 방과 다르면 무너짐: "), "한 종류 방에서만 배운 C_sim은 벽이 멀면 ", N2D.pair("C_sim", "far", 0),
+          " → 여러 방에서 배우면 ", N2D.pair("C_rooms", "far", 0)),
         T(B("주의  "), "시뮬레이션 결과, 실제 로봇 아님 · C_sim을 고친 것은 사람이 아니라 정답을 아는 자동 선생 · "
           "물건이 길을 막지 않아 주로 인식 방해 · 고전 인식기는 충전대 치수를 정확히 앎 · 로봇 앞 모양(접점 0.12 m) 실측 전",
           role="small", color=GRAY, sb=5),
@@ -758,7 +758,7 @@ def slide5(s):
     write_paras(tbl.cell(3, 0)._tc.txBody, [T("")], {"body": 10})
     cx, cy, cw = X0 + 0.07, Y0 + head_h + r1 + head_h + 0.05, col_w[0] - 0.14
     _, _, th = add_box(s, cx, cy, cw, 0.3,
-                       [T(B("2D 시뮬레이션 결과"), " 도킹 성공률 — 칸마다 300회, 95% 오차 약 ±4~6%p", color="000000")],
+                       [T(B("2D 시뮬레이션 성공률"), " — 칸마다 300회, 오차 ±6%p 안", color="000000")],
                        lambda b: size_map(b), 11, 10, "5장 결과 제목", name="결과 표 제목",
                        marg=(0.02, 0.02, 0.02, 0.02))
     hdr = lambda t: [T(B(t), align="c", color="000000")]
@@ -768,9 +768,10 @@ def slide5(s):
         [hdr("정책"), hdr("벽 가까이") + hdr("깨끗함"), hdr("벽 가까이") + hdr("어지러움"), hdr("벽 멀리") + hdr("깨끗함"), hdr("벽 멀리") + hdr("어지러움")],
         [name("선생 (정답 위치, 상한)")] + num("teacher"),
         [name(B("고전 (V자 인식+퍼지)"))] + num("fuzzy", True),
-        [name("A (시연만)")] + num("A"),
-        [name(B("C_sim (A+자동 교정)"))] + num("C_sim", True),
-        [name("C_mix (+벽 섞어 배움)")] + num("C_mix"),
+        [name("A · 한 종류 방")] + num("A"),
+        [name("C_sim · 한 종류 방")] + num("C_sim"),
+        [name("A · 여러 방")] + num("A_rooms"),
+        [name(B("C_sim · 여러 방"))] + num("C_rooms", True),
     ]
     ty = cy + 0.3
     slot_h = 0.62
@@ -783,12 +784,12 @@ def slide5(s):
              lambda b: size_map(b, small_delta=1.5), 12, 10, "5장 실물 결과 빈칸")
 
     memo5 = (
-        f"2D 시뮬레이션에서 조건마다 300회 시험해 세 가지를 알았습니다. 첫째, 데이터 루프는 효과가 컸습니다. 시연만 배운 A는 깨끗함 {N2D.pct('A', 'near', 'clean', 0)}, "
-        f"어지러움 {N2D.pct('A', 'near', 'clutter', 0)}였는데, A가 틀어진 장면에 자동 선생이 정답을 붙여 다시 배운 C_sim은 {N2D.pct('C_sim', 'near', 'clean', 0)}, "
-        f"{N2D.pct('C_sim', 'near', 'clutter', 0)}로 올랐습니다. 둘째, 그래도 잘 만든 고전 방식을 이기지는 못했습니다. 로봇에 올릴 V자 인식기와 퍼지 규칙은 "
+        f"2D 시뮬레이션에서 조건마다 300회 시험해 세 가지를 알았습니다. 첫째, 데이터 루프는 효과가 컸습니다. 시연만 배운 A는 깨끗함 {N2D.pct('A_rooms', 'near', 'clean', 0)}, "
+        f"어지러움 {N2D.pct('A_rooms', 'near', 'clutter', 0)}였는데, A가 틀어진 장면에 자동 선생이 정답을 붙여 다시 배운 C_sim은 {N2D.pct('C_rooms', 'near', 'clean', 0)}, "
+        f"{N2D.pct('C_rooms', 'near', 'clutter', 0)}로 올랐습니다. 둘째, 잘 만든 고전 방식과 비슷한 수준까지 왔지만 이기지는 못했습니다. 로봇에 올릴 V자 인식기와 퍼지 규칙은 "
         f"{N2D.pct('fuzzy', 'near', 'clean', 0)}, {N2D.pct('fuzzy', 'near', 'clutter', 0)}였습니다. 처음에는 시뮬레이터용으로 간단히 만든 인식기와 비교해서 학습이 크게 이기는 것처럼 보였는데, "
-        f"실제로 쓸 인식기로 다시 재니 그 차이가 사라졌습니다. 셋째, 학습 정책은 배운 방에 기댑니다. 충전대를 벽에서 멀리 떼자 C_sim은 {N2D.pct('C_sim', 'far', 'clean', 0)}, "
-        f"{N2D.pct('C_sim', 'far', 'clutter', 0)}로 무너졌고, 벽 위치를 섞어 다시 배우자 {N2D.pct('C_mix', 'far', 'clean', 0)}, {N2D.pct('C_mix', 'far', 'clutter', 0)}로 돌아왔습니다. "
+        f"실제로 쓸 인식기로 다시 재니 그 차이가 사라졌습니다. 셋째, 학습 정책은 배운 방에 기댑니다. 벽 앞 방에서만 배운 C_sim은 충전대를 벽에서 멀리 떼자 {N2D.pct('C_sim', 'far', 'clean', 0)}, "
+        f"{N2D.pct('C_sim', 'far', 'clutter', 0)}로 무너졌고, 벽 거리와 가구를 다양하게 섞은 방에서 배우자 {N2D.pct('C_rooms', 'far', 'clean', 0)}, {N2D.pct('C_rooms', 'far', 'clutter', 0)}로 버텼습니다. "
         "이 숫자는 시뮬레이션 결과이고, C_sim을 고친 것은 사람이 아니라 정답을 아는 자동 선생입니다.")
     set_notes(s, f"""
 실험은 2D 시뮬레이션과 실물로 나눠서 진행하고, 결과를 말할 때도 둘을 구분합니다. 시뮬레이터는 원래 Isaac Sim을 쓰려 했지만, 공식 최소 사양이 VRAM 16GB인데 저희 GPU는 12GB이고, Isaac Sim은 WSL2에서 사실상 지원되지 않는다는 NVIDIA 포럼 답변도 있었습니다(직접 확인은 안 했습니다). 그래서 일정과 위험을 고려해 2D 시뮬레이션과 실제 로봇 데이터를 쓰기로 했고, Isaac은 직접 돌려 보지 않고 공식 문서로 판단했습니다. {memo5} 실물 결과는 [실물 결과 한 문장 자리]입니다.
@@ -808,7 +809,7 @@ def appendix(prs, header_src, title_src):
     x, y, w, h = add_picture_fit(s, FIGS / "sim_success_500.png", 0.3, 1.12, 12.7, 4.75)
     fair = ("고전 방식에는 로봇에 올릴 V자 인식기와 퍼지 노드를 그대로 썼고, 두 방식 모두 실물 라이다와 같은 약 500점을 받음. "
             "처음에 쓴 간단한 인식기는 어지러울 때 47%뿐이라 학습이 크게 이기는 것처럼 보였음 → 기준선을 바꿔 다시 잼")
-    amount = (f"시연만 C_sim과 같은 양으로 늘린 A_eq는 {N2D.pair('A_eq', 'near', 0)}, C_sim은 {N2D.pair('C_sim', 'near', 0)} "
+    amount = (f"(한 종류 방에서) 시연만 C_sim과 같은 양으로 늘린 A_eq는 {N2D.pair('A_eq', 'near', 0)}, C_sim은 {N2D.pair('C_sim', 'near', 0)} "
               "→ 개선은 \"틀어진 장면에 붙인 정답\" 덕분으로 봄")
     lidar = (f"라이다를 180점으로 배운 첫 C_sim은 실물 실험과 같은 물건 배치에서 {LAYOUT_OLD}, 500점으로 다시 배우자 {LAYOUT_NEW} "
              "→ 학습 때 입력을 실물과 같게 맞추는 것이 중요했음")
@@ -841,7 +842,7 @@ def appendix(prs, header_src, title_src):
         D("보상 설계가 필요 없음(강화학습 도킹 [9]은 보상이 드물어 학습이 어려움)"),
         T(B("C_sim과 C_real은 무엇이 다른가?", color=BLUE), role="head", sb=10),
         D(B("C_sim"), " = 2D 시뮬레이터에서 자동 선생(정답 위치를 아는 퍼지)이 A가 지나간 모든 장면에 정답을 붙여 "
-          "3회차 미세조정. 사람 개입 아님"),
+          "4회차 미세조정. 사람 개입 아님"),
         D(B("C_real"), " = 실물에서 A + 사람 키보드 개입 장면으로 미세조정(아직 안 함)"),
     ]
     add_box(s, x + w + 0.25, 1.3, 13.1 - (x + w + 0.25), 6.0, paras, qa_style, 14, 11, "부록2 설명")
@@ -850,7 +851,7 @@ def appendix(prs, header_src, title_src):
 정답을 아는 선생(시뮬레이션)이 있어 따라 하기가 빠르고, 실물에서는 실패 순간 사람이 정답을 줌. 보상 설계가 필요 없음(강화학습 도킹 [9]은 보상이 드물어 학습이 어려움).
 
 [질문] C_sim과 C_real은 무엇이 다른가?
-C_sim = 2D 시뮬레이터에서 자동 선생(정답 위치를 아는 퍼지)이 A가 지나간 모든 장면에 정답을 붙여 3회차 미세조정. 사람 개입 아님. C_real = 실물에서 A + 사람 키보드 개입 장면으로 미세조정(아직 안 함).
+C_sim = 2D 시뮬레이터에서 자동 선생(정답 위치를 아는 퍼지)이 A가 지나간 모든 장면에 정답을 붙여 4회차 미세조정. 사람 개입 아님. C_real = 실물에서 A + 사람 키보드 개입 장면으로 미세조정(아직 안 함).
 """)
 
     # 부록 3: 전원 배선과 정지

@@ -23,7 +23,7 @@ def main():
     # 1) retrain A exactly like run_all (seed 0)
     model_A, _ = fit(demo[0], demo[1], group_keys(demo[2]), epochs=40, lr=1e-3, log=log, tag="A", seed=0)
     pA = os.path.join(S, "ctrl_policy_A_retrained.npz"); export_npz(model_A, pA)
-    za, zc = np.load(pA), np.load(os.path.join(L, "models", "policy_A.npz"))
+    za, zc = np.load(pA), np.load(os.path.join(L, "models", "policy_A_b180.npz"))
     log("retrained A vs committed A max|dW1|", float(np.abs(za["W1"] - zc["W1"]).max()))
     # 2) extra teacher demos from the EXTRA range (300000..), same generator as A_eq
     pool = make_pool(16)

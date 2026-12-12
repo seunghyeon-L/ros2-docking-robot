@@ -15,9 +15,9 @@ def main():
     pool = ProcessPoolExecutor(max_workers=16, initializer=_init, initargs=(n,))
     M = os.path.join(L, "models")  # 읽기만 함
     pols = [("oracle_fuzzy_lead", ("teacher", True)), ("fuzzy_perceived", ("perceived", True)),
-            ("A_bc", ("student", os.path.join(M, "policy_A.npz"))),
+            ("A_bc", ("student", os.path.join(M, "policy_A_b180.npz"))),
             ("A_bc_samedata", ("student", os.path.join(M, "policy_A_eq.npz"))),
-            ("C_dagger", ("student", os.path.join(M, "policy_C.npz")))]
+            ("C_dagger", ("student", os.path.join(M, "policy_C_b180.npz")))]
     t0 = time.time()
     for name, spec in pols:
         for c in ("clean", "clutter"):

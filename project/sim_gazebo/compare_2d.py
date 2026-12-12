@@ -27,8 +27,8 @@ import sim2d  # noqa: E402
 from policies import make_actor  # noqa: E402
 
 ACTORS = {"fuzzy": ("perceived", True),
-          "policy_C": ("student", os.path.join(LEARN, "models", "policy_C.npz")),
-          "policy_A": ("student", os.path.join(LEARN, "models", "policy_A.npz"))}
+          "policy_C": ("student", os.path.join(LEARN, "models", "policy_C_b180.npz")),
+          "policy_A": ("student", os.path.join(LEARN, "models", "policy_A_b180.npz"))}
 # 라이다 빔 500개 -> 180칸(칸마다 최솟값) = Gazebo·실제 policy_node와 같은 입력. 위 셋은 2D 학습과 같은 180빔
 ACTORS500 = {"fuzzy_ros500": ("rosdet", 500),         # 실제 ROS 인식기(v_detector) + 같은 퍼지
              "policy_C500": ("raw500", ACTORS["policy_C"]),

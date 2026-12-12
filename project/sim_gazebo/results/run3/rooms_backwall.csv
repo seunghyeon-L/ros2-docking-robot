@@ -1,0 +1,19 @@
+ep,label,world,condition,start,verdict,end,rec_result,rec_success_manual,rec_ttd,rec_problem,t_contact,lat_cm,head_deg,t_wing,final_tip_x_cm,final_lat_cm,final_head_deg,sim_s,wall_s,rtf,rec_mode,rec_file
+1,policy_Crooms,backwall,clean,S1,success,contact,contact,,12.42,,12.42,+0.02,+0.2,,0.1,+0.0,+0.2,14.4,14.4,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0001_policy_Crooms_clean_20261212_215714.npz
+2,policy_Crooms,backwall,clean,S2,success,contact,contact,,12.72,,12.72,+0.09,+4.7,,0.4,+0.1,+4.8,14.7,14.7,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0002_policy_Crooms_clean_20261212_215733.npz
+3,policy_Crooms,backwall,clean,S3,success,contact,contact,,12.78,,12.78,+0.06,-5.6,,0.4,+0.1,-5.6,14.8,14.8,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0003_policy_Crooms_clean_20261212_215753.npz
+4,policy_Crooms,backwall,clean,S4,success,contact,contact,,10.46,,10.46,-0.07,-0.3,,0.2,-0.1,-0.3,12.5,12.5,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0004_policy_Crooms_clean_20261212_215811.npz
+5,policy_Crooms,backwall,clean,S5,success,contact,contact,,10.40,,10.40,+0.08,+0.2,,0.2,+0.1,+0.2,12.4,12.4,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0005_policy_Crooms_clean_20261212_215828.npz
+6,policy_Crooms,backwall,clean,S6,success,contact,contact,,14.62,,14.62,-0.26,+5.5,,0.3,-0.3,+5.5,16.6,16.6,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0006_policy_Crooms_clean_20261212_215850.npz
+7,policy_Crooms,backwall,clean,S1,success,contact,contact,,12.38,,12.38,+0.14,-0.1,,0.2,+0.1,-0.1,14.4,14.4,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0007_policy_Crooms_clean_20261212_215909.npz
+8,policy_Crooms,backwall,clean,S2,success,contact,contact,,12.80,,12.80,+0.03,+4.7,,0.4,+0.0,+4.8,14.8,14.8,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0008_policy_Crooms_clean_20261212_215929.npz
+9,policy_Crooms,backwall,clean,S3,success,contact,contact,,12.82,,12.82,-0.16,-4.3,,0.3,-0.2,-4.3,14.8,14.8,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0009_policy_Crooms_clean_20261212_215949.npz
+10,policy_Crooms,backwall,clean,S4,success,contact,contact,,10.52,,10.52,+0.16,-0.8,,0.2,+0.2,-0.8,12.5,12.5,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0010_policy_Crooms_clean_20261212_220006.npz
+11,policy_Crooms,backwall,clean,S5,success,contact,contact,,10.42,,10.42,+0.05,+0.5,,0.2,+0.0,+0.5,12.4,12.4,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0011_policy_Crooms_clean_20261212_220024.npz
+12,policy_Crooms,backwall,clean,S6,success,contact,contact,,14.68,,14.68,-0.04,+5.0,,0.3,-0.0,+5.0,16.7,16.7,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0012_policy_Crooms_clean_20261212_220045.npz
+13,policy_Crooms,backwall,clean,S1,success,contact,contact,,12.36,,12.36,-0.01,-0.0,,0.2,-0.0,-0.0,14.4,14.4,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0013_policy_Crooms_clean_20261212_220105.npz
+14,policy_Crooms,backwall,clean,S2,success,contact,contact,,12.75,,12.75,+0.00,+5.3,,0.4,+0.0,+5.3,14.8,14.8,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0014_policy_Crooms_clean_20261212_220124.npz
+15,policy_Crooms,backwall,clean,S3,success,contact,contact,,12.72,,12.72,+0.09,-5.4,,0.3,+0.1,-5.4,14.7,14.7,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0015_policy_Crooms_clean_20261212_220144.npz
+16,policy_Crooms,backwall,clean,S4,success,contact,contact,,10.40,,10.40,+0.05,-0.7,,0.2,+0.1,-0.7,12.4,12.4,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0016_policy_Crooms_clean_20261212_220201.npz
+17,policy_Crooms,backwall,clean,S5,success,contact,contact,,10.38,,10.38,+0.04,+0.7,,0.2,+0.0,+0.7,12.4,12.4,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0017_policy_Crooms_clean_20261212_220219.npz
+18,policy_Crooms,backwall,clean,S6,success,contact,contact,,14.54,,14.54,-0.04,+5.1,,0.3,-0.0,+5.1,16.5,16.5,1.00,policy policy_Crooms.npz speed_scale=1.0,ep_0018_policy_Crooms_clean_20261212_220240.npz

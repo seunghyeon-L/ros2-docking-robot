@@ -59,9 +59,9 @@ def main():
         ("oracle_fuzzy_lead", ("teacher", True), "-"),
         ("oracle_fuzzy_plain", ("teacher", False), "-"),
         ("fuzzy_perceived", ("perceived", True), "-"),
-        ("A_bc", ("student", os.path.join(M, "policy_A.npz")), "near"),
+        ("A_bc", ("student", os.path.join(M, "policy_A_b180.npz")), "near"),
         ("A_bc_samedata", ("student", os.path.join(M, "policy_A_eq.npz")), "near"),
-        ("C_dagger", ("student", os.path.join(M, "policy_C.npz")), "near"),
+        ("C_dagger", ("student", os.path.join(M, "policy_C_b180.npz")), "near"),
         ("A_bc_wallmix", ("student", os.path.join(M, "policy_A_wallmix.npz")), "mix"),
         ("C_dagger_wallmix", ("student", os.path.join(M, "policy_C_wallmix.npz")), "mix"),
     ]

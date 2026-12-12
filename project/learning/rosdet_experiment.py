@@ -33,7 +33,7 @@ M = os.path.join("models", "policy_{}.npz")
 
 
 def policy_list():
-    stu = {"A": "A", "C_sim": "C", "C_mix": "C_wallmix"}
+    stu = {"A": "A_b180", "C_sim": "C_b180", "C_mix": "C_wallmix"}  # 12/12 아침에 180점으로 배운 판
     out = [("teacher", "180", ("teacher", True)),
            ("fuzzy_rosdet", "500", ("rosdet", 500)), ("fuzzy_rosdet", "180", ("rosdet", 180)),
            ("fuzzy_perceived", "180", ("perceived", True)), ("fuzzy_perceived", "500", ("raw500", ("perceived", True)))]

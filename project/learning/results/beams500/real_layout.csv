@@ -1,0 +1,15 @@
+policy,layout,n,success,S1,S2,S3,S4,S5,S6
+fuzzy,real,300,300,50,50,50,50,50,50
+fuzzy,real_clutter,300,300,50,50,50,50,50,50
+A,real,300,253,43,42,41,43,42,42
+A,real_clutter,300,142,35,32,7,34,0,34
+C_sim,real,300,300,50,50,50,50,50,50
+C_sim,real_clutter,300,300,50,50,50,50,50,50
+A_rooms,real,300,217,30,42,41,32,31,41
+A_rooms,real_clutter,300,177,33,37,35,21,34,17
+C_rooms,real,300,300,50,50,50,50,50,50
+C_rooms,real_clutter,300,299,50,50,49,50,50,50
+A_eq,real,300,259,43,44,43,43,43,43
+A_eq,real_clutter,300,227,34,40,38,38,36,41
+C_old,real,300,300,50,50,50,50,50,50
+C_old,real_clutter,300,171,37,30,16,5,50,33

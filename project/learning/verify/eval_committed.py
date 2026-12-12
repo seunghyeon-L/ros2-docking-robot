@@ -10,9 +10,9 @@ def main():
     M = os.path.join(L, "models")  # 읽기만 함
     pols = [("oracle_fuzzy_lead", ("teacher", True)), ("oracle_fuzzy_plain", ("teacher", False)),
             ("fuzzy_perceived", ("perceived", True)),
-            ("A_bc", ("student", os.path.join(M, "policy_A.npz"))),
+            ("A_bc", ("student", os.path.join(M, "policy_A_b180.npz"))),
             ("A_bc_samedata", ("student", os.path.join(M, "policy_A_eq.npz"))),
-            ("C_dagger", ("student", os.path.join(M, "policy_C.npz")))]
+            ("C_dagger", ("student", os.path.join(M, "policy_C_b180.npz")))]
     extra = sys.argv[1:]  # optional name=path extra students
     for e in extra:
         n, p = e.split("=", 1); pols.append((n, ("student", p)))
