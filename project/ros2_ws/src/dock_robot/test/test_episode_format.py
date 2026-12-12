@@ -85,6 +85,15 @@ def test_finetune_real_reads_recorder_file(tmp_path):
         assert ep['success'] is verdict and "key 'success'" in notes[-1]
 
 
+def run(coro):
+    """async 서비스 콜백을 바로 끝까지 실행 (기다릴 것이 없을 때)."""
+    try:
+        coro.send(None)
+    except StopIteration as e:
+        return e.value
+    raise AssertionError('콜백이 무언가를 기다림')
+
+
 @pytest.fixture(scope='module')
 def ros():
     rclpy.init()
@@ -102,7 +111,7 @@ def test_csv_rows_contact_fail_abort(ros, tmp_path):
                                                 Parameter('enable_controller', value=False)])
     try:
         def start():
-            assert node._srv_start(Trigger.Request(), Trigger.Response()).success
+            assert run(node._srv_start(Trigger.Request(), Trigger.Response())).success
             for _ in range(3):
                 node.scan, node.t_scan = np.full(180, 0.5, np.float32), node.now()
                 node._on_tick()
@@ -127,6 +136,108 @@ def test_csv_rows_contact_fail_abort(ros, tmp_path):
         assert len(list((tmp_path / 'episodes').glob('*.npz'))) == 2
     finally:
         node.destroy_node()
+
+
+def recorder(tmp_path):
+    from rclpy.parameter import Parameter
+    return EpisodeRecorder(parameter_overrides=[Parameter('data_dir', value=str(tmp_path)),
+                                                Parameter('enable_controller', value=False)])
+
+
+@pytest.mark.parametrize('enc', ['utf-8-sig', 'cp949'])
+def test_excel_saved_csv_is_continued(ros, tmp_path, enc):
+    """엑셀로 열어 저장한 episodes.csv(BOM 또는 cp949)도 번호를 이어 쓰고, 옛 형식으로 치우지 않음."""
+    from std_srvs.srv import Trigger
+    from dock_robot.episode_recorder_node import CSV_FIELDS
+    from dock_robot import trial_csv as tc
+    row = {k: '' for k in CSV_FIELDS}
+    row.update(episode='7', controller='fuzzy', result='contact', success_manual='0', failure_cause='어긋나게 닿음')
+    p = str(tmp_path / 'episodes.csv')
+    tc.write_csv_atomic(p, CSV_FIELDS, [row], enc)
+    node = recorder(tmp_path)
+    try:
+        assert run(node._srv_start(Trigger.Request(), Trigger.Response())).success
+        assert node.rec['id'] == 8
+        node._srv_end(Trigger.Response(), 'fail')
+        _, rows, enc2 = tc.read_csv(p)
+        assert enc2 == enc and [r['episode'] for r in rows] == ['7', '8'] and rows[0]['failure_cause'] == '어긋나게 닿음'
+        assert not list(tmp_path.glob('episodes_*_*.csv'))
+    finally:
+        node.destroy_node()
+
+
+def test_unreadable_csv_does_not_crash(ros, tmp_path):
+    from std_srvs.srv import Trigger
+    (tmp_path / 'episodes').mkdir()
+    (tmp_path / 'episodes' / 'ep_0012_fuzzy_clean_x.npz').write_bytes(b'')
+    (tmp_path / 'episodes.csv').write_bytes(b'\xff\x00\x81\x00' * 20)
+    node = recorder(tmp_path)
+    try:
+        assert run(node._srv_start(Trigger.Request(), Trigger.Response())).success
+        assert node.rec['id'] >= 13
+        node._srv_end(Trigger.Response(), 'fail')
+        assert list(tmp_path.glob('episodes_broken_*.csv')) or list(tmp_path.glob('episodes_old_*.csv'))
+    finally:
+        node.destroy_node()
+
+
+@pytest.mark.parametrize('allow', [True, False])
+def test_start_waits_for_controller_while_spinning(ros, tmp_path, allow):
+    """실제로 돌리는 노드에서: /episode/start가 컨트롤러 응답을 기다리는 동안에도 기록기가 멈추지 않고,
+    켜지면 성공, 거절되면 이유와 함께 실패로 답함 (12/12 E2E에서 잡은 교착의 재발 방지)."""
+    import threading
+    import time
+    from rclpy.executors import SingleThreadedExecutor
+    from rclpy.parameter import Parameter
+    from std_srvs.srv import SetBool, Trigger
+    rec = EpisodeRecorder(parameter_overrides=[Parameter('data_dir', value=str(tmp_path))])
+    stub = rclpy.create_node('stub_controller')
+    calls = []
+
+    def on_enable(req, res):
+        calls.append(req.data)
+        res.success = allow or not req.data
+        res.message = 'ACTIVE | mode=stub' if allow else '접점이 이미 닿아 있음'
+        return res
+    stub.create_service(SetBool, '/dock/enable', on_enable)
+    cli = stub.create_client(Trigger, '/episode/start')
+    exs = [SingleThreadedExecutor(), SingleThreadedExecutor()]
+    exs[0].add_node(rec)
+    exs[1].add_node(stub)
+    threads = [threading.Thread(target=e.spin, daemon=True) for e in exs]
+    for t in threads:
+        t.start()
+    try:
+        assert cli.wait_for_service(5.0) and rec.enable_cli.wait_for_service(5.0)
+        fut = cli.call_async(Trigger.Request())
+        t0 = time.time()
+        while not fut.done() and time.time() - t0 < 8.0:
+            time.sleep(0.02)
+        assert fut.done(), '응답 없음 (교착?)'
+        res = fut.result()
+        assert calls[0] is True
+        if allow:
+            assert res.success and rec.rec is not None and rec.rec['mode'] == 'stub'
+        else:
+            assert not res.success and '접점이 이미' in res.message and rec.rec is None
+            assert not (tmp_path / 'episodes.csv').exists()
+    finally:
+        for e in exs:
+            e.shutdown()
+        for t in threads:
+            t.join(timeout=3.0)
+        stub.destroy_node()
+        rec.destroy_node()
+
+
+def test_shutdown_while_recording_writes_abort_row(ros, tmp_path):
+    from std_srvs.srv import Trigger
+    from dock_robot import trial_csv as tc
+    node = recorder(tmp_path)
+    assert run(node._srv_start(Trigger.Request(), Trigger.Response())).success
+    node.destroy_node()                          # Ctrl+C -> node_main이 부르는 것과 같음
+    rows = tc.read_csv(str(tmp_path / 'episodes.csv'))[1]
+    assert [r['result'] for r in rows] == ['abort'] and rows[0]['file'] == ''
 
 
 def test_intervention_rows_keep_last_human_command(ros, tmp_path):

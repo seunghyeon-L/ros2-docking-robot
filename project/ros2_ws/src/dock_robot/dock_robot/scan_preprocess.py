@@ -12,6 +12,7 @@
   flip은 라이다를 뒤집어 단 경우. 정적 TF base_link->laser 의 roll=pi, yaw=yaw_offset 과 같은 뜻.
 """
 import math
+import re
 
 import numpy as np
 
@@ -34,9 +35,10 @@ def parse_mask(text):
     """'100,140; -140,-100' -> [(100.0, 140.0), (-140.0, -100.0)]  (도, 로봇 좌표).
 
     차체(Pi, 케이블)가 라이다를 가리는 방향을 무효로 만들 때 씀. 빈 문자열이면 [].
+    바깥에 따옴표가 붙어 들어와도(명령줄 따옴표를 잘못 겹친 경우) 받아 줌.
     """
     out = []
-    for part in str(text).replace(' ', '').split(';'):
+    for part in re.sub(r'[\s"\']', '', str(text)).split(';'):
         if not part:
             continue
         lo, hi = (float(v) for v in part.split(','))

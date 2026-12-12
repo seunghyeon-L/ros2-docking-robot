@@ -72,6 +72,7 @@ class PolicyNode(DockController):
             if not self.stale_logged:
                 self.get_logger().warn(f'/scan이 {self.scan_timeout}초 넘게 없음 -> 정지')
                 self.stale_logged = True
+            self.halt_reason = '/scan 끊김(라이다)'    # 1초 넘게 이어지면 STOPPED (다시 켜야 움직임)
             return 0.0, 0.0
         self.stale_logged = False
         return self.cmd

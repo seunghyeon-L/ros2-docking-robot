@@ -2,7 +2,7 @@
 
 ros2 launch dock_robot fake_test.launch.py                       # 퍼지
 ros2 launch dock_robot fake_test.launch.py controller:=policy policy_path:=/tmp/random_policy.npz
-그다음: ros2 service call /episode/start std_srvs/srv/Trigger   (접점이 닿으면 저절로 성공 기록)
+그다음: ros2 service call /episode/start std_srvs/srv/Trigger   (접점이 닿으면 저절로 끝나고 result=contact 기록)
         ros2 service call /fake/reset std_srvs/srv/Trigger      (로봇을 시작 자리로)
 기록 폴더 기본 /tmp/dock_data_fake.
 """

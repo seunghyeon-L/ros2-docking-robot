@@ -53,13 +53,15 @@ fuzzy_dock:
     state_timeout: 0.5
     final_approach_dist: 0.10  # 이보다 가까운데 충전대를 놓치면 천천히 직진, 그래도 접점이 없으면 정지
     final_approach_speed: 0.04
-    final_approach_sec: 2.0
+    final_approach_sec: 3.0    # 0.04 m/s x 3 s = 12 cm. speed_scale로 나눠 씀(0.5배면 6초)
     docked_stop_sec: 1.0
+    halt_sec: 1.0              # 입력 끊김·못 찾음·마지막 직진 끝으로 이만큼 서 있으면 꺼짐(다시 /dock/enable true)
     contact_debounce: 3        # /dock_contact true가 이만큼 연속이면 닿음 (50Hz면 60ms)
-    stall_guard: true          # 앞으로 가라는데(v > stall_v_cmd) /odom 속도 < stall_v_odom 이 stall_sec 넘으면 정지
-    stall_v_cmd: 0.02
-    stall_v_odom: 0.005
-    stall_sec: 1.5
+    contact_timeout: 1.0       # /dock_contact가 이만큼 안 오면 접점 모름(ESP32 끊김)
+    stall_guard: true          # 멈춤 감시: 명령한 거리 stall_dist 동안 실제 이동이 stall_ratio 미만이면 정지
+    stall_dist: 0.045          # [m]
+    stall_ratio: 0.10
+    stall_min_sec: 1.0
 
 policy_node:
   ros__parameters:
@@ -70,11 +72,13 @@ policy_node:
     max_w: 1.0
     scan_timeout: 0.5
     docked_stop_sec: 1.0
+    halt_sec: 1.0
     contact_debounce: 3
+    contact_timeout: 1.0
     stall_guard: true
-    stall_v_cmd: 0.02
-    stall_v_odom: 0.005
-    stall_sec: 1.5
+    stall_dist: 0.045
+    stall_ratio: 0.10
+    stall_min_sec: 1.0
     # mask_deg 는 launch 인자 하나로 인식·정책·기록에 같이 들어감
 
 episode_recorder:

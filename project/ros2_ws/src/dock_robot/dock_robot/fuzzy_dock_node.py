@@ -10,8 +10,9 @@
 /dock/state (Float32MultiArray) = [found, d, alpha_deg, phi_deg, x, y, axis_yaw_deg, score] (dock_detector)
 실물에서 더한 것 (안전):
 - /dock/state 자체가 state_timeout 넘게 안 오면(인식 노드가 죽음·라이다 빠짐) 회전하지 않고 바로 정지
-- 마지막 d가 final_approach_dist 안인데 못 찾으면 final_approach_speed로 직진(최대 final_approach_sec),
-  그래도 접점이 없으면 정지하고 다시 켤 때까지 멈춰 있음 (팔 사이에서 찾기 회전을 하지 않음)
+- 마지막 d가 final_approach_dist 안인데 못 찾으면 final_approach_speed로 직진(거리로 약 12 cm: final_approach_sec를
+  speed_scale로 나눔), 그래도 접점이 없으면 정지 (팔 사이에서 찾기 회전을 하지 않음)
+- 위 정지들(끊김·못 찾음·마지막 직진 끝)이 1초 넘게 이어지면 STOPPED -> 입력이 돌아와도 저절로 움직이지 않음
 - 접점 디바운스·멈춤(밀기) 감시는 dock_controller.py
 """
 import math
@@ -36,7 +37,8 @@ class FuzzyDock(DockController):
         self.search_max_sec = float(p('search_max_sec', 15.0).value)
         self.final_dist = float(p('final_approach_dist', 0.10).value)
         self.final_speed = float(p('final_approach_speed', 0.04).value)
-        self.final_sec = float(p('final_approach_sec', 2.0).value)
+        # 마지막 직진은 거리로 정함(0.04 m/s x 3 s = 12 cm). speed_scale로 느려지면 그만큼 오래
+        self.final_sec = float(p('final_approach_sec', 3.0).value) / self.speed_scale
         self.check_param(self.state_timeout > 0 and self.final_sec >= 0 and self.search_max_sec >= 0,
                          'state_timeout > 0, final_approach_sec >= 0, search_max_sec >= 0')
         self.check_param(0 <= self.final_speed <= 0.1 and 0 <= self.search_w <= 1.0,
@@ -85,8 +87,10 @@ class FuzzyDock(DockController):
             self._say('stale', f'/dock/state가 {self.state_timeout}초 넘게 안 옴 (dock_detector·라이다 확인) -> 정지',
                       warn=True)
             self.dbg = None
+            self.halt_reason = '/dock/state 끊김(인식 노드·라이다)'
             return 0.0, 0.0
         if self.final_failed:
+            self.halt_reason = '마지막 직진 뒤 접점 없음'
             return 0.0, 0.0
         if len(s) >= 4 and s[0] > 0.5 and all(math.isfinite(v) for v in s[1:4]):
             d, alpha = float(s[1]), float(s[2])
@@ -104,20 +108,22 @@ class FuzzyDock(DockController):
         since = now - (self.last_seen if self.last_seen is not None else self.t_active)
         if self.last_d is not None and self.last_d < self.final_dist:
             if since < self.final_sec:
-                self._say('final', f'마지막 접근: 충전대가 안 보임(d={self.last_d:.3f}) -> {self.final_speed} m/s 직진, '
-                                   f'최대 {self.final_sec}s')
+                self._say('final', f'마지막 접근: 충전대가 안 보임(d={self.last_d:.3f}) -> '
+                                   f'{self.final_speed * self.speed_scale:.3f} m/s 직진, 최대 {self.final_sec:.1f}s')
                 return self.final_speed, 0.0
             # 직진이 끝났는데 접점이 없음 -> 충전대 팔 사이에서 돌지 않게 정지 (다시 하려면 /dock/enable)
             self.final_failed = True
-            self._say('final_fail', f'마지막 직진 {self.final_sec}초 동안 접점 없음 -> 정지 '
-                                    f'(다시 하려면 /dock/enable false 뒤 true)', warn=True)
+            self.halt_reason = '마지막 직진 뒤 접점 없음'
+            self._say('final_fail', f'마지막 직진 {self.final_sec:.1f}초 동안 접점 없음 -> 정지 '
+                                    f'(다시 하려면 /dock/enable true)', warn=True)
             return 0.0, 0.0
         if self.search_w > 0 and since < self.search_max_sec:
             sgn = 1.0 if self.last_a >= 0 else -1.0
             self._say('search', f'충전대 못 찾음 -> 제자리 회전하며 찾기 ({sgn * self.search_w:+.2f} rad/s, '
                                 f'최대 {self.search_max_sec:.0f}s)')
             return 0.0, sgn * self.search_w
-        self._say('stop', '충전대를 못 찾아 정지 (다시 보이면 이어감)', warn=True)
+        self._say('stop', f'충전대를 {self.search_max_sec:.0f}초 동안 못 찾아 정지', warn=True)
+        self.halt_reason = '충전대를 못 찾음'
         return 0.0, 0.0
 
     def _log_status(self):

@@ -43,14 +43,20 @@ import re
 import numpy as np
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
+from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
+from rclpy.task import Future
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Bool
 from std_srvs.srv import SetBool, Trigger
 
+from dock_robot import trial_csv as tc
 from dock_robot.node_main import run_node
 from dock_robot.scan_preprocess import N_BEAMS, parse_mask, preprocess_scan
+
+ENABLE_TIMEOUT_SEC = 3.0    # /episode/start 때 컨트롤러 켜기 응답을 기다리는 시간
+CONTACT_TIMEOUT_SEC = 1.0   # /dock_contact가 이만큼 안 오면 접점 모름 (ESP32 끊김)
 
 # project/learning/datafmt.py 와 같아야 함 (학습 코드가 시뮬레이션 데이터와 합칠 때)
 META_DTYPE = np.dtype([
@@ -141,11 +147,15 @@ class EpisodeRecorder(Node):
         self.create_subscription(Twist, 'cmd_vel_teleop', self._on_teleop, qos_profile_sensor_data)
         self.create_subscription(Bool, 'dock_contact', self._on_contact, qos_profile_sensor_data)
         self.create_subscription(Odometry, 'odom', self._on_odom, qos_profile_sensor_data)
-        self.create_service(Trigger, '/episode/start', self._srv_start)
+        # /episode/start는 컨트롤러 응답을 기다림. 같은 묶음이면 기다리는 동안 응답 콜백·타이머·/scan·/dock_contact가
+        # 모두 막혀 영원히 멈춤(12/12 E2E에서 잡음) -> 시작 서비스와 컨트롤러 클라이언트를 각각 다른 묶음에 둠
+        self.g_start = MutuallyExclusiveCallbackGroup()
+        self.g_enable = MutuallyExclusiveCallbackGroup()
+        self.create_service(Trigger, '/episode/start', self._srv_start, callback_group=self.g_start)
         self.create_service(Trigger, '/episode/success', lambda q, s: self._srv_end(s, 'success_manual'))
         self.create_service(Trigger, '/episode/fail', lambda q, s: self._srv_end(s, 'fail'))
         self.create_service(Trigger, '/episode/abort', self._srv_abort)
-        self.enable_cli = self.create_client(SetBool, '/dock/enable')
+        self.enable_cli = self.create_client(SetBool, '/dock/enable', callback_group=self.g_enable)
         self.create_timer(1.0 / self.rate_hz, self._on_tick)
 
         self.scan = None
@@ -156,6 +166,7 @@ class EpisodeRecorder(Node):
         self.t_teleop = None
         self.contact = False
         self.contact_count = 0
+        self.t_contact = None
         self.odom = (math.nan, math.nan, math.nan)
         self.rec = None
         os.makedirs(os.path.join(self.data_dir, 'episodes'), exist_ok=True)
@@ -184,7 +195,14 @@ class EpisodeRecorder(Node):
         p = msg.pose.pose
         self.odom = (p.position.x, p.position.y, _yaw_of(p.orientation))
 
+    def contact_now(self, now):
+        return self.contact and self.t_contact is not None and now - self.t_contact <= CONTACT_TIMEOUT_SEC
+
     def _on_contact(self, msg):
+        now = self.now()
+        if self.t_contact is not None and now - self.t_contact > CONTACT_TIMEOUT_SEC:
+            self.contact, self.contact_count = False, 0     # 끊겼다 다시 온 신호는 처음부터 셈
+        self.t_contact = now
         if msg.data:
             self.contact_count += 1
         else:
@@ -204,15 +222,23 @@ class EpisodeRecorder(Node):
             m = re.match(r'ep_(\d+)_', os.path.basename(f))
             if m:
                 ids.append(int(m.group(1)))
-        csv_path = os.path.join(self.data_dir, 'episodes.csv')
-        if os.path.exists(csv_path):
-            with open(csv_path, newline='', encoding='utf-8') as fh:
-                for row in csv.DictReader(fh):
-                    try:
-                        ids.append(int(row['episode']))
-                    except (KeyError, ValueError):
-                        pass
+        got = self._read_csv(os.path.join(self.data_dir, 'episodes.csv'))
+        for row in (got[1] if got else []):
+            try:
+                ids.append(int(row.get('episode', '')))
+            except (TypeError, ValueError):
+                pass
         return max(ids) + 1
+
+    def _read_csv(self, path):
+        """episodes.csv 읽기 (엑셀로 저장해 BOM이나 cp949가 된 것도). 못 읽어도 죽지 않고 None."""
+        if not os.path.exists(path):
+            return None
+        try:
+            return tc.read_csv(path)
+        except Exception as e:  # noqa: BLE001
+            self.get_logger().error(f'{path}을 못 읽음({e}) -> 번호는 npz 파일 이름으로 정함')
+            return None
 
     def _call_enable(self, on, ep_id=None):
         if not self.enable_ctrl:
@@ -245,7 +271,8 @@ class EpisodeRecorder(Node):
             self.get_logger().error(f'에피소드 {rec["id"]} 버림 (저장 안 함): 컨트롤러가 켜지지 않음')
             self.rec = None
 
-    def _srv_start(self, req, res):
+    async def _srv_start(self, req, res):
+        """컨트롤러가 실제로 켜졌는지 확인한 뒤 성공이라고 답함 (거절되면 이유를 답하고 에피소드는 버림)."""
         if self.rec is not None:
             res.success, res.message = False, f'이미 에피소드 {self.rec["id"]} 기록 중'
             return res
@@ -265,12 +292,58 @@ class EpisodeRecorder(Node):
             mode=str(gp('controller_mode').value),   # /dock/enable 응답이 오면 그 값으로 바뀜
         )
         r = self.rec
-        self._call_enable(True, r['id'])
+        if self.enable_ctrl:
+            why = await self._enable_and_wait(r)
+            if why is not None:
+                if self.rec is r:
+                    self.rec = None
+                self._call_enable(False)
+                res.success, res.message = False, f'컨트롤러가 켜지지 않아 시작 안 함: {why}'
+                self.get_logger().error(f'에피소드 {r["id"]} 버림 (저장 안 함): {why}')
+                return res
         msg = (f'에피소드 {r["id"]} 시작: controller={r["controller"]}, condition={r["condition"]}, '
                f'start_pose={r["start_pose"]}')
         self.get_logger().info(msg)
         res.success, res.message = True, msg
         return res
+
+    async def _enable_and_wait(self, rec):
+        """/dock/enable true를 부르고 응답을 기다림. 켜졌으면 None, 아니면 이유(문자열)."""
+        req = SetBool.Request()
+        req.data = True
+        done = Future()
+
+        def finish(fut):
+            if not done.done():
+                done.set_result(fut)
+        fut = self.enable_cli.call_async(req)
+        fut.add_done_callback(finish)
+        timer = self.create_timer(ENABLE_TIMEOUT_SEC, lambda: finish(None), callback_group=self.g_enable)
+        got = await done
+        timer.cancel()
+        self.destroy_timer(timer)
+        if got is None:
+            return f'/dock/enable이 {ENABLE_TIMEOUT_SEC:.0f}초 안에 답하지 않음'
+        try:
+            r = got.result()
+        except Exception as e:  # noqa: BLE001
+            return f'/dock/enable 호출 오류: {e}'
+        if not r.success:
+            return r.message
+        if 'mode=' in r.message:      # 컨트롤러가 알려 준 실제 설정 (예: 'fuzzy15 aim_ahead(...)')
+            rec['mode'] = r.message.split('mode=', 1)[1].strip()
+            self.get_logger().info(f'컨트롤러 설정: {rec["mode"]}')
+        return None
+
+    def destroy_node(self):
+        """Ctrl+C 등으로 기록 중에 꺼지면 CSV에 abort 한 줄을 남김."""
+        if self.rec is not None:
+            r, self.rec = self.rec, None
+            try:
+                self._append_csv(r, 'abort', n=len(r['t']), t_end=self.now() - r['t0'], file='')
+            except Exception as e:  # noqa: BLE001
+                print(f'abort 줄을 못 씀: {e}')
+        return super().destroy_node()
 
     def _srv_end(self, res, result):
         if self.rec is None:
@@ -317,10 +390,10 @@ class EpisodeRecorder(Node):
         r['cmd'].append(cmd)
         r['cmd_sent'].append(sent)
         r['interv'].append(interv)
-        r['contact'].append(self.contact)
+        r['contact'].append(self.contact_now(now))
         r['odom'].append(self.odom)
         r['t'].append(t)
-        if self.contact and r['t_contact'] is None:
+        if self.contact_now(now) and r['t_contact'] is None:
             r['t_contact'] = t
 
     @staticmethod
@@ -330,16 +403,19 @@ class EpisodeRecorder(Node):
 
     def _append_csv(self, r, result, n, t_end, file, contact=False, success=None, ttd=None):
         csv_path = os.path.join(self.data_dir, 'episodes.csv')
+        enc = 'utf-8'
         if os.path.exists(csv_path):
-            with open(csv_path, newline='', encoding='utf-8') as fh:
-                header = next(csv.reader(fh), [])
-            if header != CSV_FIELDS:        # 예전 형식 파일이면 옆으로 치우고 새로 시작
-                old = csv_path.replace('.csv', f'_old_{datetime.datetime.now():%m%d%H%M%S}.csv')
+            got = self._read_csv(csv_path)
+            if got is None or got[0] != CSV_FIELDS:     # 못 읽거나 예전 형식이면 옆으로 치우고 새로 시작 (BOM은 형식 차이가 아님)
+                kind = 'broken' if got is None else 'old'
+                old = csv_path.replace('.csv', f'_{kind}_{datetime.datetime.now():%m%d%H%M%S}.csv')
                 os.rename(csv_path, old)
-                self.get_logger().warn(f'episodes.csv 칸이 예전 형식이라 {old}로 옮기고 새로 시작')
+                self.get_logger().warn(f'episodes.csv를 {old}로 옮기고 새로 시작 ({kind})')
+            elif got[2] == 'cp949':
+                enc = 'cp949'                           # 엑셀이 저장한 글자 방식에 맞춰 이어 씀
         new = not os.path.exists(csv_path)
         interv = r['interv']
-        with open(csv_path, 'a', newline='', encoding='utf-8') as fh:
+        with open(csv_path, 'a', newline='', encoding=enc, errors='replace') as fh:
             w = csv.DictWriter(fh, fieldnames=CSV_FIELDS)
             if new:
                 w.writeheader()

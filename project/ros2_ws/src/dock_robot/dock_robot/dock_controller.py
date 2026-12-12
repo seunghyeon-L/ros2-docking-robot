@@ -4,9 +4,14 @@
   (한 번에 컨트롤러 하나만 띄우므로 두 노드가 같은 이름을 씀). 응답 message에 'mode=<설정>'을 붙임(기록기가 읽음)
 - /dock_contact (std_msgs/Bool, ESP32 best-effort): contact_debounce번(기본 3, 50Hz면 60ms) 연속 true면 닿음
   -> 0 명령을 docked_stop_sec 동안 보내고 꺼짐
-- 멈춤 감시(stall_guard): 앞으로 가라고(v > stall_v_cmd) 하는데 /odom 속도가 stall_v_odom보다 작은 채
-  stall_sec 넘게 가면(접점 없이 충전대·벽을 미는 경우) 정지하고 꺼짐. /odom이 없으면 감시 안 함(경고 한 번).
-  실제로 나간 /cmd_vel(twist_mux 출력)이 이 컨트롤러의 명령과 같을 때만 셈 -> 사람 개입·/dock_stop 잠금 중에는 안 셈
+- 멈춤 감시(stall_guard): 거리로 봄. 명령한 거리(∫|v|dt)가 stall_dist(0.045 m)를 넘는 동안 /odom으로 움직인 거리가
+  그 stall_ratio(10%)도 안 되면(접점 없이 충전대·벽을 미는 경우) 정지하고 꺼짐. 천천히(speed_scale 0.5) 밀어도,
+  마지막 직진 중에도 잡힘. 멈춰 있다 출발할 때 바퀴가 1초 남짓 늦게 도는 것은 봐줌(stall_min_sec, 거리 여유).
+  실제로 나간 /cmd_vel(twist_mux 출력)이 이 컨트롤러의 명령과 같을 때만 셈 -> 사람 개입·/dock_stop 잠금 중에는 안 셈.
+  /odom이 없으면 감시 안 함(경고 한 번)
+- 스스로 다시 움직이지 않음: 입력이 끊기거나(stale), 찾기에 실패하거나, 마지막 직진이 끝나서 halt_sec(1초) 넘게
+  서 있으면 STOPPED -> 다시 /dock/enable true를 해야 움직임 (1초 안에 돌아오면 이어 감)
+- /dock_contact가 1초 넘게 안 오면(ESP32 끊김) 접점은 '모름'으로 봄
 - 켜져 있는 동안 rate_hz(기본 15Hz)로 /cmd_vel_auto 발행 (ESP32 워치독 0.2초보다 촘촘하게)
 - 꺼져 있으면 아무것도 보내지 않음 -> twist_mux가 낮은 우선순위(Nav2)로 넘어감
 """
@@ -32,15 +37,18 @@ class DockController(Node):
         self.contact_debounce = int(p('contact_debounce', 3).value)
         self.docked_stop_sec = float(p('docked_stop_sec', 1.0).value)
         self.stall_guard = bool(p('stall_guard', True).value)
-        self.stall_v_cmd = float(p('stall_v_cmd', 0.02).value)
-        self.stall_v_odom = float(p('stall_v_odom', 0.005).value)
-        self.stall_sec = float(p('stall_sec', 1.5).value)
+        self.stall_dist = float(p('stall_dist', 0.045).value)        # 명령한 거리 [m]
+        self.stall_ratio = float(p('stall_ratio', 0.10).value)       # 실제로 움직인 비율이 이보다 작으면 막힘
+        self.stall_min_sec = float(p('stall_min_sec', 1.0).value)    # 빠른 명령에서 너무 일찍 판단하지 않게
+        self.halt_sec = float(p('halt_sec', 1.0).value)
+        self.contact_timeout = float(p('contact_timeout', 1.0).value)
         start_enabled = bool(p('start_enabled', False).value)
         self.check_param(self.rate_hz > 0, 'rate_hz > 0 이어야 함')
         self.check_param(0.0 < self.speed_scale <= 1.0, '0 < speed_scale <= 1 이어야 함')
         self.check_param(self.max_v > 0 and self.max_w > 0, 'max_v, max_w > 0 이어야 함')
         self.check_param(self.contact_debounce >= 1, 'contact_debounce >= 1 이어야 함')
-        self.check_param(self.docked_stop_sec >= 0 and self.stall_sec > 0, 'docked_stop_sec >= 0, stall_sec > 0')
+        self.check_param(self.docked_stop_sec >= 0 and self.halt_sec >= 0, 'docked_stop_sec, halt_sec >= 0')
+        self.check_param(self.stall_dist > 0 and 0 < self.stall_ratio < 1, 'stall_dist > 0, 0 < stall_ratio < 1')
 
         self.pub = self.create_publisher(Twist, 'cmd_vel_auto', 10)
         self.create_service(SetBool, '/dock/enable', self._on_enable)
@@ -52,12 +60,16 @@ class DockController(Node):
         self.mode = 'DISABLED'     # DISABLED / ACTIVE / DOCKED / STOPPED
         self.contact = False
         self.contact_count = 0
+        self.t_contact = None
         self.t_stop = None
-        self.odom_v = None
+        self.odom_xy = None
         self.t_odom = None
         self.cmd_vel_v = None      # 실제로 나간 /cmd_vel (twist_mux 출력)
         self.t_cmd_vel = None
-        self.stall_t0 = None
+        self.stall_win = None      # 멈춤 감시 창: (시작 위치 x, y, 명령 거리, 명령 시간)
+        self.t_tick = None
+        self.halt_reason = None    # compute()가 '멈춰 있어야 하는 이유'를 적음
+        self.t_halt = None
         self.no_odom_warned = False
         self.last_out = (0.0, 0.0)
         if start_enabled:
@@ -70,7 +82,7 @@ class DockController(Node):
 
     # ---- 하위 클래스가 채움 ----
     def compute(self, now):
-        """켜져 있을 때 주기마다 부름. (v, w) 돌려줌."""
+        """켜져 있을 때 주기마다 부름. (v, w) 돌려줌. 멈춰 있어야 하면 self.halt_reason에 이유를 적음."""
         return 0.0, 0.0
 
     def on_activate(self):
@@ -93,8 +105,17 @@ class DockController(Node):
         self.get_logger().info(f'모드 {self.mode} -> {mode} ({why})')
         self.mode = mode
         if mode == 'ACTIVE':
-            self.stall_t0 = None
-            self.on_activate()
+            self._restart()
+
+    def _restart(self):
+        self.stall_win = None
+        self.halt_reason = self.t_halt = None
+        self.on_activate()
+
+    def contact_now(self, now=None):
+        """접점이 닿아 있는가. 메시지가 contact_timeout 넘게 안 왔으면 모름(False)."""
+        now = self.now() if now is None else now
+        return self.contact and self.t_contact is not None and now - self.t_contact <= self.contact_timeout
 
     def _stop(self, mode, why, now=None):
         """0을 보내고 DOCKED/STOPPED로: docked_stop_sec 동안 0을 더 보낸 뒤 DISABLED."""
@@ -120,11 +141,16 @@ class DockController(Node):
                 res.success, res.message = False, why
                 self.get_logger().error(f'켜기 거절: {why}')
                 return res
-            if self.contact and self.stop_on_contact:
+            if self.contact_now() and self.stop_on_contact:
                 res.success = False
                 res.message = '접점이 이미 닿아 있음(/dock_contact=true). 로봇을 충전대에서 뗀 뒤 다시 켜기'
                 self.get_logger().warn(res.message)
                 return res
+            if self.contact and self.stop_on_contact:
+                self.get_logger().warn('/dock_contact가 1초 넘게 안 옴(ESP32 연결 확인) -> 접점 모름으로 보고 켬')
+            if self.mode == 'ACTIVE':      # 이미 켜져 있어도 처음 상태부터 (멈춰 있던 이유를 지움)
+                self.get_logger().info('이미 켜져 있음 -> 처음부터 다시 시작')
+                self._restart()
             self._set_mode('ACTIVE', '/dock/enable true')
         elif self.mode == 'ACTIVE':
             # 끌 때도 0을 docked_stop_sec 동안 보낸 뒤 조용해짐 (한 번만 보내면 놓칠 수 있음)
@@ -134,6 +160,10 @@ class DockController(Node):
         return res
 
     def _on_contact(self, msg):
+        now = self.now()
+        if self.t_contact is not None and now - self.t_contact > self.contact_timeout:
+            self.contact, self.contact_count = False, 0     # 끊겼다 다시 온 신호는 처음부터 셈
+        self.t_contact = now
         if msg.data:
             self.contact_count += 1
         else:
@@ -145,7 +175,8 @@ class DockController(Node):
                 self._stop('DOCKED', f'/dock_contact = true {self.contact_debounce}번 연속 -> 정지')
 
     def _on_odom(self, msg):
-        self.odom_v = float(msg.twist.twist.linear.x)
+        p = msg.pose.pose.position
+        self.odom_xy = (float(p.x), float(p.y))
         self.t_odom = self.now()
 
     def _on_cmd_vel(self, msg):
@@ -153,27 +184,38 @@ class DockController(Node):
         self.t_cmd_vel = self.now()
 
     def stall_check(self, now, v):
-        """앞으로 가라는데 안 움직이면 True (정지해야 함)."""
+        """명령한 거리만큼 안 움직이면 True (정지해야 함). v = 실제로 보낼 값(speed_scale 곱한 뒤)."""
+        dt = 0.0 if self.t_tick is None else max(0.0, min(0.2, now - self.t_tick))
+        self.t_tick = now
         if not self.stall_guard:
             return False
         # 지금 로봇이 받는 명령이 내 명령인가 (사람 개입·잠금 중이면 아님)
         mine = (self.cmd_vel_v is not None and now - self.t_cmd_vel < 0.3
                 and abs(self.cmd_vel_v - self.last_out[0]) < 0.005)
         if not mine:
-            self.stall_t0 = None
+            self.stall_win = None
             return False
-        if self.odom_v is None or now - self.t_odom > 0.5:
+        if self.odom_xy is None or now - self.t_odom > 0.5:
             if not self.no_odom_warned:
                 self.get_logger().warn('/odom이 없어 멈춤(밀기) 감시를 못 함')
                 self.no_odom_warned = True
-            self.stall_t0 = None
+            self.stall_win = None
             return False
         self.no_odom_warned = False
-        if v > self.stall_v_cmd and abs(self.odom_v) < self.stall_v_odom:
-            if self.stall_t0 is None:
-                self.stall_t0 = now
-            return now - self.stall_t0 > self.stall_sec
-        self.stall_t0 = None
+        x, y = self.odom_xy
+        if self.stall_win is None:
+            self.stall_win = [x, y, 0.0, 0.0]
+        win = self.stall_win
+        if abs(v) >= 0.003:
+            win[2] += abs(v) * dt
+            win[3] += dt
+        moved = math.hypot(x - win[0], y - win[1])
+        cmd = win[2]
+        if cmd >= self.stall_dist and win[3] >= self.stall_min_sec and moved < self.stall_ratio * cmd:
+            return True
+        # 잘 움직이고 있거나 창이 길어지면 여기서부터 새로 셈 (앞서 움직인 거리가 뒤의 막힘을 가리지 않게)
+        if (cmd >= 0.02 and moved >= 3.0 * self.stall_ratio * cmd) or (cmd >= 0.10 and win[3] >= self.stall_min_sec):
+            self.stall_win = [x, y, 0.0, 0.0]
         return False
 
     def _on_timer(self):
@@ -187,10 +229,20 @@ class DockController(Node):
             if now - self.t_stop > self.docked_stop_sec:
                 self._set_mode('DISABLED', f'정지 뒤 {self.docked_stop_sec:.1f}초 0 명령 끝')
             return
+        self.halt_reason = None
         v, w = self.compute(now)
+        if self.halt_reason:
+            # 멈춰 있어야 하는 상태가 halt_sec 넘게 이어지면 정말로 끔 -> 입력이 돌아와도 저절로 움직이지 않음
+            if self.t_halt is None:
+                self.t_halt = now
+            elif now - self.t_halt >= self.halt_sec:
+                self._stop('STOPPED', f'{self.halt_reason} -> 다시 하려면 /dock/enable true', now)
+                return
+        else:
+            self.t_halt = None
         if self.stall_check(now, v * self.speed_scale):
-            self.get_logger().warn(f'앞으로 가라는데 {self.stall_sec:.1f}초 넘게 안 움직임(/odom 속도 {self.odom_v:+.3f}) '
-                                   f'-> 정지 (충전대·벽을 접점 없이 미는 중?)')
+            self.get_logger().warn(f'{self.stall_win[2] * 100:.1f}cm 가라고 했는데 /odom으로 거의 안 움직임 -> 정지 '
+                                   f'(충전대·벽을 접점 없이 미는 중? 안 풀리면 /esp32_status [15] 확인)')
             self._stop('STOPPED', '멈춤 감시', now)
             return
         self.publish(v, w)

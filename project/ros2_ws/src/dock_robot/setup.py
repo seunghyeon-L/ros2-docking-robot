@@ -33,6 +33,7 @@ setup(
             'fake_scan_pub = dock_robot.fake_scan_pub_node:main',
             'scan_check = dock_robot.scan_check_node:main',
             'make_random_policy = dock_robot.mlp_policy:main',
+            'trial_runner = dock_robot.trial_runner:main',
         ],
     },
 )
