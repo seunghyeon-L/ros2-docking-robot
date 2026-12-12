@@ -3,9 +3,8 @@
    2~4단계의 케이블은 잘 보이게 폭을 2배, 길이를 0.6배로 그림(1cm = 6). */
 {
 const PI=Math.PI,GRAY=0xe3e8ec,TIN=0xdde2e6,COPPER=0xd07a3c;
-const COL=[0x8a5a33,0xc8372d,0xe6b800,0x2e9d57,0x23272b,0xee7a1c],FLAG=['왼1 모터−','왼2 VCC','왼3 A','왼4 B','왼5 GND','왼6 모터+'];
+const COL=[0x8a5a33,0xc8372d,0xe6b800,0x2e9d57,0x23272b,0xee7a1c];
 const JX=-16;                                        // 7·9단계에서 이을 자리
-const lead=(c,n,pts)=>{const m=c.P(n);m.geometry.dispose();m.geometry=new c.T.TubeGeometry(new c.T.CatmullRomCurve3(pts.map(p=>new c.T.Vector3(...p)),false,'catmullrom',.5),30,.6,8);};
 const jaws=(c,a)=>{c.P('cutA').rotation.z=-a;c.P('cutB').rotation.z=a;};
 /* 구리 가닥: tw=꼬인 각도, sp=퍼진 정도. x0~x0+len, 축은 x */
 const strands=(c,n,x0,len,tw,sp,y,z)=>c.parts[n].forEach((m,i)=>{const p=[];for(let s=0;s<=10;s++){const u=s/10,a=i/6*PI*2+tw*u,r=.25+sp*u*u*(1+.5*(i%3));p.push(new c.T.Vector3(x0+len*u,y+r*Math.cos(a),z+r*Math.sin(a)));}m.geometry.dispose();m.geometry=new c.T.TubeGeometry(new c.T.CatmullRomCurve3(p),14,.2,7);});
@@ -74,7 +73,7 @@ build(c){
   c.sphere(1,TIN,[JX,.95,8],{name:'joint9',metal:.85,rough:.18,scale:[2.9,.95,1]});
   const bw=c.group('bad',[0,.9,-12]);c.cyl(.9,36,GRAY,[JX-21,0,0],{parent:bw,axis:'x'});c.cyl(.9,18,COL[3],[JX+12,0,0],{parent:bw,axis:'x'});c.sphere(1,TIN,[JX,.05,0],{parent:bw,metal:.85,rough:.18,scale:[3.2,.95,1]});socket(bw,JX+21,.4,0);
   for(const [n,z] of [['tube',8],['tubeBad',-12]]){const g=c.group(n,[0,n==='tube'?.95:1.95,z]);tubeX(g,0,17,1.9,0x4a5560);for(const s of [-1,1]){const r=new T.Mesh(new T.RingGeometry(1.6,1.9,24),c.mat(0x7d8993,{double:true}));r.rotation.y=PI/2;r.position.x=s*8.5;g.add(r);}}
-  const fl=c.group('flag',[15.5,0,8]);c.box(13,.25,10,0xf6efd8,[0,1.9,4.2],{parent:fl,rough:1});c.box(13,1.9,.3,0xf6efd8,[0,.95,-1],{parent:fl,rough:1});c.text(FLAG[3],12,5.5,[0,2.08,4.6],{parent:fl,color:'#1c232b'});
+  const fl=c.group('flag',[15.5,0,8]);c.box(13,.25,10,0xf6efd8,[0,1.9,4.2],{parent:fl,rough:1});c.box(13,1.9,.3,0xf6efd8,[0,.95,-1],{parent:fl,rough:1});c.text('왼',12,5.5,[0,2.08,4.6],{parent:fl,color:'#1c232b'});
   /* 8단계: 겹쳐 붙이기(크게) */
   const ja=c.group('ja',[0,.75,-.45]);c.cyl(.75,26,GRAY,[-15,0,0],{parent:ja,axis:'x'});c.cyl(.45,3.6,TIN,[-.2,0,0],{parent:ja,axis:'x',metal:.85,rough:.2});c.sphere(.45,TIN,[1.6,0,0],{parent:ja,metal:.85,rough:.2});
   const jb=c.group('jb',[0,.75,.45]);c.cyl(.75,26,COL[3],[15,0,0],{parent:jb,axis:'x'});c.cyl(.45,3.6,TIN,[.2,0,0],{parent:jb,axis:'x',metal:.85,rough:.2});c.sphere(.45,TIN,[-1.6,0,0],{parent:jb,metal:.85,rough:.2});
@@ -83,14 +82,6 @@ build(c){
   dim('dim7',JX,JX+21.5,.3,13.5,.35);
   dim('dim8',-1.5,1.5,.3,3,.14);
   c.arrow([-4.5,2.7,-.45],[-9,2.7,-.45],0xb4460a,{name:'pull',r:.22});c.arrow([4.5,2.7,.45],[9,2.7,.45],0xb4460a,{name:'pull',r:.22});
-  /* 10단계: 이름표 달린 여섯 끝(앞뒤로 나란히)과 멀티미터 */
-  const en=c.group('ends');for(let i=0;i<6;i++){const z=-15+i*7,zi=(i-2.5)*2+3;c.wire([[-78,2.3,zi],[-66,2,zi],[-54,1.3,z],[-44,1.25,z]],.8,GRAY,{parent:en});const t=tubeX(en,-40,12,1.35,0x4a5560);t.position.y=1.35;t.position.z=z;c.wire([[-35,1.25,z],[-20,1.25,z],[2,1.25,z]],.8,COL[i],{parent:en});socket(en,2,1.25,z);
-    const f=c.group(undefined,[-16,2.3,z],{parent:en});c.box(22,.25,5.6,0xfbf5e0,[0,0,0],{parent:f,rough:1});c.text(FLAG[i],21,5.2,[0,.18,0],{parent:f,color:'#1c232b'});}
-  const me=c.group('meter',[0,0,-46]);c.box(32,7,44,0x343a40,[0,3.5,0],{parent:me});c.box(25,.3,11,0xc3cdb4,[0,7.1,-14],{parent:me});
-  c.text('1',6,8.5,[-9,7.4,-14],{parent:me,name:'lcdOpen',color:'#14181b'});c.text('0.0xx',17,8.5,[3,7.4,-14],{parent:me,name:'lcdLow',color:'#14181b'});
-  c.box(27,.3,3.4,0x14181b,[0,7.1,-2],{parent:me});['V~','V=','A=','Ω'].forEach((s,i)=>c.text(s,5,3.4,[-9.6+i*6.4,7.2,-7],{parent:me,color:s==='Ω'?'#ffd166':'#dfe5e9'}));c.box(4,1.6,3,0xffd166,[9.6,7.7,-2],{parent:me});
-  const di=c.group(undefined,[0,7,10.5],{parent:me});c.cyl(6.6,2.2,0x1b1f23,[0,1.1,0],{parent:di});c.box(1.2,.5,5.4,0xffd166,[2.2,2.4,-2.2],{parent:di,rot:[0,-PI/4,0]});[['2',45],['20',90],['200',135],['500',180],['OFF',-90]].forEach(([s,a])=>{const r=a*PI/180;c.text(s,5,3.6,[Math.sin(r)*10,.2,-Math.cos(r)*9.2],{parent:di,color:s==='2'?'#ffd166':'#dfe5e9'});});
-  for(const [n,k] of [['prR',0xc8372d],['prB',0x23272b]]){const g=c.group(n);c.cyl(.12,3,0xd5dade,[0,1.5,0],{parent:g,r2:.5,metal:.8});c.cyl(.5,5,0xd5dade,[0,5.5,0],{parent:g,metal:.8});c.cyl(1.9,22,k,[0,19,0],{parent:g});c.cyl(2.6,1.2,k,[0,9,0],{parent:g});c.wire([[0,0,0],[0,1,0]],.6,k,{name:n+'w'});}
 },
 steps:[
  {title:'선 6개의 한쪽 끝을 점퍼선으로 바꿔요',do:['모터(홀 엔코더 TT 모터 SFB-049) 케이블은 **양쪽 끝이 모두 흰 6핀 커넥터**(PH2.0)예요.','한쪽 끝을 자르고, 6가닥마다 **점퍼선 반쪽**을 납땜해서 이어요.','모터 2개에 6가닥씩, 모두 **12곳**이에요.'],
@@ -160,26 +151,15 @@ steps:[
   anim(t,c){const e=c.ease,k=c.loop(t,9),back=e(k,8.2,8.9),on=e(k,.6,1.5)-e(k,3.3,4.2),m=e(k,1.7,2.8)*(1-back),ir=c.P('iron'),b=c.P('blob');ir.rotation.set(-.5,0,-.55);ir.position.set(.2+9*(1-on),1.3+13*(1-on),-.2-5*(1-on));b.visible=m>.01;b.scale.set(2.5*(.5+.5*m),.72*Math.max(.05,m),1.05*(.6+.4*m));
     const p=e(k,5.4,5.9)-e(k,7.6,8),s=p*(.5+.5*Math.sin((k-5.4)*6));c.show('pull',p>.05);c.parts.pull.forEach((a,i)=>a.position.x=a.userData.home.p.x+(i?1:-1)*.7*s);const u=e(k,4.5,5.3)-back;c.parts.tape.forEach(a=>{a.position.y=.02+12*u*(1-u);a.position.z=-8.5*u;a.scale.y=1-.85*u;});},
   labels:[{at:[0,.4,3],text:'3mm 겹치기',tone:'act',off:[0,42]},{at:[9.9,1.4,.45],text:'튜브는 이쪽에 멀리',off:[-10,72]},{at:'tape',text:'마스킹테이프',off:[14,-62]}]},
- {title:'튜브를 덮어 데우고, 이름표 달기',do:['튜브를 이은 곳 **한가운데**로 옮겨요. 은색 납이 안 보여야 해요.','**인두 옆면**이나 라이터 불꽃 끝으로 데워요. 튜브가 줄어들어 선을 꽉 물어요.','마스킹테이프를 깃발처럼 접어서 **암 단자 가까이** 붙여요.','표대로 번호와 이름을 적어요. 왼쪽 모터는 **왼**, 오른쪽 모터는 **오**예요.'],
-  table:[['왼쪽','오른쪽','같이 적을 이름'],['**왼1**','**오1**','모터−'],['**왼2**','**오2**','VCC'],['**왼3**','**오3**','A'],['**왼4**','**오4**','B'],['**왼5**','**오5**','GND'],['**왼6**','**오6**','모터+']],
+ {title:'튜브를 덮어 데우고, 이름표 달기',do:['튜브를 이은 곳 **한가운데**로 옮겨요. 은색 납이 안 보여야 해요.','**인두 옆면**이나 라이터 불꽃 끝으로 데워요. 튜브가 줄어들어 선을 꽉 물어요.','점퍼 색이 번호를 알려 주니, 이름표는 **왼**, **오**만 적어도 돼요. 종이와 투명 테이프로 붙여요.','홈으로 올린 **다음에** 붙이면 홈에 안 걸려요.'],
+  table:[['점퍼 색','번호','이름'],['갈색','**1**','모터−'],['빨강','**2**','VCC'],['노랑','**3**','A'],['초록','**4**','B'],['검정','**5**','GND'],['주황','**6**','모터+']],
   warn:'라이터는 한곳에 오래 대지 말고 **계속 움직여요.** 종이와 폼보드는 멀리 치워요.',
-  why:'맨 납이 옆 선에 닿으면 합선돼요. 이름표가 없으면 배선할 때 2번과 5번을 바꿔 꽂기 쉬워요.',
-  check:'12곳 모두 튜브가 꽉 물고 이름표가 있어요. **왼쪽**은 로봇 뒤에서 앞(범퍼 쪽)을 볼 때 왼쪽이에요.',
+  why:'맨 납이 옆 선에 닿으면 합선돼요. 다음 장의 **왼2**는 왼쪽 케이블의 2번, 곧 빨강이라는 뜻이에요.',
+  check:'12곳 모두 튜브가 꽉 물고, 케이블마다 이름표가 있어요. **왼쪽**은 로봇 뒤에서 앞(범퍼 쪽)을 볼 때 왼쪽이에요.',
   cam:[5,58,61,5,0,9],show:['bench','gw','cw','tube','joint9','flag','iron'],
   anim(t,c){const e=c.ease,k=c.loop(t,10),back=e(k,9,9.8),s=e(k,.2,1.3)*(1-back),q=e(k,2.1,3.9)*(1-back),on=e(k,1.3,2)-e(k,4,4.8),f=e(k,4.6,5.2)*(1-back),tb=c.P('tube'),ir=c.P('iron'),fl=c.P('flag');tb.position.x=c.lerp(JX+30,JX,s);const r=1-.4*q;tb.scale.set(1-.06*q,r,r);tb.position.y=.95;
     const x=JX+6.5*Math.cos(Math.min(PI*2,Math.max(0,k-2)*PI));   // 인두 옆면을 튜브에 대고 왔다 갔다
     ir.rotation.set(-1.12,0,-.64);ir.position.set(x-3+14*(1-on),.95+1.9*r+1.2-1.7+18*(1-on),11.6-16*(1-on));fl.visible=f>.01;fl.scale.setScalar(Math.max(.05,f));},
-  labels:[{at:[JX,1,8],text:'이은 곳을 덮기',tone:'act',off:[-20,50]},{at:[17,1.5,8],text:'여기에 이름표',tone:'ok',off:[10,72]}]},
- {title:'전원을 넣기 전에 여섯 선 재기',do:['케이블은 **모터에 꽂아 두고**, 암 단자 6개는 아무 데도 안 꽂아요. 전원 스위치는 꺼요.','멀티미터 SMG M300의 슬라이드를 **Ω**, 다이얼을 **2**에 맞춰요.','아래 표대로 두 암 단자에 프로브를 하나씩 대요. 안 들어가면 남는 **핀헤더 핀**을 꽂고 거기에 대요.','오른쪽 모터(오1~오6)도 똑같이 재요.'],
-  table:[['재는 곳','정상','아니면'],['**1–6**','작은 값 (0.00x~0.0xx 예상, 미확인)','"1"이면 1번이나 6번 이음이 끊김'],['**1–2, 1–3, 1–4, 1–5**','모두 **"1"**(안 이어짐)','0 근처면 다시 납땜'],['**6–5**','**"1"**','0 근처면 다시 납땜'],['**2–3, 3–4, 4–5**','0 근처가 아님','0 근처면 옆 선과 닿음']],
-  why:'1번과 6번에는 모터를 돌리는 **6V**가 빠르게 켜졌다 꺼졌다 해요(PWM). 1번과 2번이 이어져 있으면 그 6V가 ESP32의 **3.3V 선**으로 들어가서 ESP32가 망가질 수 있어요.',
-  check:'표의 모든 줄이 정상이고, 12곳을 살짝 당겨도 안 빠져요. 1–6 값은 종이에 적어요.',
-  cam:[2,76,62,2,0,-9.5],show:['bench','ends','meter','lcdOpen','lcdLow','prR','prB','prRw','prBw'],
-  anim(t,c){const e=c.ease,k=c.loop(t,13),V=c.T.Vector3,z=i=>-15+i*7;
-    const R=[[0,5],[2.6,1],[4.4,2],[6.2,3],[8,4]];let ri=5;const mv=.7;for(let j=1;j<5;j++)ri=c.lerp(ri,R[j][1],e(k,R[j][0],R[j][0]+mv));ri=c.lerp(ri,5,e(k,12.1,12.9));
-    const bi=5*(e(k,9.8,10.7)-e(k,12.1,12.9));const low=k<2.5||k>12.95;c.show('lcdLow',low);c.show('lcdOpen',!low);
-    const hop=x=>2.5*Math.sin(PI*(x-Math.floor(x)));for(const [n,i,y] of [['prR',ri,0],['prB',bi,1]]){const g=c.P(n);g.position.set(16.2+hop(i)*.8,1.3+hop(i)+(n==='prB'&&bi>0&&bi<5?5*Math.sin(PI*bi/5):0),z(i));g.rotation.set(n==='prR'?.28:-.28,0,-1.12);g.updateMatrix();const a=new V(0,30,0).applyMatrix4(g.matrix),b=new V(0,37,0).applyMatrix4(g.matrix);lead(c,n+'w',[a.toArray(),b.toArray(),[50-y*3,9,-30-y*5],[32,3,-44-y*4],[16,3,-42-y*5]]);}},
-  labels:[{at:[-12,8,-58],text:'1–6: 작은 값',tone:'ok',off:[-64,4]},{at:[12,8,-58],text:'나머지: "1"',tone:'ok',off:[62,4]},{at:[-36,1.5,-15],text:'모터에 꽂은 채',off:[0,-32]}],
-  quiz:{q:'1번과 6번 사이에서 "1"이 나왔어요. 무슨 뜻일까요?',a:'1번이나 6번 이음이 **끊긴** 거예요. 두 선은 모터 속 코일(감긴 구리선)로 이어져 있어서 작은 값이 나와야 해요. 커넥터가 모터에 꽂혀 있는지 먼저 보고, 그다음 두 이음을 다시 봐요.'}}
+  labels:[{at:[JX,1,8],text:'이은 곳을 덮기',tone:'act',off:[-20,50]},{at:[17,1.5,8],text:'여기에 이름표',tone:'ok',off:[10,72]}]}
 ]});
 }
