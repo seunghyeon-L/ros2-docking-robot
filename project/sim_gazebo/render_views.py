@@ -27,7 +27,8 @@ from gz.msgs10.pose_pb2 import Pose  # noqa: E402
 from gz.transport13 import Node as GzNode  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WORLDS = {'clean': 'dock_world.sdf', 'clutter': 'dock_world_clutter.sdf', 'backwall': 'dock_world_backwall.sdf'}
+WORLDS = {'clean': 'dock_world.sdf', 'clutter': 'dock_world_clutter.sdf',
+          'backwall': 'dock_world_backwall.sdf', 'backwall_clutter': 'dock_world_backwall_clutter.sdf'}
 
 
 class Cams:

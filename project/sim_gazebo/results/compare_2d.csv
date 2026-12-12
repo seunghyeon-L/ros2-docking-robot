@@ -11,6 +11,18 @@ fuzzy,far,S3,50,50,100,
 fuzzy,far,S4,50,50,100,
 fuzzy,far,S5,50,50,100,
 fuzzy,far,S6,50,50,100,
+fuzzy,real,S1,50,50,100,
+fuzzy,real,S2,50,50,100,
+fuzzy,real,S3,50,50,100,
+fuzzy,real,S4,50,50,100,
+fuzzy,real,S5,50,50,100,
+fuzzy,real,S6,50,50,100,
+fuzzy,real_clutter,S1,50,20,40,collision:9 timeout:21
+fuzzy,real_clutter,S2,50,0,0,timeout:50
+fuzzy,real_clutter,S3,50,1,2,collision:49
+fuzzy,real_clutter,S4,50,8,16,collision:4 timeout:38
+fuzzy,real_clutter,S5,50,7,14,collision:2 timeout:41
+fuzzy,real_clutter,S6,50,1,2,timeout:49
 policy_C,near,S1,50,50,100,
 policy_C,near,S2,50,50,100,
 policy_C,near,S3,50,50,100,
@@ -23,6 +35,18 @@ policy_C,far,S3,50,49,98,misaligned:1
 policy_C,far,S4,50,50,100,
 policy_C,far,S5,50,16,32,dock_arm:27 misaligned:7
 policy_C,far,S6,50,0,0,dock_arm:50
+policy_C,real,S1,50,50,100,
+policy_C,real,S2,50,50,100,
+policy_C,real,S3,50,50,100,
+policy_C,real,S4,50,50,100,
+policy_C,real,S5,50,50,100,
+policy_C,real,S6,50,50,100,
+policy_C,real_clutter,S1,50,49,98,misaligned:1
+policy_C,real_clutter,S2,50,49,98,misaligned:1
+policy_C,real_clutter,S3,50,41,82,misaligned:9
+policy_C,real_clutter,S4,50,41,82,dock_arm:1 misaligned:8
+policy_C,real_clutter,S5,50,46,92,timeout:4
+policy_C,real_clutter,S6,50,48,96,misaligned:2
 policy_A,near,S1,50,29,58,dock_arm:17 misaligned:4
 policy_A,near,S2,50,34,68,dock_arm:14 misaligned:2
 policy_A,near,S3,50,33,66,dock_arm:12 misaligned:5
@@ -35,3 +59,15 @@ policy_A,far,S3,50,0,0,collision:8 dock_arm:42
 policy_A,far,S4,50,28,56,dock_arm:18 misaligned:4
 policy_A,far,S5,50,6,12,dock_arm:44
 policy_A,far,S6,50,0,0,collision:39 timeout:11
+policy_A,real,S1,50,28,56,dock_arm:16 misaligned:6
+policy_A,real,S2,50,28,56,dock_arm:14 misaligned:8
+policy_A,real,S3,50,32,64,dock_arm:14 misaligned:4
+policy_A,real,S4,50,31,62,dock_arm:15 misaligned:4
+policy_A,real,S5,50,30,60,dock_arm:13 misaligned:7
+policy_A,real,S6,50,29,58,dock_arm:15 misaligned:6
+policy_A,real_clutter,S1,50,26,52,dock_arm:24
+policy_A,real_clutter,S2,50,26,52,dock_arm:21 misaligned:3
+policy_A,real_clutter,S3,50,24,48,dock_arm:18 misaligned:8
+policy_A,real_clutter,S4,50,16,32,dock_arm:32 misaligned:2
+policy_A,real_clutter,S5,50,12,24,dock_arm:38
+policy_A,real_clutter,S6,50,22,44,dock_arm:22 misaligned:6

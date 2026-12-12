@@ -1,0 +1,7 @@
+episode,controller,mode,condition,start_pose,result,contact,success_manual,lateral_cm,heading_deg,failure_cause,time_to_dock,interventions,intervention_steps,n_steps,duration,file,start_time
+1,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S1,contact,1,,,,,12.02,0,0,120,12.02,ep_0001_fuzzy_clutter_20261212_172926.npz,2026-12-12 17:29:15
+2,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S2,contact,1,,,,,12.51,0,0,125,12.51,ep_0002_fuzzy_clutter_20261212_172946.npz,2026-12-12 17:29:34
+3,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S3,contact,1,,,,,12.53,0,0,126,12.53,ep_0003_fuzzy_clutter_20261212_173005.npz,2026-12-12 17:29:53
+4,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S4,contact,1,,,,,10.07,0,0,100,10.07,ep_0004_fuzzy_clutter_20261212_173022.npz,2026-12-12 17:30:12
+5,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S5,contact,1,,,,,9.99,0,0,100,9.99,ep_0005_fuzzy_clutter_20261212_173038.npz,2026-12-12 17:30:28
+6,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S6,contact,1,,,,,14.43,0,0,145,14.43,ep_0006_fuzzy_clutter_20261212_173059.npz,2026-12-12 17:30:45

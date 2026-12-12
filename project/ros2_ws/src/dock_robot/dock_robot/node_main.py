@@ -16,6 +16,9 @@ def run_node(node_cls, args=None):
         rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
+    except Exception:  # noqa: BLE001  끄는 순간 spin 안에서 나는 RCLError(context invalid)는 무시
+        if node is None or rclpy.ok():
+            raise
     finally:
         # launch의 Ctrl+C는 터미널과 launch가 SIGINT를 두 번 보냄 -> 정리 중에는 더 받지 않게
         try:

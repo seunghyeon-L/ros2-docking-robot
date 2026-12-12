@@ -1,0 +1,340 @@
+diff --git a/project/learning/finetune_real.py b/project/learning/finetune_real.py
+index 8d5b07d..1029b56 100644
+--- a/project/learning/finetune_real.py
++++ b/project/learning/finetune_real.py
+@@ -35,6 +35,9 @@ import numpy as np  # noqa: E402
+ 
+ from datafmt import N_BEAMS, RANGE_MAX, RANGE_MIN, concat, load_dataset  # noqa: E402
+ 
++# 기본 설정 (리허설 전 값. 근거가 생기면 바꿈)
++DEF_SHARE, DEF_SIM_MAX, DEF_EPOCHS, DEF_LR = 0.25, 100_000, 8, 3e-4
++
+ 
+ # ------------------------------------------------------------------ 읽기
+ def _field(meta, name):
+@@ -205,113 +208,168 @@ def select_episodes(real_dir, csv_path=None, start_poses=None, allow_pickle=Fals
+ 
+ 
+ # ------------------------------------------------------------------ 미세조정
+-def finetune(real_dir, init_path, sim_globs, out_path, sim_max=100_000, w_int=5.0, use_success=False,
+-             w_success=1.0, epochs=8, lr=3e-4, val_frac=0.2, seed=0, allow_pickle=False, log=print,
+-             csv_path=None, start_poses=None):
++def load_sim(sim_globs, log=print):
++    """시뮬레이션 데이터 파일들 -> ((scan, cmd, meta), 파일 이름들)."""
++    files = sorted({f for g in sim_globs for f in glob.glob(os.path.join(HERE, g))})
++    names = [os.path.relpath(f, HERE).replace("\\", "/") if f.startswith(HERE) else os.path.basename(f) for f in files]
++    if not files:
++        log("경고: 시뮬레이션 데이터가 없습니다 (run_all.py 먼저). 실제 데이터만으로 미세조정합니다.")
++    return concat([load_dataset(f) for f in files]), names
++
++
++def _mix(eps, skip, use_success, w_success, n_sim, w_int, human_share):
++    """학습에 넣을 실제 장면과 반복 횟수. skip[i] = 그 에피소드에서 빼 둘(검증용) 장면 번호.
++
++    사람 장면의 가중치 w 는 human_share(전체 학습 가중치 중 사람 장면의 몫)에서 정하거나 w_int 를 그대로 쓴다.
++    큰 가중치를 곱하는 대신 장면을 여러 번 넣는다(묶음마다 고르게 섞여 학습이 덜 흔들림)."""
++    hs, hc, ss, sc = [], [], [], []
++    for i, e in enumerate(eps):
++        ok = np.ones(e["n"], bool)
++        ok[skip.get(i, [])] = False
++        m = e["inter"] & ok
++        hs.append(e["scan"][m]); hc.append(e["cmd"][m])
++        if use_success and e["success"]:
++            m = ~e["inter"] & ok
++            ss.append(e["scan"][m]); sc.append(e["cmd"][m])
++    cat = lambda L, d: np.concatenate(L) if L else np.zeros((0, d), np.float32)  # noqa: E731
++    hs, hc, ss, sc = cat(hs, N_BEAMS), cat(hc, 2), cat(ss, N_BEAMS), cat(sc, 2)
++    base = n_sim + w_success * len(ss)
++    if human_share is not None:
++        w_int = human_share / (1 - human_share) * base / max(1, len(hs)) if base else 1.0
++    rep = max(1, int(round(w_int)))
++    X = np.concatenate([np.repeat(hs, rep, 0), ss])
++    Y = np.concatenate([np.repeat(hc, rep, 0), sc])
++    W = np.concatenate([np.full(len(hs) * rep, w_int / rep, np.float32), np.full(len(ss), w_success, np.float32)])
++    share = w_int * len(hs) / (w_int * len(hs) + base) if len(hs) else 0.0
++    return X, Y, W, dict(w_int=float(w_int), human_share=float(share), n_human_train_steps=len(hs), n_success_train_steps=len(ss))
++
++
++def finetune_episodes(eps, sim, init_path, *, human_share=DEF_SHARE, w_int=None, sim_max=DEF_SIM_MAX, use_success=False,
++                      w_success=1.0, epochs=DEF_EPOCHS, lr=DEF_LR, val_frac=0.2, unfold=True, seed=0, log=print):
++    """에피소드(dict 목록) + 시뮬레이션 데이터로 미세조정. 돌려줌 (모델, 기록).
++
++    w_int 를 주면 human_share 대신 그 가중치를 씀. 개입 에피소드의 val_frac 를 떼어 검증 MSE를 잰 다음,
++    내보낼 모델은 **모든 개입 장면**으로 다시 학습한다 (데이터가 적어 20%를 버리기 아까움)."""
+     import torch
+-    from train import eval_mse, export_npz, fit, model_from_npz
++    from train import eval_mse, fit, model_from_npz, unfold_standardize
++    if w_int is not None:
++        human_share = None
++    rng = np.random.default_rng(seed)
++    with_int = [i for i, e in enumerate(eps) if e["inter"].any()]
++    skip = {}
++    if val_frac > 0 and len(with_int) >= 2:
++        k = max(1, int(round(len(with_int) * val_frac)))
++        skip = {int(i): np.arange(eps[i]["n"]) for i in rng.choice(with_int, size=k, replace=False)}
++    elif val_frac > 0:               # 개입 에피소드가 하나뿐이면 그 에피소드의 마지막 개입 장면
++        idx = np.where(eps[with_int[0]]["inter"])[0]
++        skip = {with_int[0]: idx[int(len(idx) * (1 - val_frac)):]}
++    vx = np.concatenate([np.zeros((0, N_BEAMS), np.float32)] + [eps[i]["scan"][j][eps[i]["inter"][j]] for i, j in skip.items()])
++    vy = np.concatenate([np.zeros((0, 2), np.float32)] + [eps[i]["cmd"][j][eps[i]["inter"][j]] for i, j in skip.items()])
++
++    sel = rng.permutation(len(sim[0]))
++    svx, svy = sim[0][sel[:5000]], sim[1][sel[:5000]]
++    sel = sel[5000:5000 + sim_max]
++    sx, sy = sim[0][sel], sim[1][sel]
++
++    def train(skip_, tag):
++        X, Y, W, st = _mix(eps, skip_, use_success, w_success, len(sx), w_int, human_share)
++        torch.manual_seed(seed)
++        m0 = model_from_npz(init_path)
++        if unfold and len(sx):
++            unfold_standardize(m0, sx)
++        keys = np.full(len(sx) + len(X), "x")
++        m, _ = fit(np.concatenate([sx, X]), np.concatenate([sy, Y]), keys, init=m0, epochs=epochs, lr=lr,
++                   weights=np.concatenate([np.ones(len(sx), np.float32), W]),
++                   val_override=(vx, vy) if len(vx) else (svx, svy), log=log, tag=tag, seed=seed)
++        return m, st
++
++    m0 = model_from_npz(init_path)
++    stats = dict(n_val_intervention_steps=len(vx), n_sim_train_steps=len(sx), sim_rows=sel,
++                 held_out=sorted(skip), val_mse_before=eval_mse(m0, vx, vy), sim_val_mse_before=eval_mse(m0, svx, svy))
++    if len(vx):
++        m, _ = train(skip, "검증용")
++        stats.update(val_mse_after=eval_mse(m, vx, vy))
++    model, st = train({}, "C_real")
++    stats.update(st, sim_val_mse_after=eval_mse(model, svx, svy))
++    return model, stats
++
++
++SIM_CHECK_BASE = 3_000_000   # 학습·DAgger·평가(0~1000300)와 겹치지 않는 배치
++
++
++def sim_check(init_path, new_path, n=100, workers=None, log=print):
++    """미세조정 뒤 안전 확인: 시뮬레이터(벽 가까이, 깨끗함·어지러움)에서 A와 새 정책을 같은 배치 n개씩 비교.
++    눈에 띄게 나빠지면 경고. 좋아졌는지 보는 시험이 아니라 망가지지 않았는지 보는 시험이다."""
++    from evaluate import make_pool, run_parallel
++    from rosdet_experiment import paired
++    pool = make_pool(workers or max(1, min(8, (os.cpu_count() or 4) // 2)))
++    out = {"n": n, "warn": False}
++    try:
++        for cnd in ("clean", "clutter"):
++            r = [run_parallel(pool, "eval", ("raw500", ("student", p)), cnd, range(SIM_CHECK_BASE, SIM_CHECK_BASE + n), chunk=10)
++                 for p in (init_path, new_path)]
++            t = paired(r[1], r[0])
++            bad = t["diff_pp"] <= -10 or (t["diff_pp"] < 0 and t["p_mcnemar"] < 0.05)
++            out[cnd] = dict(init=t["success_2"], new=t["success_1"], diff_pp=t["diff_pp"], p=t["p_mcnemar"], worse=bad)
++            out["warn"] |= bad
++            log(f"시뮬레이터 확인 {cnd}: 시작 정책 {t['success_2']}/{n} -> 새 정책 {t['success_1']}/{n} "
++                f"({t['diff_pp']:+.0f}%p, p={t['p_mcnemar']:.3f}){'  ** 나빠짐 **' if bad else ''}")
++    finally:
++        pool.shutdown()
++    if out["warn"]:
++        log("경고: 새 정책이 시뮬레이터에서 시작 정책보다 눈에 띄게 나쁩니다. 실물에서 쓰기 전에 천천히(speed_scale 0.5) 시험하고, "
++            "--human-share 를 줄여 다시 만들어 보세요.")
++    return out
+ 
++
++def finetune(real_dir, init_path, sim_globs, out_path, *, allow_pickle=False, csv_path=None, start_poses=None, log=print,
++             sim_check_n=0, sim=None, **kw):
++    """폴더의 에피소드로 미세조정하고 npz와 보고서를 저장. kw = finetune_episodes 의 설정."""
++    from train import export_npz
+     eps, sel_stat = select_episodes(real_dir, csv_path, start_poses, allow_pickle, log)
+     if not eps:
+         raise SystemExit("쓸 수 있는 에피소드가 없습니다 (폴더, 출발점 거르기 확인).")
+     n_int = int(sum(e["inter"].sum() for e in eps))
+-    log(f"읽은 에피소드 {len(eps)}개, 장면 {sum(e['n'] for e in eps)}개, 개입 장면 {n_int}개, "
+-        f"성공 표시된 에피소드 {sum(1 for e in eps if e['success'])}개")
++    n_ep_int = sum(bool(e["inter"].any()) for e in eps)
++    log(f"읽은 에피소드 {len(eps)}개, 장면 {sum(e['n'] for e in eps)}개, 개입이 있는 에피소드 {n_ep_int}개, "
++        f"개입 장면 {n_int}개(약 {n_int / 10:.0f}초), 성공 표시된 에피소드 {sum(1 for e in eps if e['success'])}개")
+     if n_int == 0:
+         raise SystemExit("개입 장면이 하나도 없어 미세조정할 정답 데이터가 없습니다.")
+-
+-    # 검증: 개입이 있는 에피소드 일부를 통째로 떼어 냄 (하나뿐이면 그 에피소드의 마지막 20% 개입 장면)
+     n_resc = sum(1 for e in eps if e["success"] and e["inter"].any())
+-    if use_success and n_resc:
++    if kw.get("use_success") and n_resc:
+         log(f"주의: 성공 에피소드 중 {n_resc}개는 사람이 도와서 성공한 것입니다. --use-success 는 그 에피소드에서 로봇이 "
+             "혼자 몬 장면(틀어지던 순간 포함)도 정답으로 씁니다.")
+-    rng = np.random.default_rng(seed)
+-    with_int = [i for i, e in enumerate(eps) if e["inter"].any()]
+-    hold = set()
+-    tail_only = None
+-    if len(with_int) >= 2:
+-        k = max(1, int(round(len(with_int) * val_frac)))
+-        hold = set(rng.choice(with_int, size=k, replace=False).tolist())
+-    else:
+-        tail_only = with_int[0]
+-    tr_parts, va_s, va_c = [], [], []
+-    for i, e in enumerate(eps):
+-        idx_int = np.where(e["inter"])[0]
+-        if i in hold:
+-            va_s.append(e["scan"][idx_int]); va_c.append(e["cmd"][idx_int])
+-            continue
+-        if i == tail_only:
+-            cut = idx_int[int(len(idx_int) * (1 - val_frac)):]
+-            va_s.append(e["scan"][cut]); va_c.append(e["cmd"][cut])
+-            idx_int = np.setdiff1d(idx_int, cut)
+-        w = np.zeros(e["n"], np.float32)
+-        w[idx_int] = w_int
+-        if use_success and e["success"]:
+-            auto = np.setdiff1d(np.where(~e["inter"])[0], cut if i == tail_only else [])
+-            w[auto] = w_success
+-        use = w > 0
+-        if use.any():
+-            tr_parts.append((e["scan"][use], e["cmd"][use], w[use], f"real:{i}"))
+-    vx, vy = np.concatenate(va_s), np.concatenate(va_c)
+-
+-    # 시뮬레이션 선생 데이터 (추림)
+-    sim_files = sorted({f for g in sim_globs for f in glob.glob(os.path.join(HERE, g))})
+-    sim = concat([load_dataset(f) for f in sim_files]) if sim_files else None
+-    if sim is not None and len(sim[0]):
+-        sel = rng.permutation(len(sim[0]))
+-        sim_val = sel[:5000]
+-        sel = sel[5000:5000 + sim_max]
+-        sx, sy = sim[0][sel], sim[1][sel]
+-        svx, svy = sim[0][sim_val], sim[1][sim_val]
+-    else:
+-        log("경고: 시뮬레이션 데이터가 없습니다 (run_all.py 먼저). 실제 데이터만으로 미세조정합니다.")
+-        sx = np.zeros((0, N_BEAMS), np.float32); sy = np.zeros((0, 2), np.float32)
+-        svx, svy = sx, sy
+-    # 어떤 시뮬레이션 데이터를 썼는지 (파일 이름이 아니라 meta의 source로도 확인)
+-    sim_names = [os.path.relpath(f, HERE).replace("\\", "/") if f.startswith(HERE) else os.path.basename(f)
+-                 for f in sim_files]
+-    sim_sources = {}
+-    if len(sx):
+-        src, cnt = np.unique(sim[2]["source"][sel], return_counts=True)
+-        sim_sources = {str(a): int(b) for a, b in zip(src, cnt)}
+-    log(f"시뮬레이션 데이터 파일 {len(sim_files)}개에서 {len(sx)}장면 사용: {sim_names}, 출처별 {sim_sources}")
++    sim, sim_names = load_sim(sim_globs, log) if sim is None else sim
++    model, st = finetune_episodes(eps, sim, init_path, log=log, **kw)
++    src, cnt = np.unique(sim[2]["source"][st.pop("sim_rows")], return_counts=True)
++    sim_sources = {str(a): int(b) for a, b in zip(src, cnt)}
++    log(f"시뮬레이션 데이터 {len(sim_names)}개 파일에서 {st['n_sim_train_steps']}장면 사용: {sim_names}, 출처별 {sim_sources}")
+     has_dagger = "sim_dagger" in sim_sources
+     if has_dagger:
+         log("경고: 시뮬레이션 DAgger 데이터(자동 선생의 교정)가 섞였습니다. A보다 나아져도 '사람 개입 덕분'이라고 말할 수 없습니다.")
+-
+-    X = np.concatenate([sx] + [p[0] for p in tr_parts])
+-    Y = np.concatenate([sy] + [p[1] for p in tr_parts])
+-    W = np.concatenate([np.ones(len(sx), np.float32)] + [p[2] for p in tr_parts])
+-    keys = np.array(["sim"] * len(sx) + sum([[p[3]] * len(p[0]) for p in tr_parts], []))
+-    n_real_tr = int(sum(len(p[0]) for p in tr_parts))
+-
+-    torch.manual_seed(seed)
+-    model0 = model_from_npz(init_path)
+-    before = dict(real_val=eval_mse(model0, vx, vy), sim_val=eval_mse(model0, svx, svy))
+-    model, hist = fit(X, Y, keys, init=model0, epochs=epochs, lr=lr, weights=W, val_override=(vx, vy),
+-                      log=log, tag="C_real", seed=seed)
+-    after = dict(real_val=eval_mse(model, vx, vy), sim_val=eval_mse(model, svx, svy))
++    log(f"사람 장면의 실제 몫: 전체 학습 가중치의 {100 * st['human_share']:.0f}% (장면 {st['n_human_train_steps']}개 x 가중치 {st['w_int']:.1f})")
+     export_npz(model, out_path)
++    held = [eps[i]["name"] for i in st.pop("held_out")]
+     report = dict(
+         init=os.path.relpath(init_path, HERE) if init_path.startswith(HERE) else init_path,
+         out=os.path.basename(out_path), real_dir=os.path.basename(os.path.normpath(real_dir)), n_episodes=len(eps),
+-        **sel_stat, used_files=[e["name"] for e in eps], held_out_files=[eps[i]["name"] for i in sorted(hold)],
++        **sel_stat, used_files=[e["name"] for e in eps], held_out_files=held,
+         sim_files=sim_names, sim_source_counts=sim_sources, sim_has_dagger=has_dagger,
+-        n_steps=int(sum(e["n"] for e in eps)), n_intervention_steps=n_int,
++        n_steps=int(sum(e["n"] for e in eps)), n_intervention_steps=n_int, n_intervention_episodes=n_ep_int,
+         n_success_episodes=int(sum(1 for e in eps if e["success"])),
+-        n_success_unknown=int(sum(1 for e in eps if e["success"] is None)),
+-        n_success_with_intervention=int(sum(1 for e in eps if e["success"] and e["inter"].any())),
+-        n_val_intervention_steps=int(len(vx)), n_real_train_steps=n_real_tr, n_sim_train_steps=int(len(sx)),
+-        w_int=w_int, use_success=use_success, w_success=w_success, epochs=epochs, lr=lr,
+-        val_mse_before=before["real_val"], val_mse_after=after["real_val"],
+-        sim_val_mse_before=before["sim_val"], sim_val_mse_after=after["sim_val"],
+-        note="MSE는 v/v_max, w/w_max 단위. val = 떼어 둔 실제 개입 장면(사람 명령). sim_val = 시뮬레이션 선생 장면(잊어버림 확인).",
++        n_success_unknown=int(sum(1 for e in eps if e["success"] is None)), n_success_with_intervention=n_resc,
++        settings={k: v for k, v in kw.items()}, **st,
++        note="MSE는 v/v_max, w/w_max 단위. val = 떼어 둔 개입 에피소드(그것을 빼고 학습한 모델로 잼). 내보낸 모델은 모든 개입 장면으로 "
++             "다시 학습. sim_val = 시뮬레이션 선생 장면(잊어버림 확인). human_share = 전체 학습 가중치 중 사람 장면의 몫.",
+     )
++    if sim_check_n:
++        report["sim_check"] = sim_check(init_path, out_path, sim_check_n, log=log)
+     rp = os.path.splitext(out_path)[0] + "_report.json"
+     with open(rp, "w", encoding="utf-8") as f:
+         json.dump(report, f, ensure_ascii=False, indent=1)
+-    log(f"실제 개입 검증 MSE: 미세조정 전 {before['real_val']:.5f} -> 후 {after['real_val']:.5f}")
+-    log(f"시뮬레이션 검증 MSE: 전 {before['sim_val']:.5f} -> 후 {after['sim_val']:.5f}")
++    if "val_mse_after" in st:
++        log(f"실제 개입 검증 MSE: 미세조정 전 {st['val_mse_before']:.5f} -> 후 {st['val_mse_after']:.5f}")
++    log(f"시뮬레이션 검증 MSE: 전 {st['sim_val_mse_before']:.5f} -> 후 {st['sim_val_mse_after']:.5f}")
+     log(f"저장: {out_path}, 보고서: {rp}")
+     return report
+ 
+diff --git a/project/learning/sim2d.py b/project/learning/sim2d.py
+index 7e0a687..41aeb5c 100644
+--- a/project/learning/sim2d.py
++++ b/project/learning/sim2d.py
+@@ -215,6 +215,15 @@ def _seg_point_dist(a, b, c):
+     return np.linalg.norm(a + t[:, None] * ab - c, axis=1)
+ 
+ 
++def nothing_near(world, x, y, reach=0.20):
++    """바퀴축에서 reach 안에 아무것도 없으면 True. 차체 모서리까지 0.161m + 0.1초 동안 최대 이동 0.03m < 0.20m 이므로
++    이번 제어 주기에는 닿을 수 없다 (충돌 검사를 건너뛰어 빠르게 하려고 씀, 결과는 같음)."""
++    c = np.array([x, y])
++    if _seg_point_dist(world.seg_a, world.seg_b, c).min() < reach:
++        return False
++    return not len(world.circ) or (np.hypot(*(world.circ[:, :2] - c).T) - world.circ[:, 2]).min() >= reach
++
++
+ def footprint_hits(world, x, y, th):
+     """로봇 외곽(차체·범퍼·접점 블록 직사각형 3개, dock_config.FOOTPRINT_RECTS)이 닿은 선분 종류 집합."""
+     c, s = math.cos(th), math.sin(th)
+@@ -239,8 +248,8 @@ def footprint_hits(world, x, y, th):
+ 
+ # ------------------------------------------------------------------ 에피소드
+ class Episode:
+-    def __init__(self, seed, condition, keep_path=False, wall_mode="near"):
+-        self.w = World(seed, condition, wall_mode)
++    def __init__(self, seed, condition, keep_path=False, wall_mode="near", world=None):
++        self.w = World(seed, condition, wall_mode) if world is None else world  # world: 직접 만든 배치 (real_rehearsal.py)
+         self.rng = np.random.default_rng(self.w.noise_seed)
+         self.x, self.y, self.th = self.w.x0, self.w.y0, self.w.th0
+         self.vl = self.vr = 0.0
+@@ -285,6 +294,7 @@ class Episode:
+         w_ = self.w
+         tl = float(np.clip(v_cmd - w_cmd * C.TRACK / 2, -WHEEL_V_MAX, WHEEL_V_MAX))
+         tr = float(np.clip(v_cmd + w_cmd * C.TRACK / 2, -WHEEL_V_MAX, WHEEL_V_MAX))
++        clear = nothing_near(w_, self.x, self.y)
+         for _ in range(SUB):
+             self.buf.append((tl, tr))
+             dl, dr = self.buf.popleft()
+@@ -303,7 +313,7 @@ class Episode:
+             o[1] += vo * math.sin(o[2] + wo * DT / 2) * DT
+             o[2] = wrap(o[2] + wo * DT)
+             self.t += DT
+-            kinds = footprint_hits(w_, self.x, self.y, self.th)
++            kinds = () if clear else footprint_hits(w_, self.x, self.y, self.th)
+             if kinds:
+                 fx, fy = self.contact
+                 self.lat = fy
+diff --git a/project/learning/train.py b/project/learning/train.py
+index aa5e1b8..bf84be1 100644
+--- a/project/learning/train.py
++++ b/project/learning/train.py
+@@ -143,6 +143,21 @@ def export_npz(model, path):
+              range_min=np.float32(RANGE_MIN), range_max=np.float32(RANGE_MAX))
+ 
+ 
++def unfold_standardize(model, scan):
++    """내보낸 모델은 입력 표준화가 W1, b1에 접혀 있다(mu=0, sigma=1). 그대로 미세조정하면 첫 층이 아주 느리게 배우므로,
++    scan 의 평균·표준편차로 다시 펼친다. 출력은 그대로이고 배우기 쉬운 모양으로만 바뀐다."""
++    mu = torch.from_numpy(scan.mean(0).astype(np.float64))
++    sg = torch.from_numpy(np.maximum(scan.std(0), 0.02).astype(np.float64))
++    with torch.no_grad():
++        w = model.l1.weight.double() / model.sigma.double()                 # 표준화 전 입력에 대한 가중치
++        b = model.l1.bias.double() - w @ model.mu.double()
++        model.l1.weight.copy_((w * sg).float())
++        model.l1.bias.copy_((b + w @ mu).float())
++        model.mu.copy_(mu.float())
++        model.sigma.copy_(sg.float())
++    return model
++
++
+ def model_from_npz(path):
+     z = np.load(path, allow_pickle=False)
+     m = MLP()

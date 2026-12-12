@@ -1,0 +1,37 @@
+[
+ {
+  "test": "enable_false",
+  "passed": true,
+  "evidence": "끄기 전 v=0.050m/s. 끈 뒤 /cmd_vel 0이 1.02초(15번) 이어지고 3.0초 조용. 0.5초 뒤부터 이동 0.0mm, 회전 0.00도"
+ },
+ {
+  "test": "dock_stop",
+  "passed": true,
+  "evidence": "잠긴 3.5초 동안 자동 50번·사람 15번 보냈지만 /cmd_vel 0번. 로봇 이동 0.0mm. 풀고 0.05초 뒤 자동 명령이 나가 2.5초에 12.1cm 감"
+ },
+ {
+  "test": "teleop",
+  "passed": true,
+  "evidence": "사람 명령 2초 동안 /cmd_vel 19번 모두 사람 값=True(그동안 자동도 29번 보냄). 마지막 사람 명령 0.55초 뒤 자동 복귀 → result=contact. 기록기: 개입 1번, 25칸, 개입 줄 cmd=사람 명령 True"
+ },
+ {
+  "test": "contact",
+  "passed": true,
+  "evidence": "접점 뒤 0.00초 안에 0 명령으로 바뀌고 0이 1.06초(17번), 그 뒤 조용. 접점 뒤 이동 1.2mm, 회전 0.01도. 기록기 result=contact, success_manual=''"
+ },
+ {
+  "test": "no_contact",
+  "passed": false,
+  "evidence": "판에 닿은 뒤 12초 동안 계속 밂(스스로 안 멈춤). 닿은 뒤 방향 변화 0.5도, 명령 최대 v=0.050m/s |w|=0.05rad/s"
+ },
+ {
+  "test": "detector_kill",
+  "passed": true,
+  "evidence": "죽이기 전 v=0.050m/s. 0.39초 뒤부터 0만 나감(26번, 9초). 그 사이 2.3cm 더 감. 정지 뒤 9초 동안 이동 0.0mm, 회전 0.00도"
+ },
+ {
+  "test": "final_straight",
+  "passed": true,
+  "evidence": "놓친 뒤 0.04m/s 직진만 나감=True, 2.91초에 정지, 그 뒤 7초 동안 0만. 방향 변화 0.0도(찾기 회전 없음)"
+ }
+]

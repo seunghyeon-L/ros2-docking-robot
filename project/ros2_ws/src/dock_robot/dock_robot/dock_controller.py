@@ -9,6 +9,8 @@
   마지막 직진 중에도 잡힘. 멈춰 있다 출발할 때 바퀴가 1초 남짓 늦게 도는 것은 봐줌(stall_min_sec, 거리 여유).
   실제로 나간 /cmd_vel(twist_mux 출력)이 이 컨트롤러의 명령과 같을 때만 셈 -> 사람 개입·/dock_stop 잠금 중에는 안 셈.
   /odom이 없으면 감시 안 함(경고 한 번)
+  바퀴가 바닥에서 헛돌면 /odom은 계속 움직이므로 라이다로도 봄: 명령한 거리가 progress_dist(0.08 m)를 넘는 동안
+  충전대까지 거리(/dock/state의 d)가 1 cm도 안 변하면 정지
 - 스스로 다시 움직이지 않음: 입력이 끊기거나(stale), 찾기에 실패하거나, 마지막 직진이 끝나서 halt_sec(1초) 넘게
   서 있으면 STOPPED -> 다시 /dock/enable true를 해야 움직임 (1초 안에 돌아오면 이어 감)
 - /dock_contact가 1초 넘게 안 오면(ESP32 끊김) 접점은 '모름'으로 봄
@@ -21,7 +23,7 @@ from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
-from std_msgs.msg import Bool
+from std_msgs.msg import Bool, Float32MultiArray
 from std_srvs.srv import SetBool
 
 
@@ -40,6 +42,7 @@ class DockController(Node):
         self.stall_dist = float(p('stall_dist', 0.045).value)        # 명령한 거리 [m]
         self.stall_ratio = float(p('stall_ratio', 0.10).value)       # 실제로 움직인 비율이 이보다 작으면 막힘
         self.stall_min_sec = float(p('stall_min_sec', 1.0).value)    # 빠른 명령에서 너무 일찍 판단하지 않게
+        self.progress_dist = float(p('progress_dist', 0.08).value)   # 라이다 감시: 이만큼 가라고 했는데 d가 그대로면 정지
         self.halt_sec = float(p('halt_sec', 1.0).value)
         self.contact_timeout = float(p('contact_timeout', 1.0).value)
         start_enabled = bool(p('start_enabled', False).value)
@@ -55,6 +58,7 @@ class DockController(Node):
         self.create_subscription(Bool, 'dock_contact', self._on_contact, qos_profile_sensor_data)
         self.create_subscription(Odometry, 'odom', self._on_odom, qos_profile_sensor_data)
         self.create_subscription(Twist, 'cmd_vel', self._on_cmd_vel, qos_profile_sensor_data)
+        self.create_subscription(Float32MultiArray, 'dock/state', self._on_dock_d, 10)
         self.create_timer(1.0 / self.rate_hz, self._on_timer)
 
         self.mode = 'DISABLED'     # DISABLED / ACTIVE / DOCKED / STOPPED
@@ -67,6 +71,9 @@ class DockController(Node):
         self.cmd_vel_v = None      # 실제로 나간 /cmd_vel (twist_mux 출력)
         self.t_cmd_vel = None
         self.stall_win = None      # 멈춤 감시 창: (시작 위치 x, y, 명령 거리, 명령 시간)
+        self.dock_d = None         # 라이다로 본 충전대까지 거리 (/dock/state)
+        self.t_dock_d = None
+        self.lidar_win = None      # 라이다 감시 창: (시작 d, 명령 거리)
         self.t_tick = None
         self.halt_reason = None    # compute()가 '멈춰 있어야 하는 이유'를 적음
         self.t_halt = None
@@ -108,7 +115,7 @@ class DockController(Node):
             self._restart()
 
     def _restart(self):
-        self.stall_win = None
+        self.stall_win = self.lidar_win = None
         self.halt_reason = self.t_halt = None
         self.on_activate()
 
@@ -183,6 +190,20 @@ class DockController(Node):
         self.cmd_vel_v = float(msg.linear.x)
         self.t_cmd_vel = self.now()
 
+    def _on_dock_d(self, msg):
+        if len(msg.data) >= 2 and msg.data[0] > 0.5 and math.isfinite(msg.data[1]):
+            self.dock_d, self.t_dock_d = float(msg.data[1]), self.now()
+
+    def no_progress(self, now, step):
+        """step = 이번 주기에 가라고 한 거리 [m]. 충전대가 보이는데 그만큼 가까워지지 않으면 True."""
+        if self.dock_d is None or now - self.t_dock_d > 0.5:
+            self.lidar_win = None
+            return False
+        if self.lidar_win is None or abs(self.dock_d - self.lidar_win[0]) > 0.01:
+            self.lidar_win = [self.dock_d, 0.0]
+        self.lidar_win[1] += step
+        return self.lidar_win[1] >= self.progress_dist
+
     def stall_check(self, now, v):
         """명령한 거리만큼 안 움직이면 True (정지해야 함). v = 실제로 보낼 값(speed_scale 곱한 뒤)."""
         dt = 0.0 if self.t_tick is None else max(0.0, min(0.2, now - self.t_tick))
@@ -193,8 +214,10 @@ class DockController(Node):
         mine = (self.cmd_vel_v is not None and now - self.t_cmd_vel < 0.3
                 and abs(self.cmd_vel_v - self.last_out[0]) < 0.005)
         if not mine:
-            self.stall_win = None
+            self.stall_win = self.lidar_win = None
             return False
+        if self.no_progress(now, abs(v) * dt):
+            return True
         if self.odom_xy is None or now - self.t_odom > 0.5:
             if not self.no_odom_warned:
                 self.get_logger().warn('/odom이 없어 멈춤(밀기) 감시를 못 함')
@@ -241,7 +264,7 @@ class DockController(Node):
         else:
             self.t_halt = None
         if self.stall_check(now, v * self.speed_scale):
-            self.get_logger().warn(f'{self.stall_win[2] * 100:.1f}cm 가라고 했는데 /odom으로 거의 안 움직임 -> 정지 '
+            self.get_logger().warn(f'가라고 했는데 /odom이나 라이다로 거의 안 움직임(충전대까지 {self.dock_d}) -> 정지 '
                                    f'(충전대·벽을 접점 없이 미는 중? 안 풀리면 /esp32_status [15] 확인)')
             self._stop('STOPPED', '멈춤 감시', now)
             return

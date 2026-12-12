@@ -1,0 +1,7 @@
+episode,controller,mode,condition,start_pose,result,contact,success_manual,lateral_cm,heading_deg,failure_cause,time_to_dock,interventions,intervention_steps,n_steps,duration,file,start_time
+1,policy_A,policy policy_A.npz speed_scale=1.0,clutter,S1,contact,1,,,,,12.26,0,0,122,12.26,ep_0001_policy_A_clutter_20261212_173137.npz,2026-12-12 17:31:25
+2,policy_A,policy policy_A.npz speed_scale=1.0,clutter,S2,contact,1,,,,,12.79,0,0,128,12.79,ep_0002_policy_A_clutter_20261212_173158.npz,2026-12-12 17:31:45
+3,policy_A,policy policy_A.npz speed_scale=1.0,clutter,S3,contact,1,,,,,12.71,0,0,127,12.71,ep_0003_policy_A_clutter_20261212_173217.npz,2026-12-12 17:32:04
+4,policy_A,policy policy_A.npz speed_scale=1.0,clutter,S4,fail,0,0,,,,,0,0,181,18.09,ep_0004_policy_A_clutter_20261212_173241.npz,2026-12-12 17:32:24
+5,policy_A,policy policy_A.npz speed_scale=1.0,clutter,S5,contact,1,,,,,10.23,0,0,103,10.23,ep_0005_policy_A_clutter_20261212_173256.npz,2026-12-12 17:32:46
+6,policy_A,policy policy_A.npz speed_scale=1.0,clutter,S6,contact,1,,,,,14.91,0,0,149,14.91,ep_0006_policy_A_clutter_20261212_173318.npz,2026-12-12 17:33:03

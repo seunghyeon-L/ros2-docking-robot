@@ -64,7 +64,7 @@ def wilson(k, n, z=1.96):
     d = 1 + z * z / n
     c = (p + z * z / (2 * n)) / d
     h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return p, max(0.0, c - h), min(1.0, c + h)
+    return p, min(p, max(0.0, c - h)), max(p, min(1.0, c + h))  # 6/6처럼 끝에 있을 때 반올림 오차로 구간이 p를 벗어나지 않게
 
 
 def fisher_p(k1, n1, k2, n2):
@@ -128,7 +128,8 @@ def load(paths):
                         scales.add(part.split("=", 1)[1])
                 rows.append(dict(controller=pick(r, "controller") or "?", condition=pick(r, "condition") or "?",
                                  success=s, time_s=to_float(pick(r, "time_s")),
-                                 collision=bool(to_bool(pick(r, "collision"))),
+                                 collision=(None if not any((c or "").strip().lower() in ALIASES["collision"] for c in r)
+                                            else bool(to_bool(pick(r, "collision")))),
                                  interventions=inter, failure_cause=cause, start_id=start,
                                  source=os.path.basename(p)))
     notes = [f"{why}: {len(t)}회" + (f" ({', '.join(t[:5])}{' …' if len(t) > 5 else ''})" if "**" in why else "")
@@ -157,7 +158,7 @@ def summarize(rows):
                 causes[r["failure_cause"] or "미기록"] += 1
         out.append(dict(condition=cond, controller=ctrl, n=n, success=k, rate=p, ci_low=lo, ci_high=hi,
                         time_mean=(sum(ts) / len(ts)) if ts else None, time_median=(ts[len(ts) // 2] if ts else None),
-                        collisions=sum(r["collision"] for r in rs),
+                        collisions=("–" if all(r["collision"] is None for r in rs) else sum(bool(r["collision"]) for r in rs)),
                         interventions=sum(r["interventions"] for r in rs),
                         failure_causes="; ".join(f"{c} {v}" for c, v in sorted(causes.items(), key=lambda x: -x[1]))))
     return out
@@ -240,6 +241,9 @@ def plot(summary, path):
 
 
 def main():
+    import sys
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # 파일·파이프로 보낼 때 한글이 깨져 멈추지 않게
     ap = argparse.ArgumentParser()
     ap.add_argument("csv", nargs="+")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "results_real"))

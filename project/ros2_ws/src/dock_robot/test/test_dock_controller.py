@@ -155,7 +155,7 @@ def simulate(n, dur, state_fn, blocked=False, start_delay=0.0, mux='mine', t0=No
     t0 = n.now() if t0 is None else t0
     x, t = getattr(n, 'sim_x', 0.0), t0
     for k in range(int(dur / DT)):
-        t = t0 + k * DT
+        t = n.sim_now = t0 + k * DT
         state(n, state_fn(t - t0), t)
         odom(n, x, t)
         n.tick(t)
@@ -214,6 +214,46 @@ def test_normal_slow_docking_is_not_stall(ros, scale):
         n.sim_x = 0.0
         simulate(n, 20.0, lambda t: near(2.0, max(0.02, 0.6 - n.odom_xy[0] if n.odom_xy else 0.6)))
         assert n.mode == 'ACTIVE' and not [w for w in n.why if w[1] == '멈춤 감시']
+    finally:
+        n.destroy_node()
+
+
+def lidar_d(n, d, t):
+    n.dock_d, n.t_dock_d = d, t
+
+
+@pytest.mark.parametrize('scale', [1.0, 0.5])
+def test_spinning_wheels_stop_by_lidar(ros, scale):
+    """바퀴가 헛돌아 /odom은 앞으로 가는데 라이다로 본 거리는 그대로 -> 정지."""
+    n = make(speed_scale=scale)
+    try:
+        enable(n, True)
+
+        def st(t):
+            lidar_d(n, 0.03, n.sim_now)
+            return near(0.0, 0.03)
+        t = simulate(n, 12.0, st)            # blocked=False: /odom은 명령대로 움직임
+        assert n.mode == 'STOPPED' and n.why[-1][1] == '멈춤 감시', n.why
+        assert t < 5.0, t
+    finally:
+        n.destroy_node()
+
+
+@pytest.mark.parametrize('scale', [1.0, 0.5])
+def test_lidar_guard_quiet_while_approaching(ros, scale):
+    """정상으로 다가가는 동안(라이다 거리도 줄어듦, 5 mm 떨림)에는 조용함."""
+    n = make(speed_scale=scale)
+    try:
+        enable(n, True)
+        k = [0]
+
+        def st(t):
+            k[0] += 1
+            d = max(0.02, 0.6 - (n.odom_xy[0] if n.odom_xy else 0.0))
+            lidar_d(n, d + 0.005 * (-1) ** k[0], n.sim_now)
+            return near(2.0, d)
+        simulate(n, 12.0, st)
+        assert n.mode == 'ACTIVE' and not [w for w in n.why if w[1] == '멈춤 감시'], n.why
     finally:
         n.destroy_node()
 

@@ -1,0 +1,7 @@
+episode,controller,mode,condition,start_pose,result,contact,success_manual,lateral_cm,heading_deg,failure_cause,time_to_dock,interventions,intervention_steps,n_steps,duration,file,start_time
+1,policy_A,policy policy_A.npz speed_scale=1.0,clean,S1,contact,1,,,,,12.18,0,0,122,12.18,ep_0001_policy_A_clean_20261212_172503.npz,2026-12-12 17:24:51
+2,policy_A,policy policy_A.npz speed_scale=1.0,clean,S2,contact,1,,,,,12.64,0,0,126,12.64,ep_0002_policy_A_clean_20261212_172522.npz,2026-12-12 17:25:10
+3,policy_A,policy policy_A.npz speed_scale=1.0,clean,S3,contact,1,,,,,12.61,0,0,127,12.61,ep_0003_policy_A_clean_20261212_172541.npz,2026-12-12 17:25:29
+4,policy_A,policy policy_A.npz speed_scale=1.0,clean,S4,contact,1,,,,,10.13,0,0,101,10.13,ep_0004_policy_A_clean_20261212_172558.npz,2026-12-12 17:25:48
+5,policy_A,policy policy_A.npz speed_scale=1.0,clean,S5,contact,1,,,,,10.03,0,0,100,10.03,ep_0005_policy_A_clean_20261212_172615.npz,2026-12-12 17:26:06
+6,policy_A,policy policy_A.npz speed_scale=1.0,clean,S6,contact,1,,,,,14.59,0,0,146,14.59,ep_0006_policy_A_clean_20261212_172636.npz,2026-12-12 17:26:22

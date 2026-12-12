@@ -1,7 +1,9 @@
 """Gazebo 월드·로봇 SDF 만들기 (치수는 gz_geom.py, 12/12 결정값).
 
 python3 make_world.py            -> dockbot.sdf, dock_world.sdf(깨끗함), dock_world_clutter.sdf(어지러움),
-                                    dock_world_backwall.sdf(2D 시뮬레이터처럼 충전대 바로 뒤에 벽)
+                                    (위 둘은 벽이 1.5m 이상 먼 1차 시험 배치)
+                                    dock_world_backwall.sdf, dock_world_backwall_clutter.sdf
+                                    (실물 실험 배치: 충전대 뒤가 벽, 틈 9cm. 깨끗함 / 물건 3개)
 월드 이름은 모두 'dock_world' (서비스 이름 /world/dock_world/... 이 같게). 로봇은 월드 안에 직접 넣음(경로 문제 없음).
 project/learning/dock_config.py 가 있으면 치수가 같은지 확인함.
 """
@@ -166,10 +168,10 @@ def walls(x_back, x_front, y_half):
     return s
 
 
-def clutter_models():
+def clutter_models(items, seat):
     """실험_절차.md '어지러움': 충전대 옆 10~40cm에 물건 2~3개(상자, 페트병, 의자 다리), 접근 길은 열어 둠."""
     s = ""
-    box_o, bottle = G.CLUTTER[0], G.CLUTTER[1]
+    box_o, bottle = items[0], items[1]
     _, cx, cy, sx, sy, h, yw = box_o
     s += ('<model name="box1"><static>true</static><link name="link">'
           + box("b", cx, cy, h / 2, sx, sy, h, yaw=yw, color=(0.75, 0.55, 0.35)) + "</link></model>")
@@ -177,9 +179,9 @@ def clutter_models():
     s += ('<model name="bottle"><static>true</static><link name="link">'
           + cyl("b", cx, cy, h / 2, r, h, color=(0.3, 0.7, 0.9)) + "</link></model>")
     legs = ""
-    for i, (_, lx, ly, r, h) in enumerate(G.CLUTTER[2:6]):
+    for i, (_, lx, ly, r, h) in enumerate(items[2:6]):
         legs += cyl(f"leg{i}", lx, ly, h / 2, r, h, color=(0.35, 0.25, 0.15))
-    cx, cy, sx, sy, h = G.CHAIR_SEAT
+    cx, cy, sx, sy, h = seat
     legs += box("seat", cx, cy, h, sx, sy, 0.03, color=(0.35, 0.25, 0.15))
     s += '<model name="chair"><static>true</static><link name="link">' + legs + "</link></model>"
     return s
@@ -205,10 +207,11 @@ def camera(name, x, y, z, roll, pitch, yaw, w, h, hfov, topic):
 
 
 def world(variant, rtf=1.0):
-    if variant == "backwall":     # 2D 시뮬레이터처럼 충전대 뒤 10cm에 벽
-        room = walls(-0.10, 2.6, 1.5)
-    else:                         # 실험_절차.md: 충전대는 벽에서 1.5m 이상
+    if variant.startswith("backwall"):   # 실험_절차.md(12/12 변경): 충전대 뒤는 벽(틈 10cm 이하), 옆·앞 1.5m 안에 벽 없음
+        room = walls(G.WALL_BACK_X, 2.6, 1.8)
+    else:                                # 1차 시험 배치: 사방 벽이 1.5m 이상
         room = walls(-1.6, 2.6, 1.8)
+    clutter = {"clutter": (G.CLUTTER, G.CHAIR_SEAT), "backwall_clutter": (G.CLUTTER_WALL, G.CHAIR_SEAT_WALL)}.get(variant)
     sx, sy, sh = G.TEST_STARTS["S1"]
     # 카메라 2대(발표 그림용, 1Hz): 위에서 내려다봄 / 비스듬히
     d = (0.05 - 0.75, 0.0 + 0.55, 0.05 - 0.45)
@@ -236,7 +239,7 @@ def world(variant, rtf=1.0):
     </link></model>
     {room}
     {dock_model()}
-    {clutter_models() if variant == "clutter" else ""}
+    {clutter_models(*clutter) if clutter else ""}
     {start_marks()}
     {cams}
     {robot_model(x=sx, y=sy, yaw=G.start_yaw(sh))}
@@ -251,7 +254,8 @@ def main():
         fh.write('<?xml version="1.0"?>\n<!-- make_world.py로 만든 로봇 모델 (월드 파일 안에도 같은 내용이 들어 있음) -->\n'
                  f'<sdf version="1.9">{robot_model(x=0, y=0, yaw=0)}</sdf>\n')
     for variant, name in (("clean", "dock_world.sdf"), ("clutter", "dock_world_clutter.sdf"),
-                          ("backwall", "dock_world_backwall.sdf")):
+                          ("backwall", "dock_world_backwall.sdf"),
+                          ("backwall_clutter", "dock_world_backwall_clutter.sdf")):
         with open(os.path.join(HERE, name), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(world(variant))
         print("만듦:", name)

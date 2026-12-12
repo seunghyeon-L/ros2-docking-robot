@@ -68,6 +68,17 @@ CLUTTER = (
     ("cyl", -0.225, -0.725, 0.015, 0.40),
 )
 CHAIR_SEAT = (-0.05, -0.55, 0.40, 0.40, 0.42)          # 의자 앉는 판 (cx, cy, sx, sy, 높이) - 라이다 높이보다 위
+# 실물 실험 배치(충전대 뒤가 벽)용: 물건이 벽(x=-0.10)을 뚫지 않게 다시 놓음. 거리는 날개 끝에서 잰 것
+CLUTTER_WALL = (
+    ("box", 0.05, 0.45, 0.20, 0.20, 0.30, 0.2),        # 상자: 왼쪽 약 14cm
+    ("cyl", 0.12, -0.36, 0.035, 0.25),                 # 페트병: 오른쪽 약 11cm
+    ("cyl", 0.00, -0.50, 0.015, 0.40),                 # 의자 다리 4개: 가장 가까운 다리가 오른쪽 약 29cm
+    ("cyl", 0.35, -0.50, 0.015, 0.40),
+    ("cyl", 0.35, -0.85, 0.015, 0.40),
+    ("cyl", 0.00, -0.85, 0.015, 0.40),
+)
+CHAIR_SEAT_WALL = (0.175, -0.675, 0.40, 0.40, 0.42)
+WALL_BACK_X = -0.10                                    # 뒤 벽 앞면 (접점판 뒷면 x=-0.01 -> 틈 9cm, 실험 절차 10cm 이하)
 
 
 def wrap(a):
@@ -135,4 +146,25 @@ def wing_gap(x, y, yaw):
             a, b = poly[i], poly[(i + 1) % 4]
             for w0, w1 in WINGS:
                 best = min(best, _seg_seg_dist(a, b, w0, w1))
+    return best
+
+
+def object_gap(items, x, y, yaw):
+    """로봇 외곽과 물건(CLUTTER 꼴 목록) 사이 최소 거리 [m]. 물건이 없으면 큰 값."""
+    best = 1e9
+    c, s = math.cos(yaw), math.sin(yaw)
+    for o in items:
+        if o[0] == "cyl":
+            _, cx, cy, r, _ = o
+            px, py = c * (cx - x) + s * (cy - y), -s * (cx - x) + c * (cy - y)     # 로봇 좌표
+            for x0, x1, y0, y1 in FOOTPRINT_RECTS:
+                d = math.hypot(px - max(x0, min(x1, px)), py - max(y0, min(y1, py)))
+                best = min(best, max(0.0, d - r))
+        else:
+            _, cx, cy, sx, sy, _, yw = o
+            box = [to_world(cx, cy, yw, a * sx / 2, b * sy / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            for poly in footprint_polys(x, y, yaw):
+                for i in range(4):
+                    for j in range(4):
+                        best = min(best, _seg_seg_dist(poly[i], poly[(i + 1) % 4], box[j], box[(j + 1) % 4]))
     return best

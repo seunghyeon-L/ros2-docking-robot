@@ -1,0 +1,37 @@
+label,layout,start,n,success,rate,failures
+fuzzy_ros500,real,S1,50,50,100,
+fuzzy_ros500,real,S2,50,50,100,
+fuzzy_ros500,real,S3,50,50,100,
+fuzzy_ros500,real,S4,50,50,100,
+fuzzy_ros500,real,S5,50,50,100,
+fuzzy_ros500,real,S6,50,50,100,
+fuzzy_ros500,real_clutter,S1,50,50,100,
+fuzzy_ros500,real_clutter,S2,50,50,100,
+fuzzy_ros500,real_clutter,S3,50,50,100,
+fuzzy_ros500,real_clutter,S4,50,50,100,
+fuzzy_ros500,real_clutter,S5,50,50,100,
+fuzzy_ros500,real_clutter,S6,50,50,100,
+policy_C500,real,S1,50,50,100,
+policy_C500,real,S2,50,50,100,
+policy_C500,real,S3,50,50,100,
+policy_C500,real,S4,50,50,100,
+policy_C500,real,S5,50,50,100,
+policy_C500,real,S6,50,50,100,
+policy_C500,real_clutter,S1,50,37,74,misaligned:13
+policy_C500,real_clutter,S2,50,30,60,misaligned:20
+policy_C500,real_clutter,S3,50,16,32,misaligned:34
+policy_C500,real_clutter,S4,50,5,10,dock_arm:3 misaligned:42
+policy_C500,real_clutter,S5,50,50,100,
+policy_C500,real_clutter,S6,50,33,66,misaligned:17
+policy_A500,real,S1,50,33,66,dock_arm:12 misaligned:5
+policy_A500,real,S2,50,28,56,dock_arm:15 misaligned:7
+policy_A500,real,S3,50,31,62,dock_arm:16 misaligned:3
+policy_A500,real,S4,50,31,62,dock_arm:10 misaligned:9
+policy_A500,real,S5,50,32,64,dock_arm:10 misaligned:8
+policy_A500,real,S6,50,29,58,dock_arm:15 misaligned:6
+policy_A500,real_clutter,S1,50,26,52,dock_arm:24
+policy_A500,real_clutter,S2,50,21,42,dock_arm:25 misaligned:4
+policy_A500,real_clutter,S3,50,14,28,collision:8 dock_arm:14 misaligned:14
+policy_A500,real_clutter,S4,50,5,10,dock_arm:45
+policy_A500,real_clutter,S5,50,13,26,dock_arm:37
+policy_A500,real_clutter,S6,50,6,12,dock_arm:20 misaligned:24

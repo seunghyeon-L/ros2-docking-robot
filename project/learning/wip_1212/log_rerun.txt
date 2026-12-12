@@ -1,0 +1,20 @@
+[    50s] rerun                  C0@180     near clutter 250/300 =  83.3% (78.7-87.1) {'misaligned': 27, 'timeout': 8, 'dock_arm': 11, 'collision': 4}
+     episodes differing from committed-run episodes.csv: 0 of 300
+[   127s] rerun                  C0@500     near clutter 247/300 =  82.3% (77.6-86.2) {'misaligned': 21, 'timeout': 24, 'dock_arm': 6, 'collision': 2}
+     episodes differing from committed-run episodes.csv: 0 of 300
+[   170s] rerun                  Cmix@180   near clutter 221/300 =  73.7% (68.4-78.3) {'dock_arm': 19, 'misaligned': 35, 'timeout': 22, 'collision': 3}
+     episodes differing from committed-run episodes.csv: 0 of 300
+[   295s] rerun                  Cmix@500   near clutter 202/300 =  67.3% (61.8-72.4) {'dock_arm': 11, 'misaligned': 29, 'timeout': 56, 'collision': 2}
+     episodes differing from committed-run episodes.csv: 0 of 300
+[   743s] rerun                  rosdet500  near clutter 260/300 =  86.7% (82.4-90.1) {'misaligned': 29, 'dock_arm': 10, 'timeout': 1}
+     episodes differing from committed-run episodes.csv: 0 of 300
+[   777s] rerun                  C0@180     far  clutter 89/300 =  29.7% (24.8-35.1) {'timeout': 87, 'dock_arm': 95, 'collision': 14, 'misaligned': 15}
+     episodes differing from committed-run episodes.csv: 0 of 300
+[   831s] rerun                  C0@500     far  clutter 86/300 =  28.7% (23.8-34.0) {'timeout': 94, 'dock_arm': 94, 'collision': 12, 'misaligned': 14}
+     episodes differing from committed-run episodes.csv: 0 of 300
+[   857s] rerun                  Cmix@180   far  clutter 227/300 =  75.7% (70.5-80.2) {'misaligned': 38, 'timeout': 16, 'dock_arm': 17, 'collision': 2}
+     episodes differing from committed-run episodes.csv: 0 of 300
+[   888s] rerun                  Cmix@500   far  clutter 222/300 =  74.0% (68.8-78.6) {'misaligned': 41, 'timeout': 23, 'dock_arm': 12, 'collision': 2}
+     episodes differing from committed-run episodes.csv: 0 of 300
+[  1400s] rerun                  rosdet500  far  clutter 261/300 =  87.0% (82.7-90.3) {'misaligned': 26, 'dock_arm': 11, 'timeout': 2}
+     episodes differing from committed-run episodes.csv: 0 of 300

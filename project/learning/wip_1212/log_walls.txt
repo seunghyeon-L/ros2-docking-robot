@@ -1,0 +1,47 @@
+[    73s] seeds                  C0@500     near clean   264/300 =  88.0% (83.8-91.2) {'misaligned': 25, 'dock_arm': 7, 'timeout': 4}
+[   162s] seeds                  C0@500     near clutter 247/300 =  82.3% (77.6-86.2) {'misaligned': 21, 'timeout': 24, 'dock_arm': 6, 'collision': 2}
+[   213s] seeds                  C0@500     far  clean   69/300 =  23.0% (18.6-28.1) {'timeout': 106, 'dock_arm': 121, 'misaligned': 4}
+[   270s] seeds                  C0@500     far  clutter 86/300 =  28.7% (23.8-34.0) {'timeout': 94, 'dock_arm': 94, 'collision': 12, 'misaligned': 14}
+[   297s] seeds                  C1@500     near clean   264/300 =  88.0% (83.8-91.2) {'misaligned': 27, 'dock_arm': 7, 'timeout': 2}
+[   329s] seeds                  C1@500     near clutter 245/300 =  81.7% (76.9-85.6) {'misaligned': 26, 'timeout': 22, 'dock_arm': 6, 'collision': 1}
+[   359s] seeds                  C1@500     far  clean   110/300 =  36.7% (31.4-42.3) {'timeout': 86, 'dock_arm': 82, 'misaligned': 22}
+[   415s] seeds                  C1@500     far  clutter 103/300 =  34.3% (29.2-39.9) {'timeout': 109, 'misaligned': 41, 'dock_arm': 36, 'collision': 11}
+[   455s] seeds                  C2@500     near clean   270/300 =  90.0% (86.1-92.9) {'misaligned': 19, 'dock_arm': 8, 'timeout': 3}
+[   571s] seeds                  C2@500     near clutter 246/300 =  82.0% (77.3-85.9) {'timeout': 22, 'misaligned': 20, 'dock_arm': 8, 'collision': 4}
+[   668s] seeds                  C2@500     far  clean   45/300 =  15.0% (11.4-19.5) {'dock_arm': 76, 'timeout': 166, 'misaligned': 11, 'collision': 2}
+[   786s] seeds                  C2@500     far  clutter 102/300 =  34.0% (28.9-39.5) {'dock_arm': 44, 'timeout': 115, 'misaligned': 21, 'collision': 18}
+[   836s] seeds                  A1@500     far  clean   74/300 =  24.7% (20.1-29.8) {'dock_arm': 121, 'timeout': 68, 'collision': 13, 'misaligned': 24}
+[   930s] seeds                  A1@500     far  clutter 52/300 =  17.3% (13.5-22.0) {'timeout': 41, 'dock_arm': 138, 'misaligned': 39, 'collision': 30}
+[   984s] seeds                  A2@500     far  clean   62/300 =  20.7% (16.5-25.6) {'dock_arm': 79, 'timeout': 123, 'collision': 31, 'misaligned': 5}
+[  1033s] seeds                  A2@500     far  clutter 60/300 =  20.0% (15.9-24.9) {'timeout': 78, 'dock_arm': 120, 'collision': 29, 'misaligned': 13}
+[  1097s] back=0.10,side=near    C0@500     near clean   265/300 =  88.3% (84.2-91.5) {'misaligned': 27, 'dock_arm': 6, 'timeout': 2}
+[  1236s] back=0.10,side=near    C1@500     near clean   269/300 =  89.7% (85.7-92.6) {'misaligned': 23, 'dock_arm': 7, 'timeout': 1}
+[  1258s] back=0.10,side=near    C2@500     near clean   273/300 =  91.0% (87.2-93.7) {'dock_arm': 8, 'timeout': 1, 'misaligned': 18}
+[  1289s] back=0.10,side=near    Cmix@500   near clean   269/300 =  89.7% (85.7-92.6) {'misaligned': 23, 'dock_arm': 7, 'timeout': 1}
+[  1316s] back=0.25,side=near    C0@500     near clean   265/300 =  88.3% (84.2-91.5) {'misaligned': 22, 'dock_arm': 11, 'timeout': 2}
+[  1346s] back=0.25,side=near    C1@500     near clean   264/300 =  88.0% (83.8-91.2) {'misaligned': 25, 'dock_arm': 10, 'timeout': 1}
+[  1389s] back=0.25,side=near    C2@500     near clean   266/300 =  88.7% (84.6-91.8) {'misaligned': 21, 'dock_arm': 11, 'timeout': 2}
+[  1419s] back=0.25,side=near    Cmix@500   near clean   268/300 =  89.3% (85.3-92.3) {'misaligned': 22, 'dock_arm': 7, 'timeout': 3}
+[  1438s] back=0.40,side=near    C0@500     near clean   248/300 =  82.7% (78.0-86.5) {'dock_arm': 17, 'misaligned': 22, 'timeout': 13}
+[  1453s] back=0.40,side=near    C1@500     near clean   256/300 =  85.3% (80.9-88.9) {'collision': 4, 'misaligned': 25, 'dock_arm': 14, 'timeout': 1}
+[  1470s] back=0.40,side=near    C2@500     near clean   247/300 =  82.3% (77.6-86.2) {'dock_arm': 18, 'timeout': 16, 'misaligned': 18, 'collision': 1}
+[  1491s] back=0.40,side=near    Cmix@500   near clean   267/300 =  89.0% (85.0-92.1) {'timeout': 3, 'misaligned': 19, 'dock_arm': 10, 'collision': 1}
+[  1519s] back=0.60,side=near    C0@500     near clean   188/300 =  62.7% (57.1-67.9) {'timeout': 62, 'dock_arm': 34, 'collision': 10, 'misaligned': 6}
+[  1539s] back=0.60,side=near    C1@500     near clean   225/300 =  75.0% (69.8-79.6) {'collision': 11, 'timeout': 18, 'dock_arm': 26, 'misaligned': 20}
+[  1566s] back=0.60,side=near    C2@500     near clean   187/300 =  62.3% (56.7-67.6) {'timeout': 64, 'dock_arm': 32, 'collision': 8, 'misaligned': 9}
+[  1599s] back=0.60,side=near    Cmix@500   near clean   269/300 =  89.7% (85.7-92.6) {'timeout': 4, 'misaligned': 14, 'dock_arm': 10, 'collision': 3}
+[  1644s] back=1.00,side=near    C0@500     near clean   133/300 =  44.3% (38.8-50.0) {'timeout': 71, 'collision': 21, 'dock_arm': 68, 'misaligned': 7}
+[  1689s] back=1.00,side=near    C1@500     near clean   180/300 =  60.0% (54.4-65.4) {'timeout': 48, 'dock_arm': 56, 'misaligned': 16}
+[  1723s] back=1.00,side=near    C2@500     near clean   105/300 =  35.0% (29.8-40.6) {'timeout': 102, 'dock_arm': 55, 'collision': 31, 'misaligned': 7}
+[  1743s] back=1.00,side=near    Cmix@500   near clean   259/300 =  86.3% (82.0-89.8) {'timeout': 9, 'misaligned': 19, 'collision': 3, 'dock_arm': 10}
+[  1772s] back=1.50,side=near    C0@500     near clean   108/300 =  36.0% (30.8-41.6) {'timeout': 91, 'collision': 33, 'dock_arm': 57, 'misaligned': 11}
+[  1798s] back=1.50,side=near    C1@500     near clean   156/300 =  52.0% (46.4-57.6) {'dock_arm': 81, 'timeout': 47, 'misaligned': 14, 'collision': 2}
+[  1835s] back=1.50,side=near    C2@500     near clean   65/300 =  21.7% (17.4-26.7) {'timeout': 113, 'misaligned': 7, 'collision': 64, 'dock_arm': 51}
+[  1867s] back=1.50,side=near    Cmix@500   near clean   254/300 =  84.7% (80.2-88.3) {'misaligned': 18, 'timeout': 17, 'dock_arm': 9, 'collision': 2}
+[  1918s] back=2.50,side=near    C0@500     near clean   90/300 =  30.0% (25.1-35.4) {'collision': 27, 'dock_arm': 44, 'timeout': 128, 'misaligned': 11}
+[  1959s] back=2.50,side=near    C1@500     near clean   123/300 =  41.0% (35.6-46.6) {'dock_arm': 58, 'timeout': 86, 'collision': 11, 'misaligned': 22}
+[  2003s] back=2.50,side=near    C2@500     near clean   50/300 =  16.7% (12.9-21.3) {'collision': 67, 'timeout': 151, 'dock_arm': 27, 'misaligned': 5}
+[  2033s] back=2.50,side=near    Cmix@500   near clean   234/300 =  78.0% (73.0-82.3) {'misaligned': 21, 'timeout': 33, 'collision': 6, 'dock_arm': 6}
+[  2068s] back=3.50,side=near    C0@500     near clean   90/300 =  30.0% (25.1-35.4) {'collision': 27, 'dock_arm': 45, 'timeout': 127, 'misaligned': 11}
+[  2123s] back=3.50,side=near    C1@500     near clean   123/300 =  41.0% (35.6-46.6) {'dock_arm': 59, 'timeout': 85, 'collision': 11, 'misaligned': 22}
+[  2188s] back=3.50,side=near    C2@500     near clean   50/300 =  16.7% (12.9-21.3) {'collision': 75, 'timeout': 144, 'dock_arm': 26, 'misaligned': 5}

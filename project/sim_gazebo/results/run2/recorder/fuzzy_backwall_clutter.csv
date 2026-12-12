@@ -1,0 +1,19 @@
+episode,controller,mode,condition,start_pose,result,contact,success_manual,lateral_cm,heading_deg,failure_cause,time_to_dock,interventions,intervention_steps,n_steps,duration,file,start_time
+1,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S1,contact,1,,,,,12.14,0,0,121,12.14,ep_0001_fuzzy_clutter_20261212_163118.npz,2026-12-12 16:31:05
+2,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S2,contact,1,,,,,12.52,0,0,125,12.52,ep_0002_fuzzy_clutter_20261212_163137.npz,2026-12-12 16:31:25
+3,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S3,contact,1,,,,,12.49,0,0,125,12.49,ep_0003_fuzzy_clutter_20261212_163156.npz,2026-12-12 16:31:45
+4,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S4,contact,1,,,,,10.03,0,0,101,10.03,ep_0004_fuzzy_clutter_20261212_163214.npz,2026-12-12 16:32:04
+5,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S5,contact,1,,,,,9.91,0,0,99,9.91,ep_0005_fuzzy_clutter_20261212_163231.npz,2026-12-12 16:32:21
+6,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S6,contact,1,,,,,14.52,0,0,145,14.52,ep_0006_fuzzy_clutter_20261212_163253.npz,2026-12-12 16:32:38
+7,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S1,contact,1,,,,,12.10,0,0,121,12.10,ep_0007_fuzzy_clutter_20261212_163312.npz,2026-12-12 16:32:59
+8,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S2,contact,1,,,,,12.56,0,0,126,12.56,ep_0008_fuzzy_clutter_20261212_163331.npz,2026-12-12 16:33:19
+9,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S3,contact,1,,,,,12.52,0,0,125,12.52,ep_0009_fuzzy_clutter_20261212_163351.npz,2026-12-12 16:33:38
+10,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S4,contact,1,,,,,10.06,0,0,100,10.06,ep_0010_fuzzy_clutter_20261212_163408.npz,2026-12-12 16:33:58
+11,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S5,contact,1,,,,,9.88,0,0,99,9.88,ep_0011_fuzzy_clutter_20261212_163425.npz,2026-12-12 16:34:15
+12,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S6,contact,1,,,,,14.50,0,0,145,14.50,ep_0012_fuzzy_clutter_20261212_163446.npz,2026-12-12 16:34:32
+13,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S1,contact,1,,,,,12.09,0,0,121,12.09,ep_0013_fuzzy_clutter_20261212_163505.npz,2026-12-12 16:34:54
+14,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S2,contact,1,,,,,12.51,0,0,125,12.51,ep_0014_fuzzy_clutter_20261212_163525.npz,2026-12-12 16:35:13
+15,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S3,contact,1,,,,,12.51,0,0,126,12.51,ep_0015_fuzzy_clutter_20261212_163544.npz,2026-12-12 16:35:32
+16,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S4,contact,1,,,,,10.21,0,0,102,10.21,ep_0016_fuzzy_clutter_20261212_163602.npz,2026-12-12 16:35:52
+17,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S5,contact,1,,,,,9.89,0,0,99,9.89,ep_0017_fuzzy_clutter_20261212_163619.npz,2026-12-12 16:36:09
+18,fuzzy,fuzzy15 aim_ahead(max=0.25 gain=0.6 center<0.15m) search_w=0.3 speed_scale=1.0,clutter,S6,contact,1,,,,,14.45,0,0,144,14.45,ep_0018_fuzzy_clutter_20261212_163640.npz,2026-12-12 16:36:27
