@@ -100,15 +100,15 @@ function placeLabels(ctx){
   const W=stage.clientWidth,H=stage.clientHeight;
   lbs.forEach(l=>{const p=v();if(typeof l.at==='string'){const m=ctx.P(l.at);new THREE.Box3().setFromObject(m).getCenter(p);}else p.set(...l.at);p.project(camera);
     const x=(p.x+1)/2*W,y=(1-p.y)/2*H,o=l.off||[0,-34],w=l.d.offsetWidth/2+4,h=l.d.offsetHeight/2+4;
-    const X=Math.max(w,Math.min(W-w,x+o[0])),Y=Math.max(h,Math.min(H-h,y+o[1]));const off=p.z>1;
+    const X=Math.max(w,Math.min(W-w,x+o[0])),Y=Math.max(h,Math.min(H-h,y+o[1]));const off=p.z>1||(l.when&&!l.when(ctx._t||0));
     l.d.style.left=X+'px';l.d.style.top=Y+'px';l.d.style.visibility=off?'hidden':'visible';
     l.ln.setAttribute('x1',X);l.ln.setAttribute('y1',Y);l.ln.setAttribute('x2',x);l.ln.setAttribute('y2',y);l.ln.style.visibility=off?'hidden':'visible';l._r=[X-w+4,Y-h+4,X+w-4,Y+h-4];l._a=[x,y];});
 }
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!cur)return;
-  const {scene,ctx}=build(cur),st=cur.steps[si],t=paused?pausedAt:(now-t0)/1000;
+  const {scene,ctx}=build(cur),st=cur.steps[si],t=Math.max(0,paused?pausedAt:(now-t0)/1000);
   try{if(st.anim)st.anim(t,ctx);}catch(e){if(!errs.includes(e.message)){errs.push(e.message);console.error(cur.id,si+1,e);}}
-  const pulse=.28+.28*Math.sin(now/260);(ctx._hi||[]).forEach(n=>(ctx.parts[n]||[]).forEach(m=>m.traverse(q=>{if(q.material&&q.material.emissive){q.material.emissive.setHex(0xd9590f);q.material.emissiveIntensity=pulse;}})));
+  ctx._t=t;const pulse=.28+.28*Math.sin(now/260);(ctx._hi||[]).forEach(n=>(ctx.parts[n]||[]).forEach(m=>m.traverse(q=>{if(q.material&&q.material.emissive){q.material.emissive.setHex(0xd9590f);q.material.emissiveIntensity=pulse;}})));
   if(camT<1){camT=Math.min(1,camT+dt/.7);const k=ease(camT,0,1);camera.position.lerpVectors(camFrom.p,camTo.p,k);controls.target.lerpVectors(camFrom.g,camTo.g,k);}
   controls.update();renderer.render(scene,camera);placeLabels(ctx);
 }

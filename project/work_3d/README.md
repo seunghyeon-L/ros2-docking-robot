@@ -16,7 +16,7 @@
 | `cam` | `[카메라 x,y,z, 보는 곳 x,y,z]`. 단계마다 `cam`을 따로 줄 수 있음 |
 | `base` | 단계에 `show`가 없을 때 보일 부품 이름들(없으면 전부) |
 | `build(c)` | 부품을 만든다. 이름(`name`)을 붙인 것만 단계에서 켜고 끌 수 있음. 같은 이름을 여러 개에 붙여도 됨 |
-| `steps[]` | `title`(짧게), `do`(할 일 2~4개), `table`(첫 줄이 머리), `why`, `check`(다음으로 가는 기준), `warn`, `quiz{q,a}`, `show/add/hide/dim/hi`(부품 이름 배열. `hi`는 주황으로 깜빡임), `labels[{at,text,tone,off}]`(`at`은 부품 이름이나 좌표, `tone`은 act/ok/bad, `off`는 화면 픽셀), `cam`, `anim(t,c)`(t초마다 불림) |
+| `steps[]` | `title`(짧게), `do`(할 일 2~4개), `table`(첫 줄이 머리), `why`, `check`(다음으로 가는 기준), `warn`, `quiz{q,a}`, `show/add/hide/dim/hi`(부품 이름 배열. `hi`는 주황으로 깜빡임), `labels[{at,text,tone,off,when}]`(`at`은 부품 이름이나 좌표, `tone`은 act/ok/bad, `off`는 화면 픽셀, `when(t)`이 거짓이면 숨김), `cam`, `anim(t,c)`(t초마다 불림) |
 
 `c`로 쓸 수 있는 것: `group box cyl sphere wire lathe prism text arrow flow`, `P(이름)`, `move(이름,dx,dy,dz)`(처음 자리 기준), `show(이름,참/거짓)`, `fade(이름,0~1)`, `ease(t,a,b)`, `loop(t,주기)`, `lerp`, `mat`, `T`(THREE). 인자는 `engine.js`의 주석 참고. `anim`은 **t만으로 자리가 정해지게** 씁니다(앞뒤로 넘겨도 같은 모습).
 
