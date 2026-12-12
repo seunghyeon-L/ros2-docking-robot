@@ -16,7 +16,9 @@ const touch=(c,i,j,up=0)=>{const V=c.T.Vector3,h=x=>3.5*Math.sin(PI*(x-Math.floo
 const seqAt=(c,list,t,D,M)=>{const n=list.length,u=c.loop(t,n*D),q=Math.floor(u/D),p=list[(q+n-1)%n],w=list[q];return {q,still:u-q*D>M,v:c.lerp(p,w,c.ease(u-q*D,0,M))};};
 const when=(q,n,D,M)=>t=>{const u=((t%(n*D))+n*D)%(n*D),k=Math.floor(u/D);return k===q&&u-k*D>M;};
 const FAN=['bench','fan','mot','meter','slide','dial','prR','prB','prRw','prBw'];
-const D5=2.6,D6=3;
+const D5=2.6,D6=3,D7=3.2;
+/* 7단계: 모터를 바퀴 쪽이 위로 세움. 기판(수평)의 다리 6개가 위로 보이고 맨 오른쪽이 1번. 12/13 실물 사진(두 모터 모두)과 판매처 핀 그림대로. S=크게 그린 배율 */
+const S=2,LX=i=>(2.5-i)*2*S,HX=i=>(2.5-i)*8,LY=13,LZ=4.4*S,M7=[56,0,30],LCD7=[56,9,4];
 GUIDE.add({id:'cabletest',title:'모터 케이블 재기',guide:'하드웨어 안내서 4-6',
 cam:[-24,122,92,-24,0,-19],
 base:['bench'],
@@ -61,7 +63,17 @@ build(c){
   pin(undefined,14.1,1.25,-5,'pin3');
   {const g=c.group('win',[4.8,2.62,6]);for(const [w,d,x,z] of [[4.6,.25,0,-.95],[4.6,.25,0,.95],[.25,2.1,-2.2,0],[.25,2.1,2.2,0]])c.box(w,.12,d,0xd9590f,[x,0,z],{parent:g});}
 
-  /* 7단계: 이상할 때 안쪽 모습(크게) */
+  /* 7단계: 납땜 다리 */
+  {const g=c.group('legmot',[0,LY,0]);c.cyl(10*S,26*S,0x26292d,[0,14.5*S,-8*S],{parent:g,rough:.5});c.box(22*S,16*S,18*S,0x1d2023,[0,35*S,-8*S],{parent:g,rough:.6});c.cyl(10.4*S,1.4,0x1b2730,[0,0,-8*S],{parent:g});c.box(15.4*S,1.4,14*S,0x1b2730,[0,0,S],{parent:g});
+    for(const s of [-1,1]){c.sphere(1.5*S,TIN,[s*8.6*S,5*S,1.2*S],{parent:g,metal:.85,rough:.2});c.cyl(.45*S,5*S,TIN,[s*8.6*S,2.5*S,1.2*S],{parent:g,metal:.8});}
+    c.box(15.4*S,5.4*S,6*S,0xf2efe4,[0,-3.1*S,8*S],{parent:g,rough:.6});c.box(13.4*S,4.4*S,4*S,0xe9e5d6,[0,-3.1*S,12.8*S],{parent:g,rough:.6});
+    for(let i=0;i<6;i++){const l=c.group('lg'+i,[LX(i),.7,LZ],{parent:g});c.cyl(.75*S,1.1*S,TIN,[0,.55*S,0],{parent:l,r2:.3*S,metal:.85,rough:.2});c.cyl(.26*S,2*S,TIN,[0,S,0],{parent:l,metal:.8});
+      const q=new T.Color(COL[i]);c.text(String(i+1),1.85*S,2.3*S,[LX(i),-.3*S,9.6*S],{parent:g,bg:'#'+q.getHexString(),color:i===2?'#14181c':'#ffffff'});
+      const y=LY-3.1*S,a=LX(i),b=HX(i),z0=14.6*S;c.wire([[a,y,z0],[a*1.05,y*.8,z0+4],[b*.95,1.9,z0+14],[b,1.25,z0+20]],.95,GRAY,{name:'legw'});
+      const h=c.group('legw',[b,1.25,z0+20],{rot:[0,-PI/2,0]});tubeX(h,2,0,0,9,1.5);c.cyl(.95,9,COL[i],[10,0,0],{parent:h,axis:'x'});socket(h,14,0,0);pin(h,28,0,0);
+      if(i>0&&i<5){c.wire([[a,LY+2.2*S,LZ],[a,LY+1.6,LZ+1],[a,LY+1.9,LZ+5],[a,LY+1.6,11.2*S],[a,y+6,13*S],[a,y+1.6,z0],[a*1.05,y*.8+1.4,z0+4],[b*.95,3.4,z0+14],[b,2.9,z0+20],[b,2.9,z0+46]],.4,0xd9590f,{name:'lp'+i,seg:120});c.flow('lp'+i,0xff7a1a,{name:'lf'+i,n:5,r:1.1});}}}
+
+  /* 8단계: 이상할 때 안쪽 모습(크게) */
   const bk=c.group('broken',[0,1,-7]);c.cyl(.85,17,GRAY,[-11.3,0,0],{parent:bk,axis:'x'});c.cyl(.45,2.4,TIN,[-1.8,0,0],{parent:bk,axis:'x',metal:.8,rough:.25});c.cyl(.85,17,COL[0],[11.3,.15,0],{parent:bk,axis:'x'});c.cyl(.45,2,TIN,[1.9,.15,0],{parent:bk,axis:'x',metal:.8,rough:.25});tubeX(bk,0,.05,0,13,1.35,{opacity:.32,color:0x4a5560}).material.depthWrite=false;
   const br=c.group('bridge',[0,1,6]);for(const [z,k] of [[-1.5,0],[1.5,1]]){c.cyl(.85,17,GRAY,[-10.8,0,z],{parent:br,axis:'x'});c.cyl(.85,17,COL[k],[10.8,0,z],{parent:br,axis:'x'});c.sphere(1,TIN,[0,0,z],{parent:br,metal:.85,rough:.2,scale:[2.5,.75,.8]});}
   c.cyl(.5,3,TIN,[.5,.3,0],{parent:br,axis:'z',name:'whisk',metal:.85,rough:.2});
@@ -118,8 +130,20 @@ steps:[
   show:[...FAN,'lAny'],
   anim(t,c){const a=seqAt(c,[1,2,3],t,D6,.9),b=seqAt(c,[2,3,4],t,D6,.9);touch(c,a.v,b.v);},
   labels:[[1,2],[2,3],[3,4]].map(([a,b],q)=>({at:LCD,text:`${NAME[a]}–${NAME[b]}`,tone:'act',off:[0,-44],when:when(q,3,D6,.9)}))},
+ {title:'납땜 다리와 검은 머리: 이번에는 0 근처',do:['케이블은 꽂아 둔 채로 로봇을 세워서 **바퀴 쪽이 위, 흰 플러그가 아래**로 오게 봐요.','모터 끝 작은 기판에 은색 다리 6개가 한 줄로 있어요. **맨 오른쪽이 1번**이에요.','**2번 다리**에 침 하나, **빨강** 검은 머리에 다른 침을 대요.','3번–노랑, 4번–초록, 5번–검정도 똑같이 재요. 다른 쪽 모터도 재요.'],
+  table:[['다리 (오른쪽부터 세기)','검은 머리','정상'],['**2번**','빨강','0 근처 (0.003쯤)'],['**3번**','노랑','0 근처'],['**4번**','초록','0 근처'],['**5번**','검정','0 근처']],
+  why:'앞에서 본 "1"은 선이 **끊겨 있어도** 나와요. 그래서 센서 선 네 가닥은 한쪽 끝에서 다른 쪽 끝까지 이어졌는지 따로 재요. 2번(전원)과 5번(접지)이 서로 바뀌었는지도 여기서 알 수 있어요. 바뀐 채 전원을 넣으면 센서가 망가져요.',
+  warn:'다리 사이가 **2mm**로 좁아요. 침이 두 다리에 같이 닿지 않게 해요. 몸통 양옆의 **큰 납 방울 2개**는 모터 단자라서 세지 않아요. 그림의 색 번호는 설명용이고 실물에는 없어요.',
+  check:'모터마다 네 곳 모두 **0 근처**예요. "1"이면 침을 다시 대 보고, 그래도 "1"이면 **옆 번호 다리**에도 대 봐요. 옆 다리에서 0 근처가 나오면 선이 바뀐 거예요.',
+  cam:[16,124,124,18,6,32],show:['bench','legmot','legw','meter','slide','dial','lTip','prR','prB','prRw','prBw',...[0,1,2,3,4,5].map(i=>'lg'+i),...[1,2,3,4].flatMap(i=>['lp'+i,'lf'+i])],
+  anim(t,c){const V=c.T.Vector3,a=seqAt(c,[1,2,3,4],t,D7,.9),n=a.q+1,h=3.5*Math.sin(PI*(a.v-Math.floor(a.v))),m=c.P('meter');m.position.set(...M7);c.show('lTip',a.still);
+    for(let i=1;i<5;i++){const on=a.still&&i===n;c.show('lp'+i,on);c.show('lf'+i,on);if(on)c.P('lf'+i).userData.set(t,.3);}
+    const r=c.P('prR'),b=c.P('prB');r.position.set(c.lerp(LX(1),LX(4),(a.v-1)/3),LY+.7+2*S+.2+h,LZ);r.rotation.set(.25,0,.85);b.position.set(c.lerp(HX(1),HX(4),(a.v-1)/3),1.7+h,14.6*S+53);b.rotation.set(-.1,0,-.95);
+    for(const [g,w,p] of [[r,'prRw',[[-46,24,-22],[-34,3,-48],[16,3,-46],[46,3,-24],[56,3,5]]],[b,'prBw',[[52,9,86],[60,3,72],[58,3,56]]]]){g.updateMatrix();redraw(c,c.P(w),[new V(0,30,0).applyMatrix4(g.matrix),new V(0,38,0).applyMatrix4(g.matrix),...p],.6,40);}},
+  labels:[{at:[LX(0),LY+4.5,LZ],text:'맨 오른쪽이 1번',tone:'act',off:[18,-64]},{at:[-9*S,LY+15*S,-4*S],text:'이쪽이 바퀴',off:[-46,-16]},...[1,2,3,4].map((i,q)=>({at:LCD7,text:`${i+1}번–${NAME[i]}: 0 근처`,tone:'ok',off:[0,-36],when:when(q,4,D7,.9)}))],
+  quiz:{q:'앞 장면에서 빨강–노랑이 "1"이었는데, 왜 또 재나요?',a:'두 선이 **서로 안 닿았다**는 것만 알았어요. 빨강 선이 중간에서 끊겨 있어도 똑같이 "1"이 나와요. 다리에서 검은 머리까지 재야 **이어져 있다**는 것을 알 수 있어요.'}},
  {title:'값이 이상할 때',do:['먼저 **침이 쇠에 닿았는지**, **흰 플러그가 끝까지** 들어갔는지 보고 다시 재요.','그래도 이상하면 아래 표에서 찾아요.','고친 다음에는 그 케이블을 **처음부터 다시** 재요.'],
-  table:[['이렇게 나오면','까닭','할 일'],['갈색–주황이 **"1"**','갈색이나 주황 이음이 끊김','두 선을 당겨 보고, 빠지는 쪽을 다시 이어요'],['다른 짝이 **0 근처**','옆 선과 닿음','그 두 색의 튜브를 벗겨 은색끼리 닿았는지 봐요'],['숫자가 계속 **흔들림**','침이 덜 닿았거나 바퀴가 돎','침을 다시 대고 바퀴를 잡아요']],
+  table:[['이렇게 나오면','까닭','할 일'],['갈색–주황이 **"1"**','갈색이나 주황 이음이 끊김','두 선을 당겨 보고, 빠지는 쪽을 다시 이어요'],['다리–검은 머리가 **"1"**','그 선의 이음이 끊겼거나 번호가 바뀜','옆 번호 다리에도 대 보고, 끊긴 이음을 다시 이어요'],['다른 짝이 **0 근처**','옆 선과 닿음','그 두 색의 튜브를 벗겨 은색끼리 닿았는지 봐요'],['숫자가 계속 **흔들림**','침이 덜 닿았거나 바퀴가 돎','침을 다시 대고 바퀴를 잡아요']],
   why:'지금은 선만 떼면 고칠 수 있어요. 배선한 뒤에 찾으면 보드가 망가진 다음일 수 있어요.',
   check:'모든 값이 정상이면 케이블은 끝이에요. 다음은 배선이에요.',
   cam:[0,32,30,0,0,-.5],show:['bench','broken','bridge','whisk'],hi:['whisk'],
