@@ -50,9 +50,9 @@ def main():
     ap.add_argument("--seed", type=int, default=0,
                     help="학습 쪽 씨앗(시연·DAgger 배치, 신경망 초기값). 평가 배치는 바뀌지 않음")
     ap.add_argument("--out", default=HERE, help="data/, models/, results/ 를 만들 폴더 (기본: 이 폴더)")
-    ap.add_argument("--wall-mode", default="near", choices=("near", "far", "mix"),
+    ap.add_argument("--wall-mode", default="near", choices=("near", "far", "mix", "rooms"),
                     help="학습 데이터(시연·DAgger·A_eq)의 벽 위치 방식 (sim2d.World). 기본 near = 주 결과")
-    ap.add_argument("--eval-wall-mode", default="near", choices=("near", "far", "mix"), help="평가 배치의 벽 위치 방식")
+    ap.add_argument("--eval-wall-mode", default="near", choices=("near", "far", "mix", "rooms"), help="평가 배치의 벽 위치 방식")
     a = ap.parse_args()
     if a.quick:
         a.n_demo, a.n_dagger, a.rounds, a.n_eval, a.epochs, a.ft_epochs = 120, 60, 1, 60, 15, 8

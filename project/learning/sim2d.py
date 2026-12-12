@@ -8,6 +8,7 @@
 실패: 'dock_arm'(팔에 닿음), 'misaligned'(판에 닿았지만 허용 범위 밖), 'collision'(벽·장애물), 'timeout'(30초).
 """
 import math
+import os
 from collections import deque
 
 import numpy as np
@@ -23,11 +24,15 @@ LIDAR_SIGMA = 0.01   # 거리 잡음 표준편차 [m]
 LIDAR_DROPOUT = 0.01 # 빔이 무효로 나올 확률
 LIDAR_MAX = 12.0     # RPLIDAR C1 최대 거리 [m] (그 밖은 무효)
 RAYS_PER_BIN = 1     # 칸마다 쏘는 빔 수 (1 = 180빔을 그대로)
+# 실물 C1처럼 한 바퀴 약 500점을 쏘고 180칸으로 묶기(칸마다 최솟값 = policy_node 와 같은 전처리).
+# 환경 변수 DOCK_SIM_BEAMS=500 일 때만. 값이 없으면 옛 방식(180점) 그대로라 지난 결과가 그대로 다시 나온다.
+# 병렬 작업 프로세스도 환경 변수를 물려받는다.
+RAW_BEAMS = int(os.environ.get("DOCK_SIM_BEAMS", "0"))
 WHEEL_V_MAX = 0.30   # 바퀴 선속도 한계 [m/s] (가정)
 
 WALL, OBST, PLATE, ARM = 0, 1, 2, 3
 CONDITIONS = ("clean", "clutter")
-WALL_MODES = ("near", "far", "mix")
+WALL_MODES = ("near", "far", "mix", "rooms")
 
 
 def wrap(a):
@@ -91,7 +96,8 @@ class World:
     def __init__(self, seed, condition, wall_mode="near"):
         """wall_mode: 'near' = 충전대가 뒷벽 앞(틈 1~25cm, 옆벽 0.7~2m, 기본·주 결과),
         'far' = 뒷벽·옆벽 모두 충전대에서 1.5~3.5m (3m 넘으면 스캔에서는 벽이 없는 것과 같음),
-        'mix' = 씨앗마다 반반 (별도 난수로 골라 나머지 무작위 값은 'near'와 같은 순서로 뽑힘)."""
+        'mix' = 씨앗마다 반반 (별도 난수로 골라 나머지 무작위 값은 'near'와 같은 순서로 뽑힘),
+        'rooms' = 벽마다 거리·길이를 따로 바꾸고 큰 가구를 놓은 여러 가지 방 (_random_room. 출발점은 'near'와 같음)."""
         assert condition in CONDITIONS
         assert wall_mode in WALL_MODES
         rng = np.random.default_rng(seed)
@@ -115,8 +121,11 @@ class World:
             self.y_min = -rng.uniform(1.5, 3.5)
             self.y_max = rng.uniform(1.5, 3.5)
         segs = [(np.array(a, float), np.array(b, float), k) for a, b, k in _dock_segments()]
+        if wall_mode == "rooms":
+            room = self._random_room(np.random.default_rng([seed, 11]))
         x0, x1, y0, y1 = self.x_min, self.x_max, self.y_min, self.y_max
-        room = [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))]
+        if wall_mode != "rooms":
+            room = [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))]
         segs += [(np.array(a, float), np.array(b, float), WALL) for a, b in room]
         circles = []
         self.obstacles = []  # 그림용: (kind, segs, circles)
@@ -165,6 +174,39 @@ class World:
         self.slip_sigma = 0.03                     # 순간 미끄러짐 잡음 (비율)
         self.lidar_yaw = math.radians(rng.uniform(-1.0, 1.0))  # 라이다 장착 각도 오차
         self.noise_seed = int(rng.integers(0, 2**31 - 1))
+
+    def _random_room(self, r):
+        """여러 가지 방의 벽·가구 선분 목록. 실제 방 크기를 모르므로 넓게 섞는다 (값은 가정).
+
+        뒷벽: 75% 는 바로 뒤(틈 1~25cm), 25% 는 0.25~3.5m. 그중 40% 는 벽이 아니라 폭이 짧은 판·가구(양쪽 0.25~2m).
+        옆벽: 양쪽 따로 0.55~3.5m, 15% 는 없음. 앞벽 1.7~5m. 방 전체를 충전대 축에서 +-4도 돌림(비뚤게 놓은 경우).
+        큰 가구(0.3~1.2m 상자) 0~3개: 접근 길에서 0.55m 이상 떨어진 곳."""
+        self.x_min = -(r.uniform(0.01, 0.25) if r.random() < 0.75 else r.uniform(0.25, 3.5))
+        self.x_max = r.uniform(1.7, 5.0)
+        self.y_min, self.y_max = (-6.0 if r.random() < 0.15 else -r.uniform(0.55, 3.5),
+                                  6.0 if r.random() < 0.15 else r.uniform(0.55, 3.5))
+        x0, x1, y0, y1 = self.x_min, self.x_max, self.y_min, self.y_max
+        if r.random() < 0.4:                      # 짧은 판 + 그 뒤의 진짜 벽(2cm ~ 3m 뒤)
+            xb = x0 - r.uniform(0.02, 3.0)
+            room = [((x0, -min(-y0, r.uniform(0.25, 2.0))), (x0, min(y1, r.uniform(0.25, 2.0))))]
+        else:
+            xb, room = x0, []
+        room += [((xb, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (xb, y1)), ((xb, y1), (xb, y0))]
+        R = _rot(math.radians(r.uniform(-4.0, 4.0)))
+        room = [(R @ np.array(a, float), R @ np.array(b, float)) for a, b in room]
+        paths = [((self.x0, self.y0), (0.0, 0.0)), ((0.0, 0.0), (0.9, 0.0))]
+        for _ in range(int(r.integers(0, 4))):
+            for _try in range(30):
+                w, h = r.uniform(0.3, 1.2, size=2)
+                c = np.array([r.uniform(x0, min(x1, 3.0)), r.uniform(max(y0, -3.0), min(y1, 3.0))])
+                p = np.array([[-w, -h], [w, -h], [w, h], [-w, h]]) / 2 @ _rot(r.uniform(-0.2, 0.2)).T + c
+                box = [(p[i], p[(i + 1) % 4]) for i in range(4)]
+                pts, _ = _sample_points(box, [])
+                inside = np.all(np.abs(np.array([(0.0, 0.0), (self.x0, self.y0)]) - c) < [w / 2, h / 2], axis=1).any()
+                if not inside and all(np.min(_point_seg_dist(pts, a, b)) > 0.55 for a, b in paths):
+                    room += box
+                    break
+        return room
 
     # 라이다
     def raycast(self, ox, oy, angles):
@@ -261,6 +303,9 @@ class Episode:
 
     def scan(self):
         """정규화 180칸 스캔 (datafmt 형식)."""
+        if RAW_BEAMS:  # 점 수 +-5%, 시작 각도는 스캔마다 무작위 (실물은 칸과 점이 딱 맞지 않음)
+            n = int(self.rng.integers(round(0.95 * RAW_BEAMS), round(1.05 * RAW_BEAMS) + 1))
+            self.rays_robot = -math.pi + 2 * math.pi / n * (np.arange(n) + self.rng.random())
         ox = self.x + C.LIDAR_X * math.cos(self.th)
         oy = self.y + C.LIDAR_X * math.sin(self.th)
         ang = self.th + self.w.lidar_yaw + self.rays_robot

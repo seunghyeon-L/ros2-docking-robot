@@ -249,12 +249,12 @@ def _write_md(rows, tests, path, n):
         f.write("\n".join(L) + "\n")
 
 
-def _figure(rows, path, n):
+def _figure(rows, path, n, show=None, title=None):
     import numpy as np
     import plots
     plt = plots.plt
-    show = [("fuzzy_perceived", "180", "간단한 인식기\n+퍼지"), ("fuzzy_rosdet", "500", "ROS 인식기\n+퍼지"),
-            ("A", "180", "A"), ("C_sim", "180", "C_sim"), ("C_mix", "180", "C_mix\n(벽 섞음)")]
+    show = show or [("fuzzy_perceived", "180", "간단한 인식기\n+퍼지"), ("fuzzy_rosdet", "500", "ROS 인식기\n+퍼지"),
+                    ("A", "180", "A"), ("C_sim", "180", "C_sim"), ("C_mix", "180", "C_mix\n(벽 섞음)")]
     get = {(r["policy"], r["beams"], r["eval_walls"], r["condition"]): r for r in rows}
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.4), sharey=True)
     x, w = np.arange(len(show)), 0.38
@@ -277,7 +277,7 @@ def _figure(rows, path, n):
         plots._style(ax)
     axes[0].set_ylabel("도킹 성공률 (%)", color=plots.TEXT)
     axes[1].legend(frameon=False, fontsize=8.5, loc="upper right", ncol=2)
-    fig.suptitle(f"고전 방식(점선 왼쪽)과 학습 정책 (2D 시뮬레이션, 칸마다 {n}회, 오차막대 = 95% Wilson 구간)\n"
+    fig.suptitle(title or f"고전 방식(점선 왼쪽)과 학습 정책 (2D 시뮬레이션, 칸마다 {n}회, 오차막대 = 95% Wilson 구간)\n"
                  "ROS 인식기는 원래 빔 500개, 나머지는 180칸 스캔", fontsize=10, color=plots.TEXT)
     fig.tight_layout()
     fig.savefig(path, dpi=160)
