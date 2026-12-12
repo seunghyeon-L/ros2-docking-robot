@@ -30,7 +30,7 @@ GUIDE.hw=(()=>{
     /* 홀 엔코더 TT 모터. 흰 커넥터 가운데가 pos, 몸통은 -x쪽(flip이면 +x). ord: 1번이 -z쪽이면 1, +z쪽이면 -1. ws: 바퀴가 있는 쪽(z) */
     motor(c,name,pos,o={}){const s=o.flip?-1:1,ord=o.ord||1,ws=o.ws||1,g=c.group(name,pos),q={parent:g};
       c.box(7,8,34,0xf3f2ec,[0,0,0],q);for(let i=0;i<6;i++)c.text(String(i+1),4.6,4.8,[0,4.1,(i-2.5)*5.2*ord],{parent:g,color:'#20262b'});
-      c.box(2,22,30,0x1d5a3c,[-4.6*s,3,0],q);c.cyl(9,20,0xb4bbc1,[-16*s,3,0],{...q,axis:'x',metal:.6});c.box(34,18,18,0xe8b923,[-43*s,3,0],q);
+      c.box(2,22,30,0x1d5a3c,[-4.6*s,3,0],q);c.cyl(9,20,0x2b2e33,[-16*s,3,0],{...q,axis:'x',metal:.6});c.box(34,18,18,0x24262a,[-43*s,3,0],q);
       const w=c.group(undefined,[-50*s,3,ws*15],q);c.cyl(20,9,0x24282c,[0,0,0],{parent:w,axis:'z'});c.cyl(13.5,9.6,0xe8b923,[0,0,0],{parent:w,axis:'z'});for(let i=0;i<3;i++)c.box(3.4,26,10.2,0x24282c,[0,0,0],{parent:w,rot:[0,0,i*Math.PI/3]});c.box(5,5,10.8,0xffffff,[0,16.6,0],{parent:w});
       g.userData.wheel=w;return i=>[pos[0]+3.6*s,pos[1],pos[2]+(i-3.5)*5.2*ord];},
     /* 모터 케이블 한 가닥: 커넥터 s[x,y,z] -> 핀 e[x,z]. 가운데 검은 관 = 납땜한 곳(수축튜브) */

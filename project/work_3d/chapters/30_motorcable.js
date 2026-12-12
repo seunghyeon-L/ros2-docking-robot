@@ -1,7 +1,8 @@
 /* 모터 케이블 잇기. 단위 mm(길이는 화면에 맞게 줄임). 근거: 주말_하드웨어_안내.md 4장, 2-8.
-   모터 쪽 선의 실제 색은 미확인이라 회색으로 그리고 번호로 구분. 점퍼 색은 4-2 표의 추천 색. */
+   12/13 실물 사진대로: 모터 몸통 검정, 케이블은 흰 선에 파란 무늬이고 두 케이블의 무늬가 다름(안내서 4-2 무늬표). 점퍼 색은 추천 색.
+   2~4단계의 케이블은 잘 보이게 폭을 2배, 길이를 0.6배로 그림(1cm = 6). */
 {
-const PI=Math.PI,GRAY=0xc3c9ce,TIN=0xdde2e6,COPPER=0xd07a3c;
+const PI=Math.PI,GRAY=0xe3e8ec,TIN=0xdde2e6,COPPER=0xd07a3c;
 const COL=[0x8a5a33,0xc8372d,0xe6b800,0x2e9d57,0x23272b,0xee7a1c],FLAG=['왼1 모터−','왼2 VCC','왼3 A','왼4 B','왼5 GND','왼6 모터+'];
 const JX=-16;                                        // 7·9단계에서 이을 자리
 const lead=(c,n,pts)=>{const m=c.P(n);m.geometry.dispose();m.geometry=new c.T.TubeGeometry(new c.T.CatmullRomCurve3(pts.map(p=>new c.T.Vector3(...p)),false,'catmullrom',.5),30,.6,8);};
@@ -21,24 +22,33 @@ build(c){
   /* 흰 6핀 커넥터(케이블 쪽): 앞이 -z */
   const plug=par=>{c.box(13.4,4.4,8,0xf2efe4,[0,0,0],{parent:par,rough:.6});for(let i=0;i<6;i++)c.box(1,.12,2.6,0xb9b6ab,[(i-2.5)*2,2.22,.6],{parent:par});};
   /* 모터 뒤쪽: 엔코더 기판이 +z를 봄. 모양은 단순화 */
-  const motor=par=>{c.box(23,19,36,0xe8b21e,[0,0,-43],{parent:par,rough:.5});c.cyl(9.6,24,0xbfc6cb,[0,0,-13],{parent:par,axis:'z',metal:.6});c.box(24,21,1.6,0x24303a,[0,0,0],{parent:par});c.cyl(3.6,2.4,0x111417,[0,5.9,2],{parent:par,axis:'z'});
+  const motor=par=>{c.box(23,19,36,0x24262a,[0,0,-43],{parent:par,rough:.5});c.cyl(9.6,24,0x2b2e33,[0,0,-13],{parent:par,axis:'z',metal:.6});c.box(24,21,1.6,0x24303a,[0,0,0],{parent:par});c.cyl(3.6,2.4,0x111417,[0,5.9,2],{parent:par,axis:'z'});
     c.box(16,1,5.4,0xf2efe4,[0,-8.4,3.4],{parent:par});c.box(16,1,5.4,0xf2efe4,[0,-2.6,3.4],{parent:par});for(const s of [-1,1])c.box(1,6.8,5.4,0xf2efe4,[s*7.6,-5.5,3.4],{parent:par});for(let i=0;i<6;i++)c.box(.5,.5,4.4,0xd9b24c,[(i-2.5)*2,-5.5,3],{parent:par,metal:.6});};
   /* 1단계: 완성 모습. 선은 앞(커넥터)에서 뒤(암 단자)로 */
   const fin=c.group('fin');const fp=c.group('finPlug',[0,2.3,37],{parent:fin});plug(fp);
   for(let i=0;i<6;i++){const a=(i-2.5)*2,b=(i-2.5)*9;c.wire([[a,2.3,33],[a*1.15,2.2,29],[b,1.3,17],[b,1.3,-1]],.8,GRAY,{parent:fin});const t=new T.Mesh(new T.CylinderGeometry(1.35,1.35,12,20).rotateX(PI/2),c.mat(0x4a5560));t.position.set(b,1.35,-4);fin.add(t);
     c.wire([[b,1.3,-6],[b,1.3,-12],[b,1.3,-20]],.8,COL[i],{parent:fin});const s=c.group(undefined,[b,1.35,-20],{parent:fin,rot:[0,PI/2,0]});socket(s,0,0,0);tag(fin,String(i+1),b,2.5,11);}
-  /* 2·3단계: 모터와 꽂히는 케이블 */
-  const mt=c.group('motor',[0,11,0]);motor(mt);for(let i=0;i<6;i++)c.text('?',2.2,2.6,[(i-2.5)*2,-.5,.95],{parent:mt,face:'front'});
-  const pl=c.group('plug',[0,5.5,7.6]);plug(pl);for(let i=0;i<6;i++){const x=(i-2.5)*2;c.wire([[x,0,3.6],[x,0,9],[x+1.5,-3.6,18],[x+14,-4.6,34],[x+40,-4.6,52]],.8,GRAY,{parent:pl});}
-  /* 3단계: 위에서 본 배치 */
-  const m3=c.group('motor3',[-38,11,0],{rot:[0,PI/2,0]});motor(m3);const p3=c.group(undefined,[0,-5.5,7.6],{parent:m3});plug(p3);
-  const rb=c.group('ribbon'),rest=c.group('rest');
-  for(let i=0;i<6;i++){const z=(2.5-i)*2;c.wire([[-27,5.5,z],[-22,5.2,z],[-12,1.2,z],[6,1.2,z],[24,3,z],[36,8,z]],.8,GRAY,{parent:rb});c.cyl(.45,.3,COPPER,[36.1,8.05,z],{parent:rb,axis:'x',metal:.5});
-    c.wire([[36.2,8,z],[42,6.4,z],[50,3,z],[56,2.4,z]],.8,GRAY,{parent:rest});}
-  const p4=c.group(undefined,[59.5,2.3,0],{parent:rest,rot:[0,-PI/2,0]});plug(p4);
-  const bd=c.group('boards',[-4,0,-27]);c.box(21,1.6,21,0x1f6b4a,[-9,1.6,0],{parent:bd});c.box(7.4,1.2,5,0x1b1d20,[-9,3,0],{parent:bd});for(const z of [-8,8])c.box(20,8,2.4,0x1d2023,[-9,6.4,z],{parent:bd});
-  c.box(30,2,30,0x274f7a,[19,1.6,-2],{parent:bd});c.box(20,4,24,0x20262b,[19,4.6,-2],{parent:bd});for(const x of [6.5,31.5])c.box(3.4,7,28,0x1d8a5a,[x,5,-2],{parent:bd});
-  c.box(32,.25,15,0x57b27a,[19,.2,0],{name:'slack',opacity:.75});for(const x of [3,35])c.box(.8,.5,19,0x17663c,[x,.4,0],{name:'slack'});
+  /* 2~4단계: 실물 무늬 케이블. 커넥터 끝 x=X0, 자르는 곳 x=XC(13cm), 1번이 뒤(-z). 모터는 납땜 다리가 위로 오게 책상 끝에 걸침 */
+  const X0=-36,XC=42,XF=24,R=1.5,BLUE='#1f9be0';
+  c.box(150,3,110,0xd9c3a0,[43,-1.5,0],{name:'deskR',rough:.95});
+  const ink=(kind,L)=>{const cv=document.createElement('canvas'),k=14;cv.width=Math.max(8,Math.round(L*k));cv.height=28;const g=cv.getContext('2d');g.fillStyle=g.strokeStyle=BLUE;g.lineWidth=5;
+    const bar=(x,w)=>g.fillRect(x*k,1,w*k,26),sym=(x,a)=>{const u=x*k,v=14;g.beginPath();if(a){g.moveTo(u-9,v-9);g.lineTo(u+9,v+9);g.moveTo(u-9,v+9);g.lineTo(u+9,v-9);}else{g.moveTo(u-11,v);g.lineTo(u+11,v);g.moveTo(u,v-11);g.lineTo(u,v+11);}g.stroke();};
+    const rep=(per,f)=>{for(let x=0;x<L+per;x+=per)f(x);};
+    ({txt:()=>{g.globalAlpha=.5;g.font='700 20px sans-serif';rep(13,x=>g.fillText('AWM 2468',x*k,21));g.globalAlpha=1;g.fillStyle='#15181b';rep(9,x=>g.fillRect((x+2)*k,9,34,11));},long:()=>rep(26,x=>bar(x,21)),xb:()=>rep(12,x=>{sym(x+2,1);bar(x+4.6,5.4);}),pb:()=>rep(12,x=>{sym(x+8,0);bar(x,5.4);}),
+      min:()=>rep(5.5,x=>g.fillRect((x+1)*k,9,26,11)),ll:()=>rep(36,x=>{bar(x,24);bar(x+27,6);}),x:()=>rep(7,x=>sym(x+3,1)),blk:()=>rep(8,x=>bar(x+1,4)),dot:()=>rep(9,x=>{g.beginPath();g.arc((x+3)*k,14,7,0,7);g.fill();}),p:()=>rep(7,x=>sym(x+4,0)),none:()=>0})[kind]();
+    const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t;};
+  const KA=['txt','long','xb','pb','min','ll'],KB=['none','long','x','blk','dot','p'],ZW=i=>(i-2.5)*4;
+  /* 곧은 선 한 토막(par 안에서 x=a~b) + 윗면 인쇄 */
+  const seg=(par,a,b,z,kind)=>{c.cyl(R,b-a,0xf1f4f6,[(a+b)/2,R,z],{parent:par,axis:'x',rough:.55});if(kind==='none')return;const m=new T.Mesh(new T.PlaneGeometry(b-a,1.9),new T.MeshBasicMaterial({map:ink(kind,b-a),transparent:true,depthWrite:false,toneMapped:false}));m.rotation.x=-PI/2;m.position.set((a+b)/2,2*R+.04,z);m.renderOrder=3;par.add(m);};
+  const bigPlug=(par,x,s)=>{const g=c.group(undefined,[x,3.6,0],{parent:par,rot:[0,s*PI/2,0]});g.scale.set(1.9,1.2,1.5);plug(g);};
+  const num=(par,x)=>{for(let i=0;i<6;i++){const q=new T.Color(COL[i]);(c.text(String(i+1),3.7,3.7,[x,2*R+.3,ZW(i)],{parent:par,bg:'#'+q.getHexString(),color:i===2?'#14181c':'#ffffff'})).traverse(m=>{m.renderOrder=6;});}};
+  const mot2=(n,z)=>{const g=c.group(n,[-60,-5,z],{rot:[0,PI/2,0]}),h=c.group(undefined,[0,0,0],{parent:g,rot:[0,0,PI]});h.scale.set(1.7,1.5,1.4);motor(h);return g;};
+  for(const [n,K,z] of [['cabA',KA,0],['cabB',KB,0]]){const g=c.group(n,[0,0,z]);bigPlug(g,-43,-1);K.forEach((k,i)=>seg(g,X0,XF,ZW(i),k));num(g,X0+5);
+    K.forEach((k,i)=>{const f=c.group(n+'f'+i,[XF,0,ZW(i)],{parent:g});seg(f,0,XC-XF,0,k);c.cyl(.7,.3,COPPER,[XC-XF+.05,R,0],{parent:f,axis:'x',metal:.5});});
+    const q=c.group(n+'r',[0,0,0],{parent:g});K.forEach((k,i)=>{seg(q,XC+.2,70,ZW(i),k);});bigPlug(q,77,1);}
+  mot2('mA',0);mot2('mB',0);
+  const ru=c.group('ruler',[0,0,20]);c.box(86,.8,9,0xf7e9b8,[X0+42,.4,0],{parent:ru,rough:.9});for(let k=0;k<=13;k++)c.box(.35,.1,k%5?2.2:3.8,0x2b3238,[X0+k*6,.86,-4.4+(k%5?1.1:1.9)],{parent:ru});[[0,'0'],[5,'5'],[10,'10'],[13,'13cm']].forEach(([k,t])=>c.text(t,k===13?9:4.6,4.2,[X0+k*6-(k===13?1:0),.9,1.9],{parent:ru,color:k===13?'#b4460a':'#1c232b'}));
+  c.box(.5,.2,36,0xd9590f,[XC,.15,3],{name:'cutline'});
   /* 리드 커터: 원점이 자르는 자리, 날은 -x, 손잡이는 +x, 평평한 면이 z=0 */
   const ct=c.group('cut'),ci=c.group(undefined,[13,0,0],{parent:ct});
   for(const [n,s] of [['cutA',1],['cutB',-1]]){const h=c.group(n,[0,0,0],{parent:ci}),sh=new T.Shape([[-17,0],[-17,.9],[-11,3.6],[-2,6],[3.5,5],[5,0],[4,-3],[0,-1],[-4,0]].map(p=>new T.Vector2(p[0],p[1]*s)));
@@ -51,7 +61,7 @@ build(c){
   const sl=c.group('slug',[2.25,0,0]);tubeX(sl,0,3.5,.75,COL[3]);tubeX(sl,0,3.5,.46,0x1f7a42);for(const s of [-1,1]){const r=new T.Mesh(new T.RingGeometry(.46,.75,24),c.mat(COL[3],{double:true}));r.rotation.y=PI/2;r.position.x=s*1.75;sl.add(r);}
   const tn=c.group('turn',[-4.6,0,0]);{const t=new T.Mesh(new T.TorusGeometry(2,.16,10,40,PI*1.55),c.mat(0xd9590f));t.rotation.y=PI/2;tn.add(t);const a=PI*1.55,h=new T.Mesh(new T.ConeGeometry(.5,1.3,16),c.mat(0xd9590f));h.position.set(0,2*Math.sin(a),-2*Math.cos(a));h.rotation.x=a-PI;h.rotation.set(0,0,0);h.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(0,Math.cos(a),Math.sin(a)));tn.add(h);}
   const dim=(n,x0,x1,y,z,t=.12)=>{c.box(x1-x0,t,t,0xb4460a,[(x0+x1)/2,y,z],{name:n});for(const x of [x0,x1])c.box(t,1,t,0xb4460a,[x,y+.35,z],{name:n});};
-  dim('dim5',.5,4,-1.9,.8);
+  dim('dim5',.5,4,-1.9,.8);dim('dimF',XF,XC,.4,21,.5);
   /* 6단계: 꼬기와 납 먹이기. 뒤(회색)는 끝난 것, 앞(초록)은 하는 중 */
   c.cyl(.75,24,GRAY,[-11.5,0,-5],{axis:'x',name:'tA'});c.cyl(.47,3.8,TIN,[2.2,0,-5],{axis:'x',name:'tA',metal:.85,rough:.2});c.sphere(.47,TIN,[4.1,0,-5],{name:'tA',metal:.85,rough:.2});
   c.cyl(.75,24,COL[3],[-11.5,0,2],{axis:'x',name:'tB'});for(let i=0;i<6;i++)c.wire([[0,0,2],[4,0,2]],.2,COPPER,{name:'tS',metal:.45});
@@ -85,24 +95,32 @@ build(c){
 steps:[
  {title:'선 6개의 한쪽 끝을 점퍼선으로 바꿔요',do:['모터(홀 엔코더 TT 모터 SFB-049) 케이블은 **양쪽 끝이 모두 흰 6핀 커넥터**(PH2.0)예요.','한쪽 끝을 자르고, 6가닥마다 **점퍼선 반쪽**을 납땜해서 이어요.','모터 2개에 6가닥씩, 모두 **12곳**이에요.'],
   table:[['번호','하는 일','점퍼 색(제안)'],['**1**','모터 −','갈색'],['**2**','엔코더 VCC(전원)','빨강'],['**3**','A 신호','노랑'],['**4**','B 신호','초록'],['**5**','엔코더 GND','검정'],['**6**','모터 +','주황']],
-  warn:'모터 쪽 선의 **실제 색은 미확인**이라서 그림에는 회색으로 그렸어요. 모터 선은 색이 아니라 **번호**로 구분해요.',
+  warn:'모터 쪽 선은 모두 **흰색에 파란 무늬**예요. 색이 아니라 **번호(무늬)**로 구분해요. 무늬는 다음 장면에 있어요.',
   why:'흰 커넥터는 핀 간격이 좁아서 모터 드라이버와 ESP32 쉴드에 안 꽂혀요. 엔코더는 바퀴가 얼마나 돌았는지 세는 센서예요. 그래서 선이 모터용 2개, 엔코더용 4개예요.',
   cam:[0,68,60,0,0,9],show:['bench','fin','finPlug'],
   labels:[{at:[-6.5,3,37],text:'모터에 꽂는 쪽',off:[-64,-8]},{at:[22.5,1.5,-3],text:'이은 곳',tone:'act',off:[46,16]},{at:[0,1.5,-34],text:'보드에 꽂는 쪽 (암 단자)',off:[0,-30]}]},
- {title:'자르기 전에 1번이 어느 쪽인지 찾기',do:['케이블 한쪽을 모터 뒤 기판의 흰 커넥터에 꽂아요. **이쪽은 자르지 않아요.**','커넥터 옆 **인쇄 글자**를 사진으로 찍어요.','글자 순서가 앞 단계의 표(1 모터−, 2 VCC, 3 A, 4 B, 5 GND, 6 모터+)와 같은지 봐요.','1번부터 6번까지 **실제 선 색**을 종이에 적어요.'],
-  warn:'글자가 없거나 표와 다르면 **자르지 말고** 사진을 보내 주세요. 기판에 어떤 글자가 있는지는 미확인이에요.',
-  table:[['서로 바뀌면','생기는 일'],['**2번과 5번**','엔코더에 전원이 거꾸로 들어가 **망가질 수 있어요**'],['**1번과 6번**','괜찮아요. 바퀴가 반대로 돌 뿐이고 프로그램에서 뒤집어요']],
-  why:'1번을 반대쪽 끝에서부터 세면 2번과 5번이 서로 바뀌어요. 번호와 선 색을 적어 두면 자른 뒤에도 몇 번 선인지 알 수 있어요.',
-  cam:[10,29,43,0,8.6,3],show:['bench','motor','plug'],
-  anim(t,c){const k=c.loop(t,5.5);c.move('plug',0,0,13*(1-c.ease(k,.5,1.8)+c.ease(k,4.7,5.4)));},
-  labels:[{at:[-8,8.6,4.5],text:'1번은 이쪽 끝?',tone:'act',off:[-58,-34]},{at:[8,8.6,4.5],text:'아니면 이쪽 끝?',tone:'act',off:[66,-34]}],
-  quiz:{q:'1번을 반대쪽 끝에서 세고 배선했어요. 무엇이 망가질 수 있을까요?',a:'**엔코더**예요. 2번(VCC)과 5번(GND)이 바뀌어서 전원이 거꾸로 들어가요. 모터는 1번과 6번이 바뀌어도 반대로 돌기만 해요.'}},
- {title:'길이를 재고 자르기',do:['케이블을 **모터에 꽂은 채**, 모터 드라이버와 ESP32 쉴드를 놓을 자리까지 대 봐요.','거기서 **3~4cm** 여유를 더 둬요.','그 자리를 리드 커터로 잘라요.','커넥터가 달린 **남은 조각**은 버리지 않아요. 피복 벗기기 연습에 써요.'],
-  why:'짧으면 선이 당겨져서 이은 곳이 빠져요. 여유가 있으면 잘못 납땜해도 끝을 잘라 내고 다시 할 수 있어요. 가닥마다 5mm씩 다르게 자르면 나중에 튜브가 한곳에 뭉치지 않아요(제안).',
-  check:'커넥터 하나는 모터에 꽂혀 있어요. 반대쪽은 끝에서 **3cm쯤까지** 6가닥이 따로 갈라져 있어요.',
-  cam:[6,82,74,2,0,-1],show:['bench','motor3','ribbon','rest','boards','slack','cut','cutA','cutB'],
-  anim(t,c){const e=c.ease,k=c.loop(t,7),inn=e(k,.5,1.6)-e(k,3.4,4.5),g=c.P('cut');g.rotation.set(-.45,-PI/2,0);g.scale.set(1,1,1);g.position.set(36.1,8+22*(1-inn),3+44*(1-inn));jaws(c,.32*(1-e(k,1.9,2.4)+e(k,2.8,3.3)));const d=e(k,2.5,3.3)-e(k,6.1,6.9);c.move('rest',7*d,0,0);},
-  labels:[{at:[19,.5,8],text:'여유 3~4cm',tone:'ok',off:[-16,44]},{at:[-13,8,-27],text:'모터 드라이버',off:[-20,-50]},{at:[15,8,-34],text:'ESP32 쉴드',off:[34,-44]},{at:[-26,8,6],text:'모터에 꽂은 채로',off:[-10,54]}]},
+ {title:'무늬로 번호 읽기 (자르기 전에)',do:['케이블을 모터에 꽂고 **납땜 다리 6개가 위로** 보이게 놓아요. 로봇을 뒤집으면 그렇게 돼요.','모터 몸통이 왼쪽이면 **맨 위쪽 선이 1번**이에요. 그 선에 펜으로 점을 찍어요.','그림의 색 번호표를 보고 선 무늬와 번호를 맞춰 봐요. **두 케이블의 무늬가 달라요.**'],
+  table:[['번호','첫 번째 케이블','두 번째 케이블'],['**1** 모터−','작은 글자(점 찍음)','무늬 없음'],['**2** 전원','긴 띠','긴 띠'],['**3** A','× 와 네모','×'],['**4** B','**+ 와 네모**','네모'],['**5** 접지','짧은 막대 −','작은 점 •'],['**6** 모터+','긴 줄과 토막','**작은 +**']],
+  warn:'**+ 무늬**가 첫 번째에서는 **4번**, 두 번째에서는 **6번**이에요. 무늬만 외우지 말고 그 케이블의 줄을 봐요.',
+  why:'1번을 반대쪽부터 세면 2번(전원)과 5번(접지)이 바뀌어서 엔코더가 망가질 수 있어요.',
+  cam:[6,122,92,6,0,13],show:['deskR','cabA',...[0,1,2,3,4,5].map(i=>'cabAf'+i),'cabAr','mA','cabB',...[0,1,2,3,4,5].map(i=>'cabBf'+i),'cabBr','mB'],
+  anim(t,c){c.move('cabA',0,0,-19);c.move('mA',0,0,-19);c.move('cabB',0,0,19);c.move('mB',0,0,19);},
+  labels:[{at:[10,3,-33],text:'첫 번째 케이블',tone:'act',off:[0,-30]},{at:[10,3,33],text:'두 번째 케이블',tone:'act',off:[0,34]}],
+  quiz:{q:'두 번째 케이블에서 + 무늬 선은 몇 번이고, 어떤 색 점퍼와 이을까요?',a:'**6번(모터+)**이고 **주황**이에요. 첫 번째 케이블의 + 무늬는 4번(B 신호)이라 초록이에요. 이 둘을 바꾸면 모터 전기가 ESP32로 들어갈 수 있어요.'}},
+ {title:'커넥터에서 13cm 되는 곳을 싹둑',do:['케이블은 **모터에 꽂은 채로** 책상에 평평하게 펴요.','자의 **0**을 흰 커넥터 끝에 맞추고 **13cm**에 펜으로 선을 그어요.','리드 커터로 6가닥을 **직각으로 한 번에** 잘라요. 한 번에 안 되면 2~3가닥씩 나눠 잘라요.','두 번째 케이블도 똑같이 잘라요.'],
+  why:'여기에 점퍼 반쪽(약 10cm)이 붙으면 23cm쯤 돼요. ESP32까지 가고도 남아서, 잘못 납땜해도 끝을 잘라 내고 다시 할 수 있어요.',
+  warn:'**모터에 꽂힌 쪽이 13cm**로 남아야 해요. 반대쪽을 길게 남기지 않게 자르기 전에 한 번 더 봐요. 잘린 선은 날카로우니 손가락을 날에서 떼요.',
+  check:'모터마다 13cm 선이 달려 있어요. 흰 플러그가 달린 **남은 조각 2개**는 예비라서 버리지 않아요.',
+  cam:[8,116,86,8,0,14],show:['deskR','cabA',...[0,1,2,3,4,5].map(i=>'cabAf'+i),'cabAr','mA','ruler','cutline','cut','cutA','cutB'],
+  anim(t,c){const e=c.ease,k=c.loop(t,7),inn=e(k,.6,1.8)-e(k,3.5,4.6),g=c.P('cut');g.rotation.set(-.35,-PI/2,0);g.scale.set(1.6,1.6,1.6);g.position.set(42,2.5+26*(1-inn),-5+50*(1-inn));jaws(c,.3*(1-e(k,2,2.5)+e(k,2.9,3.4)));c.move('cabAr',11*(e(k,2.6,3.4)-e(k,6.1,6.9)),0,0);},
+  labels:[{at:[3,1,24],text:'모터 쪽 13cm',tone:'ok',off:[-30,46]},{at:[42,3,-13],text:'여기를 잘라요',tone:'act',off:[0,-56]},{at:[56,3,-11],text:'예비로 보관',off:[36,-30]}]},
+ {title:'끝에서 3cm까지 여섯 가닥 떼어 놓기',do:['자른 끝의 **가운데(3번과 4번 사이)**를 손톱이나 커터 끝으로 살짝 벌려요.','양쪽을 잡고 **3cm쯤까지** 천천히 찢어요. 붙어 있는 선이라 손으로 떨어져요.','셋으로 나뉜 것도 한 가닥씩 떼어요.','떼어 낸 뒤 무늬를 다시 보고 1번부터 6번까지 **순서대로 펴 놓아요.**'],
+  why:'한 가닥씩 떨어져 있어야 튜브를 끼우고 인두를 댈 수 있어요. 3cm보다 길게 찢으면 나중에 선이 엉켜요.',
+  warn:'커터 끝으로 깊게 누르면 선의 겉껍질이 베여요. **구리가 보이면** 그 앞에서 잘라 내고 다시 해요.',
+  check:'모터 쪽은 한 덩어리로 붙어 있고, 끝 3cm만 여섯 가닥으로 벌어져 있어요. 옆면에 구리가 보이는 선이 없어요.',
+  cam:[12,82,60,12,0,8],show:['deskR','cabA',...[0,1,2,3,4,5].map(i=>'cabAf'+i),'mA','dimF'],
+  anim(t,c){const e=c.ease,k=c.loop(t,7);for(let i=0;i<6;i++){const a=e(k,.5,1.8)-e(k,6,6.8),b=e(k,2,3.4)-e(k,6,6.8);c.P('cabAf'+i).rotation.y=(i<3?.16:-.16)*a-((i%3)-1)*.2*b;}},
+  labels:[{at:[33,1,23],text:'3cm',tone:'act',off:[50,16]},{at:[-6,3,-11],text:'여기는 붙은 채로',tone:'ok',off:[-20,-44]}]},
  {title:'점퍼선 6가닥을 반으로 자르기',do:['**F-F 점퍼선**을 꺼내요. 양쪽 끝이 모두 구멍(암 단자)인 선이에요.','갈색, 빨강, 노랑, 초록, 검정, 주황을 **1가닥씩** 골라요.','6가닥 모두 **가운데**를 잘라요.','같은 색 반쪽을 하나는 왼쪽 모터, 하나는 오른쪽 모터에 써요.'],
   warn:'잘린 조각이 튈 수 있어요. 다른 손으로 가리고 잘라요.',
   why:'두 모터에 같은 번호, 같은 색을 쓰면 배선할 때 헷갈리지 않아요.',
