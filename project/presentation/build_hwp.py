@@ -511,6 +511,16 @@ def build_jisan(x: Hwpx, text, info):
         (26, 2): "%s          (서명)" % G("대표학생"), (26, 8): "%s          (서명)" % G("지도교수"),
     }.items():
         set_cell(x, main, r, c, v, red)
+    sign = x.photos and Path(x.photos).parent / str(info.get("대표학생서명") or "-")          # 본인이 준 서명 그림(submit/에만 있음). 교수님 칸에는 넣지 않는다
+    if sign and sign.is_file():
+        set_cell(x, main, 26, 2, "%s   (서명) " % G("대표학생"), red)
+        tc = next(t for t in main.iterfind("hp:tr/hp:tc", NS) if (t.find("hp:cellAddr", NS).get("rowAddr"), t.find("hp:cellAddr", NS).get("colAddr")) == ("26", "2"))
+        p = tc.find("hp:subList/hp:p", NS)
+        last = p.findall("hp:run", NS)[-1]
+        rr = etree.Element(HP + "run", charPrIDRef=last.get("charPrIDRef"))
+        rr.append(x.pic(sign, 11, 6)[0])
+        etree.SubElement(rr, HP + "t")
+        last.addnext(rr)
     set_cell(x, main, 5, 3, "■ 논문 및 보고서         ■ 시제품         □ 기타(            )")
     cell_char = lambda r, c: next(tc for tc in main.iterfind("hp:tr/hp:tc", NS) if (int(tc.find("hp:cellAddr", NS).get("rowAddr")), int(tc.find("hp:cellAddr", NS).get("colAddr"))) == (r, c)
                                   ).find("hp:subList/hp:p/hp:run", NS).get("charPrIDRef")
