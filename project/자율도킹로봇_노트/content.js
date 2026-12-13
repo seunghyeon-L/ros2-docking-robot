@@ -416,7 +416,7 @@ ESP32 3.3V → TB6612 VCC, 엔코더, IMU, 도킹 접점</code></pre>
 <p>1:90 감속, 6V(권장 5~13V), 무부하 80mA, 정격 390mA, 실속 1.2A, 2.4kg·cm, 175rpm, 엔코더 전원 3.3~5V.<br>
 PH2.0 6핀: 1 모터−, 2 엔코더 VCC, 3 A상, 4 B상, 5 엔코더 GND, 6 모터+.<br>
 축 5.40mm, D컷 3.70mm, 고정 구멍 간격 17.54mm. 케이블은 양쪽 PH2.0이라 한쪽을 잘라 F 점퍼 반쪽에 납땜.</p>
-<div class="warn"><span class="label">⚠️ 미확인</span>엔코더 분해능: 받으면 바퀴를 손으로 10바퀴 돌리며 펄스를 세어 직접 잰다. 프레임 바퀴 장착도 판매처가 확인하지 못했다.</div></div></details>
+<div class="ok"><span class="label">12/13 확인</span>엔코더 분해능은 손으로 10바퀴를 돌려 한 바퀴 4729카운트로 쟀다. 판매처가 확인하지 못했던 바퀴 장착도 12/12에 실물로 끝났다.</div></div></details>
 <details class="told"><summary>ESP32 · 터미널 쉴드</summary><div class="tbody">
 <p>ESP32 DevKitC WROOM-32D V4, CP2102, 마이크로 5핀, 핀헤더 납땜 출고. 쉴드 CMODULE-47은 38핀(19×2)으로 바로 결합, 핀마다 G·V·S, V 전압은 점퍼로 3.3V/5V 선택.</p></div></details>
 <details class="told"><summary>RPLIDAR C1</summary><div class="tbody">
@@ -612,7 +612,7 @@ PAGES.push({
 <div class="scroller"><table>
 <thead><tr><th>상품</th><th>답변</th><th>반영</th></tr></thead>
 <tbody>
-<tr><td><b>엔코더 모터</b></td><td>케이블 양쪽 PH2.0 6핀, 축 5.40mm, D컷 3.70mm, 구멍 간격 17.54mm. 분해능·바퀴 장착 미확인</td><td>한쪽 잘라 납땜, 분해능 직접 측정</td></tr>
+<tr><td><b>엔코더 모터</b></td><td>케이블 양쪽 PH2.0 6핀, 축 5.40mm, D컷 3.70mm, 구멍 간격 17.54mm. 분해능 4729카운트/바퀴(12/13 실측), 바퀴 장착됨(12/12)</td><td>한쪽 잘라 납땜(끝)</td></tr>
 <tr><td><b>RPLIDAR C1</b></td><td>USB 어댑터·USB-A 케이블 포함, M2.5, 간격 43mm, 4mm 넘게 넣으면 파손</td><td>양면테이프 고정</td></tr>
 <tr><td><b>USB-C 터미널 케이블</b></td><td>Pi 5 전원용 비권장 (1~2A급, 26~28AWG, CC 처리 없음)</td><td>DFR0884 + USB-A to C로 교체</td></tr>
 <tr><td><b>배터리팩</b></td><td>충전·출력 공통선, 3mm 실리콘선, 제주 +3,300원, 1주 내 발송. 극성은 답 없음</td><td>DC 암잭 병렬, 극성 직접 측정</td></tr>
