@@ -22,6 +22,7 @@ SCAN_YAW=            # scan_check로 정한 라이다 방향 [라디안], 소수
 SCAN_FLIP=           # true 또는 false
 CONTACT_OFFSET=0.12  # 바퀴축 가운데 ~ 접점 블록 끝 [m], 실측 전 가정값
 LASER_Z=0.12         # 바닥 ~ 라이다 창 가운데 [m], 실측 전 가정값
+LASER_X=0.0          # 바퀴축 ~ 라이다 가운데 [m], 라이다가 앞이면 +, 뒤면 -
 MASK_DEG=            # 차체가 라이다를 가리는 방향이 있으면. 예: "150,180; -180,-150"
 ENV
 fi

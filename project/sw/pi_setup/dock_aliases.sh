@@ -4,7 +4,7 @@ unalias stop estop unlock lidar agent motor bringup fuzzy policy teleop status l
 DOCK_ENV="$HOME/dock_params.env"
 
 _dock_args(){   # 모든 launch에 같이 주는 실측값. 라이다 방향을 아직 안 정했으면 멈춤
-  local SCAN_YAW="" SCAN_FLIP="" CONTACT_OFFSET="" MASK_DEG="" LASER_Z=""
+  local SCAN_YAW="" SCAN_FLIP="" CONTACT_OFFSET="" MASK_DEG="" LASER_Z="" LASER_X=""
   [ -f "$DOCK_ENV" ] && . "$DOCK_ENV"
   if [ -z "$SCAN_YAW" ] || [ -z "$SCAN_FLIP" ]; then
     echo "라이다 방향이 아직 안 정해졌습니다. 'scancheck'로 정한 뒤 'nano ~/dock_params.env'에 SCAN_YAW, SCAN_FLIP을 적으세요." >&2
@@ -14,7 +14,7 @@ _dock_args(){   # 모든 launch에 같이 주는 실측값. 라이다 방향을 
   if ! [[ "$SCAN_YAW" =~ ^-?[0-9]+\.[0-9]+$ ]] || ! [[ "$SCAN_FLIP" =~ ^(true|false)$ ]]; then
     echo "~/dock_params.env 값이 이상합니다: SCAN_YAW='$SCAN_YAW' (예: 3.1416), SCAN_FLIP='$SCAN_FLIP' (true/false)" >&2; return 1
   fi
-  DOCK_ARGS=("scan_yaw_offset:=$SCAN_YAW" "scan_flip:=$SCAN_FLIP" "contact_offset:=${CONTACT_OFFSET:-0.12}" "laser_z:=${LASER_Z:-0.12}")
+  DOCK_ARGS=("scan_yaw_offset:=$SCAN_YAW" "scan_flip:=$SCAN_FLIP" "contact_offset:=${CONTACT_OFFSET:-0.12}" "laser_z:=${LASER_Z:-0.12}" "laser_x:=${LASER_X:-0.0}")
   [ -n "$MASK_DEG" ] && DOCK_ARGS+=("mask_deg:=$MASK_DEG")
   return 0
 }
