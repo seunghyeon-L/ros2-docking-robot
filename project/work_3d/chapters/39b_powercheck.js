@@ -3,16 +3,19 @@
 const PI=Math.PI,H=47,D=4.2,M=.9,lay=GUIDE.chapters.find(c=>c.id==='layout');
 const geo=(c,n,pts,r=.8)=>{const m=c.P(n);m.geometry.dispose();m.geometry=new c.T.TubeGeometry(new c.T.CatmullRomCurve3(pts.map(p=>Array.isArray(p)?new c.T.Vector3(...p):p),false,'catmullrom',.5),44,r,8);};
 const probe=(c,n,p,rot,end)=>{const V=c.T.Vector3,g=c.P(n);g.position.set(...p);g.rotation.set(...rot);g.updateMatrix();geo(c,n+'w',[new V(0,44,0).applyMatrix4(g.matrix),new V(0,54,0).applyMatrix4(g.matrix),...end]);};
-const BODY=['plate','und','xl','dfr','lev','sw','rock','jack','fuse'],WI=['f1','f2','jp','s1','s2','xp','dp','jm','dm','lk','xm'],MT=['meter','slide','dial','prR','prB','prRw','prBw'];
+const BODY=['plate','und','xl','dfr','lev','sw','rock','jack','fuse'],WI=['f1','f2','jp','s1','s2','xp','dp','jm','dm','lk','xm'],MT=['meter','slide','dial','prR','prB','prRw','prBw','mO'],MV=[...MT.slice(0,-1),'mV'];
+/* 전압 재기: 슬라이드 V⎓, 다이얼 20 */
+const volt=c=>{c.move('slide',-12.8,0,0);c.P('dial').rotation.y=-PI/2;};
+const RE=[[-34,104,-6],[-8,78,-4],[2,H+10,8]],BE=[[-158,74,30],[-120,H+6,72],[-60,H+4,84],[-6,H+8,64]];
 /* 재는 점: [빨간 침, 검은 침, 화면, 이름, 진하게 보일 선, 스위치 켬] */
 const PT=c=>({L0:c.hole('L0',1),L1:c.hole('L1',2),L2:c.hole('L2',2),L3:c.hole('L3',1),L4:c.hole('L4',0),Jp:[-106.5,H+29.6,20],Jm:[-106.5,H+29.6,14],Xp:[-63,H+15.2,-6.3],Xm:[-63,H+15.2,-11.7]});
 const A=[['L0','L1','l0','① L0–L1: 0 근처',['f1','f2']],['L2','L1','l1','② 스위치 O: "1"',['s1','s2']],['L2','L1','l0','③ 스위치 I: 0 근처',['s1','s2'],1],['L4','L3','l0','④ L3–L4: 0 근처',['lk']],['Jp','L1','l0','⑤ ⊕ 나사–L1: 0 근처',['jp']],['Jm','L3','l0','⑥ ⊖ 나사–L3: 0 근처',['jm']],['Xp','L2','l0','⑦ 아래 나사–L2: 0 근처',['xp']],['Xm','L4','l0','⑧ 위 나사–L4: 0 근처',['xm']]];
 const Z=[['L3','L1','l1','⑨ L1–L3: 0 근처가 아님',['f2','jp','s1','jm','dm','lk']],['L3','L2','la','⑩ L2–L3: 0 근처가 아님',['s2','xp','dp','jm','dm','lk']]];
 const run=(list)=>(t,c)=>{const n=list.length,u=c.loop(t,n*D),i=Math.floor(u/D),e=c.ease(u-i*D,0,M),P=PT(c),a=list[(i+n-1)%n],w=list[i],h=16*Math.sin(PI*e),f=j=>P[a[j]].map((v,k)=>c.lerp(v,P[w[j]][k],e)+(k===1?h:0)),on=u-i*D>M+.1;
   c.P('rock').rotation.y=w[5]?.2:-.2;WI.forEach(k=>c.fade(k,w[4].includes(k)?1:.12));['l0','l1','la'].forEach(k=>c.show(k,on&&k===w[2]));
-  probe(c,'prR',f(0),[.5,0,-.62],[[-34,104,-6],[-8,78,-4],[2,H+10,8]]);probe(c,'prB',f(1),[.25,0,.55],[[-158,74,30],[-120,H+6,72],[-60,H+4,84],[-6,H+8,64]]);};
+  probe(c,'prR',f(0),[.5,0,-.62],RE);probe(c,'prB',f(1),[.25,0,.55],BE);};
 const tags=list=>list.map((w,q)=>({at:[12,H+14,18],text:w[3],tone:w[2]==='l0'?'ok':'act',off:[0,-58],when:t=>{const u=t%(list.length*D);return Math.floor(u/D)===q&&u-q*D>M+.1;}}));
-GUIDE.add({id:'powercheck',title:'전원 선 재기 (배터리 잇기 전)',guide:'README 4장',
+GUIDE.add({id:'powercheck',title:'전원 선 재고 배터리 잇기',guide:'README 4장',
 cam:[-124,252,164,-54,48,10],
 base:[...BODY,...WI,...MT],
 build(c){
@@ -20,8 +23,13 @@ build(c){
   /* 멀티미터 SMG M300 (모양은 단순화) */
   const me=c.group('meter',[14,H+2,38],{rot:[0,-.42,0]});me.scale.setScalar(1.3);c.box(32,7,44,0x343a40,[0,3.5,0],{parent:me});c.box(26,.3,11,0xc3cdb4,[0,7.1,-14],{parent:me});
   for(const [n,s,w,x] of [['l1','1',6,-9],['l0','0.003',18,2],['la','?',6,3]])c.text(s,w,8.8,[x,7.4,-14],{parent:me,name:n,color:'#14181b'});
-  c.box(27,.3,3.4,0x14181b,[0,7.1,-2],{parent:me});['V~','V=','A=','Ω'].forEach((s,i)=>c.text(s,5,3.6,[-9.6+i*6.4,7.2,-6.4],{parent:me,color:s==='Ω'?'#ffd166':'#dfe5e9'}));c.box(4,1.6,3,0xffd166,[9.6,7.7,-2],{parent:me,name:'slide'});
-  [['2',45],['20',90],['200',135],['500',180],['OFF',-90]].forEach(([s,a])=>{const r=a*PI/180;c.text(s,5,3.6,[Math.sin(r)*10.4,7.2,10.5-Math.cos(r)*9.4],{parent:me,color:s==='2'?'#ffd166':'#dfe5e9'});});
+  c.box(27,.3,3.4,0x14181b,[0,7.1,-2],{parent:me});['V~','V=','A=','Ω'].forEach((s,i)=>c.text(s,5,3.6,[-9.6+i*6.4,7.2,-6.4],{parent:me,color:'#aab3ba'}));c.box(4,1.6,3,0xffd166,[9.6,7.7,-2],{parent:me,name:'slide'});
+  [['2',45],['20',90],['200',135],['500',180],['OFF',-90]].forEach(([s,a])=>{const r=a*PI/180;c.text(s,5,3.6,[Math.sin(r)*10.4,7.2,10.5-Math.cos(r)*9.4],{parent:me,color:'#aab3ba'});});
+  const hl=(n,l)=>{const g=c.group(n,[0,.25,0],{parent:me});l.forEach(([s,x,z])=>c.text(s,5,3.6,[x,7.2,z],{parent:g,color:'#ffd166',bg:'#343a40'}));};hl('mO',[['Ω',9.6,-6.4],['2',7.35,3.85]]);hl('mV',[['V=',-3.2,-6.4],['20',10.4,10.5]]);
+  for(const [n,s] of [['v126','12.60'],['vb','12.5'],['v6','5.97']])c.text(s,20,8.8,[1,7.4,-14],{parent:me,name:n,color:'#14181b'});
+  /* 충전기 플러그: 끝이 원점, 몸통은 -x */
+  const cg=c.group('chg',[-140,H+24,17]);c.cyl(2.7,10,0xc9ced3,[4,0,0],{parent:cg,axis:'x',metal:.7});c.cyl(5.5,20,0x15181b,[-11,0,0],{parent:cg,axis:'x'});c.wire([[-21,0,0],[-34,-1,4],[-50,-12,20],[-70,-30,44]],2,0x15181b,{parent:cg});
+  c.wire([[-76.5,62,-42],[-82,78,-48],[-88,84,-58]],1.6,0xd5261f,{name:'bpT'});c.cyl(2.5,10,0xe8c52e,[-89.5,85,-61],{name:'bpT',rot:[PI/2.2,0,0],rough:.6});
   const di=c.group('dial',[0,7,10.5],{parent:me,rot:[0,-PI/4,0]});c.cyl(6.4,2.2,0x1b1f23,[0,1.1,0],{parent:di});c.box(1.3,.5,5.4,0xffd166,[0,2.4,-3.4],{parent:di});
   for(const [n,k] of [['prR',0xc8372d],['prB',0x23272b]]){const g=c.group(n);c.cyl(.3,6,0xd5dade,[0,3,0],{parent:g,r2:.9,metal:.8});c.cyl(.9,8,0xd5dade,[0,10,0],{parent:g,metal:.8});c.cyl(2.6,30,k,[0,29,0],{parent:g});c.cyl(3.6,1.6,k,[0,14.5,0],{parent:g});c.wire([[0,0,0],[0,1,0]],.8,k,{name:n+'w'});}
   /* 1장: 빈 구멍 크게 */
@@ -47,6 +55,32 @@ steps:[
   why:'여기가 0 근처면 배터리를 잇는 순간 +와 −가 바로 이어져 큰 전류가 흘러요. 퓨즈가 끊어지고, 선이 뜨거워질 수 있어요. ⑩은 두 전원 속 콘덴서가 차면서 숫자가 커질 수 있어요.',
   warn:'0 근처에 **계속 머물면** 여기서 멈추고 알려 주세요. 배터리도 충전기도 꽂지 않아요.',
   check:'둘 다 0 근처가 아니에요. 이제 충전기로 +와 −를 확인할 차례예요.',
-  anim:run(Z),labels:tags(Z)}
+  anim:run(Z),labels:tags(Z)},
+ {title:'충전기만 꽂아 +와 − 확인하기',do:['배터리 두 선은 **아직 감긴 채**로, 스위치는 **O**로 둬요.','멀티미터를 바꿔요. 슬라이드 **V⎓(직류 전압)**, 다이얼 **20**이에요. **A⎓가 아닌지** 꼭 봐요.','충전기를 콘센트에 꽂고, 플러그를 **충전 구멍**에 꽂아요.','빨간 침은 **L1**, 검은 침은 **L3**에 대요.','읽었으면 **충전기를 빼요.**'],
+  table:[['화면','뜻'],['**12.6 근처**','정상. +와 −가 맞아요'],['**−12.6** (앞에 −)','거꾸로 이어짐. **멈추고 알려 주세요**'],['0','선이 덜 물렸어요. ⑤와 ⑥을 다시 재요']],
+  why:'충전 구멍의 선을 다 뺐다가 새로 끼웠어요. 거꾸로면 충전할 때 배터리에 전기가 반대로 들어가서 불이 날 수 있어요. 배터리를 잇기 **전에** 확인해야 안전해요.',
+  warn:'침 두 개가 서로 닿지 않게 해요. 이때 L1과 L3에는 진짜 전기가 와 있어요.',
+  check:'**+12.6 근처**가 나왔고, 충전기를 뺐어요.',
+  show:[...BODY,'f2','jp','s1','jm','dm','lk',...MV,'v126','chg','bpT'],
+  anim(t,c){const k=c.loop(t,8),P=PT(c),p=c.ease(k,.4,1.6)-c.ease(k,6.4,7.2),a=c.ease(k,2,3)-c.ease(k,5.6,6.3);volt(c);c.move('chg',-34*(1-p),0,0);c.show('v126',a>.98);probe(c,'prR',[P.L1[0],P.L1[1]+26*(1-a),P.L1[2]],[.25,0,.55],[[-150,96,-6],[-70,110,10],[-10,80,0],[2,H+10,8]]);probe(c,'prB',[P.L3[0],P.L3[1]+26*(1-a),P.L3[2]],[.6,0,-.3],[[-70,92,60],[-40,66,76],[-6,H+8,62]]);},
+  labels:[{at:[-146,H+24,17],text:'충전기',tone:'act',off:[-10,56]},{at:[12,H+14,18],text:'+12.6 근처면 정상',tone:'ok',off:[0,-58],when:t=>t%8>3&&t%8<5.6}]},
+ {title:'배터리 잇기: 검정 먼저, 빨강 나중',do:['**충전기가 빠졌는지, 스위치가 O인지** 다시 봐요.','**검정** 테이프를 벗겨 **L3의 빈 구멍**에 꽂고 레버를 내려요. 당겨 봐요.','그다음 **빨강** 테이프를 벗겨 **L0의 빈 구멍**에 꽂아요. 당겨 봐요.','멀티미터 **V⎓ 20**으로 충전 구멍의 **⊕ 나사(빨간 침)**와 **⊖ 나사(검은 침)**를 재요.'],
+  table:[['값','뜻'],['**10.8~12.6V**','정상 (충전해 둬서 12.4~12.6V로 예상)'],['9V 아래','먼저 충전해요'],['0V','퓨즈나 덜 물린 선. 배터리 빨강부터 빼고 찾아요'],['앞에 **−**','거꾸로예요. **빨강을 바로 빼요**']],
+  why:'빨강을 나중에 꽂으면, 꽂는 순간까지 전기가 안 흘러서 실수로 다른 곳에 닿아도 안전해요. 뺄 때는 반대로 **빨강부터** 빼요.',
+  warn:'두 맨 끝을 **동시에 벗기지 않아요.** 꽂을 때 작은 불꽃이 튀거나, 선이 뜨거워지거나, 연기가 보이면 바로 빨강을 빼요.',
+  check:'10.8~12.6V가 나왔어요. 값을 적어 둬요.',
+  show:[...BODY,'bat',...WI,'bm','bp','bpT',...MV,'vb'],
+  anim(t,c){const k=c.loop(t,10),P=PT(c),x=c.ease(k,9.2,9.8),a=c.ease(k,.5,1.5)*(1-x),b=c.ease(k,2.8,3.8)*(1-x),m=c.ease(k,5,6)-c.ease(k,8.2,9);volt(c);c.move('bm',0,26*(1-a),0);c.show('bp',b>.02);c.show('bpT',b<=.02);c.move('bp',0,26*(1-b),0);c.show('vb',m>.98);WI.forEach(n=>c.fade(n,.35));
+    probe(c,'prR',[P.Jp[0],P.Jp[1]+30*(1-m),P.Jp[2]],[.6,0,-.45],RE.map(([X,Y,Z])=>[X,Y,Z+6]));probe(c,'prB',[P.Jm[0],P.Jm[1]+30*(1-m),P.Jm[2]],[-.1,0,.6],BE);},
+  labels:[{at:[-104,H+24,-11],text:'① 검정 → L3',tone:'act',off:[84,-46],when:t=>t%10>.6&&t%10<9},{at:[-104,H+24,-52],text:'② 빨강 → L0',tone:'act',off:[30,-60],when:t=>t%10>2.9&&t%10<9}]},
+ {title:'스위치를 켜고 6V 확인',do:['켜기 전에 봐요. TB6612의 **굵은 선 두 끝이 테이프에** 감겨 있고, XL4016의 **OUT 나사는 비어** 있어야 해요.','스위치를 **I(켬)**로 눌러요.','XL4016의 **OUT 아래 나사**에 빨간 침, **위 나사**에 검은 침을 대요.','읽은 다음 바로 **O(끔)**로 눌러요.','점퍼선을 꽂는 동안은 안전하게 **배터리 빨강을 L0에서 빼서** 다시 감아 둬요.'],
+  table:[['XL4016 OUT','뜻'],['**5.8~6.2V**','정상 (12/10에 5.97V로 맞춤)'],['10V 넘음','파란 나사(Radj)가 돌아감. **모터 드라이버를 잇지 않아요**'],['0V','스위치, L2, L4를 다시 봐요']],
+  why:'모터는 6V용이에요. 여기에 배터리 전압이 그대로 나오면 모터가 망가져요. 그래서 모터 드라이버를 잇기 전에 꼭 재요.',
+  warn:'IN 나사에는 배터리 전압(약 12V)이 있어요. 침이 **IN과 OUT에 걸치거나** 위아래 나사에 같이 닿지 않게 해요.',
+  check:'**5.8~6.2V**가 나왔고, 스위치는 O, 배터리 빨강은 감겨 있어요. 이제 점퍼선 차례예요.',
+  cam:[-84,252,170,-34,48,10],show:[...BODY,'bat',...WI,'bm','bp','tb','thick',...MV,'v6'],
+  anim(t,c){const k=c.loop(t,8),on=k>1&&k<6.6,m=c.ease(k,1.8,2.8)-c.ease(k,5.4,6.2);volt(c);c.P('rock').rotation.y=on?.2:-.2;c.show('v6',m>.98);WI.forEach(n=>c.fade(n,.35));probe(c,'prR',[-11,H+15.2+26*(1-m),-6.3],[.55,0,-.35],[[14,88,20],[18,70,10],[12,H+10,12]]);probe(c,'prB',[-11,H+15.2+26*(1-m),-11.7],[-.35,0,.35],[[-60,104,-46],[-30,96,-30],[-4,H+12,14]]);},
+  labels:[{at:[-137,H+24,34],text:'스위치 I',tone:'act',off:[-10,50],when:t=>t%8>1&&t%8<6.6},{at:[-11,H+15,-9],text:'OUT: 아래 +, 위 −',tone:'act',off:[40,-70]}],
+  quiz:{q:'스위치를 껐는데도 L1에 전압이 있어요. 고장인가요?',a:'아니에요. L1은 스위치 **앞**이라 배터리가 꽂혀 있으면 항상 전압이 있어요. 그래서 선을 만질 때는 스위치만 믿지 말고 **배터리 빨강을 빼요.**'}}
 ]});
 }
