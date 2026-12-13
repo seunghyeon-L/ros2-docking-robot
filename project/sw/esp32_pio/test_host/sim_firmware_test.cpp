@@ -440,8 +440,8 @@ int main() {
       if (t == 1250) rawCmd(NAN, 0.1);             // 버려져야 함
     });
     const Rec &m = recAt(lg, 1450);
-    row("d2", "/motor_test 큰 값(0.9, -0.9)은 ±0.3으로 자름, NaN은 버림",
-        fabsf(m.uL - 0.3f) < 1e-6f && fabsf(m.uR + 0.3f) < 1e-6f && !everFault(lg),
+    row("d2", "/motor_test 큰 값(0.9, -0.9)은 ±RAW_U_MAX(0.5)로 자름, NaN은 버림",
+        fabsf(m.uL - RAW_U_MAX) < 1e-6f && fabsf(m.uR + RAW_U_MAX) < 1e-6f && !everFault(lg),
         "u = %.3f/%.3f, fault %s", m.uL, m.uR, everFault(lg) ? "걸림" : "없음");
   }
   {

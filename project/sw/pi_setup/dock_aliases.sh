@@ -28,24 +28,25 @@ estop(){  timeout 15 ros2 topic pub -t 3 /dock_stop std_msgs/msg/Bool "{data: tr
 unlock(){ _dock_enable false; timeout 15 ros2 topic pub -t 3 /dock_stop std_msgs/msg/Bool "{data: false}"; }   # 자동을 끈 뒤에 풂(안 끄면 푸는 순간 출발함)
 
 # ---- 켜기
+_esp_wake(){ pgrep -x micro_ros_agent >/dev/null || [ ! -e "${1:-/dev/esp32}" ] || python3 "$HOME/deploy/pi_setup/esp32_reset.py" "${1:-/dev/esp32}"; }   # 에이전트가 없을 때만
 lidar(){      ros2 launch rplidar_ros rplidar_c1_launch.py serial_port:=/dev/rplidar; }           # 라이다만
 # ESP32만. 이름(/dev/esp32)을 아직 안 정했으면, 시리얼 장치가 하나뿐일 때만 그것을 씀(라이다 USB는 뽑은 채).
-# 12/13 처음 꽂은 직후 한 번 안 붙었고(원인 미확인) ESP32를 다시 시작하니 붙음 -> 20초 안에 session established가 안 나오면 EN 버튼
+# 전기를 새로 넣은 뒤 첫 연결이 안 되는 일이 있어, 켜기 전에 ESP32를 한 번 다시 시작시킴(esp32_reset.py). 그래도 안 붙으면 EN 버튼
 agent(){
   local dev=/dev/esp32 p=(/dev/ttyUSB*)
   if [ ! -e "$dev" ]; then
     [ ${#p[@]} = 1 ] && [ -e "${p[0]}" ] || { echo "ESP32를 못 찾거나 장치가 여러 개입니다: ${p[*]}. ESP32 보드의 USB 구멍에 꽂았는지(쉴드 구멍 아님) 보거나 make_udev_rules.sh로 이름을 정하세요." >&2; return 1; }
     dev="${p[0]}"; echo "/dev/esp32가 없어 $dev 를 씁니다."
   fi
-  ros2 run micro_ros_agent micro_ros_agent serial --dev "$dev" -b 921600; }
+  _esp_wake "$dev"; ros2 run micro_ros_agent micro_ros_agent serial --dev "$dev" -b 921600; }
 motor(){      ros2 run dock_robot motor_check "$@"; }   # 첫 모터 시험: motor status, motor hand, motor spin left ...
 scancheck(){  ros2 run dock_robot scan_check --ros-args -p scan_flip:="${1:-false}" -p scan_yaw_offset:="${2:-0.0}"; }
-bringup(){    _dock_args && ros2 launch dock_robot bringup.launch.py "${DOCK_ARGS[@]}" "$@"; }    # 컨트롤러 빼고 전부
-fuzzy(){      _dock_args && ros2 launch dock_robot fuzzy.launch.py "${DOCK_ARGS[@]}" "$@"; }      # 예: fuzzy speed_scale:=0.5
+bringup(){    _dock_args && _esp_wake; _dock_args && ros2 launch dock_robot bringup.launch.py "${DOCK_ARGS[@]}" "$@"; }    # 컨트롤러 빼고 전부
+fuzzy(){      _dock_args && _esp_wake; _dock_args && ros2 launch dock_robot fuzzy.launch.py "${DOCK_ARGS[@]}" "$@"; }      # 예: fuzzy speed_scale:=0.5
 policy(){     # 예: policy A speed_scale:=0.5   (A, C, C_real)
   local f="$HOME/policies/policy_$1.npz"; [ $# -gt 0 ] && shift
   [ -f "$f" ] || { echo "정책 파일이 없습니다: $f  (있는 것: $(ls "$HOME/policies" 2>/dev/null | tr '\n' ' '))" >&2; return 1; }
-  _dock_args && ros2 launch dock_robot policy.launch.py policy_path:="$f" "${DOCK_ARGS[@]}" "$@"; }
+  _dock_args && _esp_wake; _dock_args && ros2 launch dock_robot policy.launch.py policy_path:="$f" "${DOCK_ARGS[@]}" "$@"; }
 dockon(){     _dock_enable true; }                # 자동 도킹 켜기
 teleop(){     echo "켜질 때 'speed 0.10  turn 0.50'이 나와야 합니다. 0.5로 나오면 x를 16번, c를 7번 눌러 줄이세요."
   ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/cmd_vel_teleop -p speed:=0.1 -p turn:=0.5; }

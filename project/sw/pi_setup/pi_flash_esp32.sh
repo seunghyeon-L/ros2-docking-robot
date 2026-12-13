@@ -15,6 +15,6 @@ E=("$ET" --chip esp32 --port "$DEV" --baud 460800 --before default_reset --after
 if [ "$MODE" = verify ]; then "${E[@]}" verify_flash --flash_mode keep --flash_freq keep --flash_size keep 0x10000 "$BIN" | tail -3
 else "${E[@]}" write_flash -z --flash_mode keep --flash_freq keep --flash_size keep 0x10000 "$BIN" | grep -vE '^(Writing at|Connecting)' | tail -6; fi
 source /opt/ros/jazzy/setup.bash; source "$HOME/uros_ws/install/local_setup.bash"; source "$HOME/ros2_ws/install/local_setup.bash"; export ROS_DOMAIN_ID=17
-sleep 2; setsid nohup ros2 run micro_ros_agent micro_ros_agent serial --dev "$DEV" -b 921600 > "$HOME/agent_run.log" 2>&1 < /dev/null &
+sleep 1; python3 "$HOME/deploy/pi_setup/esp32_reset.py" "$DEV"; setsid nohup ros2 run micro_ros_agent micro_ros_agent serial --dev "$DEV" -b 921600 > "$HOME/agent_run.log" 2>&1 < /dev/null &
 for _ in $(seq 1 20); do sleep 1; grep -q 'session established' "$HOME/agent_run.log" && break; done
 ros2 run dock_robot motor_check status && echo FLASH_DONE

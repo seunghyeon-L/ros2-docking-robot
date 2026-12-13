@@ -6,7 +6,7 @@
   ros2 run dock_robot motor_check sweep left      0.10부터 올리며 돌기 시작하는 출력 찾기
   ros2 run dock_robot motor_check turns left      손으로 앞으로 10바퀴 돌린 뒤 한 바퀴 카운트(CPR) 계산
 
-/motor_test 만 보낸다(속도 제어 없이 정해진 힘, 펌웨어가 0.3에서 자름). 다른 프로그램이 /cmd_vel 이나 /motor_test 를
+/motor_test 만 보낸다(속도 제어 없이 정해진 힘, 펌웨어가 0.5에서 자름). 다른 프로그램이 /cmd_vel 이나 /motor_test 를
 보내고 있거나, fault 가 걸려 있으면 돌리지 않는다. 이 프로그램이 죽으면 펌웨어가 0.2초 뒤 멈춘다.
 """
 import argparse
@@ -14,7 +14,7 @@ import sys
 import time
 
 SIDES = {'left': ('왼쪽', 1, 12), 'right': ('오른쪽', 2, 13)}   # 이름, /esp32_status 출력 칸, 카운트 칸
-MAX_POWER, MAX_SEC, MOVED = 0.30, 3.0, 20                      # MOVED: 이보다 적게 변하면 안 돈 것으로 봄(2520의 약 3도)
+MAX_POWER, MAX_SEC, MOVED = 0.50, 3.0, 20                      # MOVED: 이보다 적게 변하면 안 돈 것으로 봄(2520의 약 3도)
 RESET = {1: '전원·EN 버튼', 3: '소프트웨어', 4: '패닉', 5: '워치독', 6: '워치독', 7: '워치독', 9: '전압 강하'}
 
 
@@ -142,7 +142,7 @@ def run(a):
             print(f'{ko} {p:.2f}, {min(a.sec, MAX_SEC):.1f}초: 왼 {dl:+d} 오 {dr:+d}, 본 출력 {seen:.2f}, 멈춘 뒤 더 간 카운트 {coast}')
             print(('[됨] ' if ok else '[확인] ') + why)
         else:
-            for i in range(2, 7):
+            for i in range(2, 11):
                 p = i * 0.05
                 dl, dr, _, _ = b.drive(a.side, p, 1.0)
                 print(f'  {p:.2f}: 왼 {dl:+d} 오 {dr:+d}', flush=True)
@@ -150,7 +150,7 @@ def run(a):
                     print(f'{ko}: {p:.2f}에서 돌기 시작. ' + judge_spin(a.side, dl, dr)[1])
                     break
             else:
-                print(f'{ko}: 0.30에서도 카운트가 안 변함. 모터 전원(스위치, VM)과 선을 봅니다.')
+                print(f'{ko}: 0.50에서도 카운트가 안 변함. 모터 전원(스위치, VM)과 선을 봅니다.')
     if b.d[15]:
         print('주의: fault가 걸렸습니다. 스위치 끄고 EN 버튼.')
     b.node.destroy_node()

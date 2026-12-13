@@ -95,7 +95,7 @@ constexpr int R_DIR = +1, R_ENC = -1;   // 12/13 손으로 앞으로 돌리니 �
 constexpr float RUN_U = 0.6f;         // 출력 |u|가 이보다 크고
 const float RUN_V = 0.02f;        // 그 출력 방향으로 잰 바퀴 속도가 이보다 작은 채로 [m/s]
 const int   RUN_N = 50;           // 이 주기 수(10ms × 50 = 0.5초)를 넘기면 fault (리셋 전까지 정지)
-constexpr float RAW_U_MAX = 0.3f; // /motor_test 출력 한계. RUN_U보다 작아서 폭주 감지에 안 걸림
+constexpr float RAW_U_MAX = 0.5f; // /motor_test 출력 한계(12/13: 0.3으로는 두 바퀴 다 안 돌아 0.5로). RUN_U보다 작아서 폭주 감지에 안 걸림
 const float ZERO_CMD = 1e-3f;     // 0 명령: /cmd_vel의 |v|·|w|(또는 /motor_test의 두 출력)가 둘 다 이보다 작으면 정지 경로로 (12/12)
 // 상수를 잘못 고치면 빌드가 멈추게 (12/12 리뷰)
 static_assert(RUN_U < 1.0f && RAW_U_MAX < RUN_U, "RUN_U < 1 이고 RAW_U_MAX < RUN_U 여야 함 (/motor_test가 폭주 감지에 안 걸리게)");
