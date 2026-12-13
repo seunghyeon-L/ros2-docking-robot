@@ -1,6 +1,6 @@
 # Pi용 짧은 명령 모음 (pi_deploy_remote.sh가 ~/.bashrc에 "source ~/deploy/pi_setup/dock_aliases.sh"를 한 번 넣음)
 # 로봇마다 다른 값은 ~/dock_params.env 한 곳에만 적음 -> 모든 launch가 같은 값을 씀.
-unalias stop estop unlock lidar agent motor bringup fuzzy policy teleop status live power practice dockon scancheck 2>/dev/null   # 같은 이름의 alias가 있으면 아래 함수 정의가 문법 오류가 남
+unalias stop estop unlock lidar agent motor drive bringup fuzzy policy teleop status live power practice dockon scancheck 2>/dev/null   # 같은 이름의 alias가 있으면 아래 함수 정의가 문법 오류가 남
 DOCK_ENV="$HOME/dock_params.env"
 
 _dock_args(){   # 모든 launch에 같이 주는 실측값. 라이다 방향을 아직 안 정했으면 멈춤
@@ -40,6 +40,7 @@ agent(){
   fi
   _esp_wake "$dev"; ros2 run micro_ros_agent micro_ros_agent serial --dev "$dev" -b 921600; }
 motor(){      ros2 run dock_robot motor_check "$@"; }   # 첫 모터 시험: motor status, motor hand, motor spin left ...
+drive(){      ros2 run dock_robot drive "$@"; }   # 방향키로 몰기(누르는 동안만). 자동 도킹과 같이 쓰지 않음
 scancheck(){  ros2 run dock_robot scan_check --ros-args -p scan_flip:="${1:-false}" -p scan_yaw_offset:="${2:-0.0}"; }
 bringup(){    _dock_args && _esp_wake; _dock_args && ros2 launch dock_robot bringup.launch.py "${DOCK_ARGS[@]}" "$@"; }    # 컨트롤러 빼고 전부
 fuzzy(){      _dock_args && _esp_wake; _dock_args && ros2 launch dock_robot fuzzy.launch.py "${DOCK_ARGS[@]}" "$@"; }      # 예: fuzzy speed_scale:=0.5

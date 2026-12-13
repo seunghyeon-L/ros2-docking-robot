@@ -70,8 +70,8 @@ const int BATT_PIN = 34;          // 배터리 분압 가운데 점 (ADC1, 입�
 
 // ---------------- 상수 ----------------
 const uint32_t SERIAL_BAUD = 921600;  // micro-ROS 통로. 115200은 /odom 50Hz에 모자람(계산, README F-2)
-const float WHEEL_R = 0.0325f;    // 바퀴 반지름 [m] (12/12 실측: 지름 65mm)
-const float TRACK = 0.125f;       // 바퀴 간격 [m] (12/12 실측 125mm, 바퀴가 흔들려 손으로 잡고 잼 → ±수 mm, 제자리 회전으로 보정 예정)
+const float WHEEL_R = 0.0331f;    // 바퀴 반지름 [m]. 자로는 32.5mm, 12/13 1m 주행(odom 100.5cm, 줄자 약 102.5cm)에 맞춰 +2%
+const float TRACK = 0.1307f;      // 바퀴 간격 [m]. 자로는 125mm, 12/13 제자리 회전(odom ±355도, 라이다 +345.9/-345.5도)에 맞춤
 const int   CPR = 4729;           // 바퀴 1바퀴 카운트. 12/13 실측: 손으로 10바퀴, 왼 47379 · 오른 47193 → 평균 (13펄스×4×90 = 4680과 1% 차이)
 const float M_PER_COUNT = 2.0f * PI * WHEEL_R / CPR;
 const float V_FULL = 0.58f;       // 100% 출력 정속 [m/s] (시뮬레이션)

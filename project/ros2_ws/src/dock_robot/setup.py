@@ -35,6 +35,7 @@ setup(
             'make_random_policy = dock_robot.mlp_policy:main',
             'trial_runner = dock_robot.trial_runner:main',
             'motor_check = dock_robot.motor_check:main',
+            'drive = dock_robot.drive_keys:main',
         ],
     },
 )
