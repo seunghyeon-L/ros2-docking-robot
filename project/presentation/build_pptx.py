@@ -872,6 +872,21 @@ def photo_slide(prs, header_src, title_src):
 """)
 
 
+# ================================================================ 시연 영상 (51초, submit/에만 있음)
+def video_slide(prs, header_src, title_src):
+    """영상 파일이 있을 때만 넣는다. 만드는 법: make_video.py --config submit/영상_원본/발표용.json --no-sim --no-title"""
+    mv, poster = REPO / "submit/영상/발표용_영상_PPT용.mp4", REPO / "submit/영상/발표용_영상_첫화면.png"
+    if not (mv.is_file() and poster.is_file()):
+        return
+    s = new_appendix_slide(prs, header_src, title_src, "시연 영상: 실물 로봇이 충전대를 찾아가는 모습")
+    w, h = 10.2, 10.2 * 9 / 16
+    m = s.shapes.add_movie(str(mv), emu((13.333 - w) / 2), emu(1.12), emu(w), emu(h), poster_frame_image=str(poster), mime_type="video/mp4")
+    m.name = "시연 영상 (누르면 재생)"
+    add_box(s, (13.333 - w) / 2, 1.12 + h + 0.03, w, 0.34, [T("화면을 누르면 재생됩니다(51초, 소리 없음). 화면 아래에 배속을 적었습니다.", align="c", color=GRAY)],
+            lambda b: size_map(b), 12, 10, "영상 설명", name="영상 설명", marg=(0, 0.02, 0, 0))
+    set_notes(s, "영상 재생(51초)")
+
+
 # ================================================================ 실물 도킹 결과 (12/14, 9번)
 def real_slide(prs, header_src, title_src):
     """값은 project/experiments/real_1214/결과_실물도킹.md에서 옮김. 시뮬레이션 숫자를 섞지 않는다."""
@@ -901,14 +916,13 @@ def real_slide(prs, header_src, title_src):
     tx, tw = 8.05, 5.0
     _, _, th = add_table(s, tx, 1.2, [1.95, 0.52, 0.62, 0.55, 0.55, 0.81], rows, lambda b: size_map(b), 12, 10, 2.6, "실물 결과 표", name="실물 결과 표")
     paras = [
-        D(B("9번 모두 혼자 충전대 판까지 감."), " 시뮬레이션에서만 배운 정책도 실물에서 추가 학습 없이 판까지 감"),
-        D(B("접점은 2번만, 모두 마무리 동작 중에 닿음."), " 마무리 동작 = 판 앞에서 접점이 안 닿을 때 살살 밀었다 빼는, 따로 짠 동작(퍼지 처음 2번은 안 씀). 도킹 프로그램만으로 닿은 적은 없음"),
-        D("모방학습은 2번 모두 접점이 안 닿아 ", B("실패"), "로 기록"),
-        D("성공 1번: 자로 잰 옆 어긋남 1 cm. 다른 1번은 옆 2 cm로 기준 끝이고 41초로 30초도 넘겨 ", B("경계"), "로 따로 적음(각도·시간은 로봇이 계산한 값)"),
-        D("등지고 출발: 다른 물건을 충전대로 착각해 약 58 cm(로봇 계산) 갔다가 되돌아와 찾음"),
-        D(B("안 닿은 원인(추정): "), "비스듬히 닿아 두 줄 중 하나가 뜸(사진, 로봇 계산 약 12°), 동테이프 줄 사이 틈. 거의 똑바로 선 2번도 안 닿아 다 설명되지는 않음"),
-        D(B("추후 과제: "), "비스듬해도 두 줄이 다 눌리는 말랑한 접점, 닿기 직전 자세 바로잡기, 조건을 고정하고 횟수 늘리기"),
-        T("횟수가 적고 시험 중에 속도·접점·마무리 동작을 고쳤음 → 성공률(%)이나 두 방식의 우열은 말할 수 없음", role="small", color=GRAY, sb=5),
+        D(B("9번 모두 혼자 충전대 판까지 감."), " 시뮬레이션에서만 배운 정책도 포함"),
+        D(B("접점은 2번만 닿음."), " 모두 판 앞에서 살살 미는 마무리 동작 중이었고, 도킹 프로그램만으로 닿은 적은 없음"),
+        D("성공 1번(옆 1 cm), ", B("경계"), " 1번(옆 2 cm, 41초로 30초도 넘김)"),
+        D("모방학습 2번은 접점이 안 닿아 ", B("실패")),
+        D(B("원인(추정): "), "비스듬히 닿아 두 줄 중 하나가 뜸. 거의 똑바로 선 2번도 안 닿아 다 설명되지는 않음"),
+        D(B("추후 과제: "), "비스듬해도 두 줄이 눌리는 말랑한 접점, 조건을 고정하고 횟수 늘리기"),
+        T("옆 어긋남 2개만 자로 쟀고 각도·시간은 로봇 계산값. 횟수가 적고 중간에 고쳐서 성공률이나 우열은 말할 수 없음", role="small", color=GRAY, sb=5),
     ]
     add_box(s, tx, 1.2 + th + 0.12, tw, 7.35 - (1.2 + th + 0.12), paras, lambda b: size_map(b, small_delta=1.0), 14, 10.5, "실물 결과 설명", name="실물 결과 설명",
             marg=(0.02, 0.02, 0.02, 0.02))
@@ -1079,9 +1093,20 @@ def main():
         def __init__(self, el):
             self._element = el
     photo_slide(prs, _Wrap(header_copy), _Wrap(title_copy))
+    video_slide(prs, _Wrap(header_copy), _Wrap(title_copy))
     real_slide(prs, _Wrap(header_copy), _Wrap(title_copy))
     if not a.no_appendix:
         appendix(prs, _Wrap(header_copy), _Wrap(title_copy))
+
+    script = REPO / "submit" / "발표대본.md"          # 있으면 '## N장'의 글을 그 장의 발표자 메모 맨 위에 넣는다(저장소에 없음)
+    if script.is_file():
+        body = script.read_text(encoding="utf-8").split("\n# 예상 질문")[0]
+        slides = list(prs.slides)
+        for m in re.finditer(r"^## (\d+)장[^\n]*\n(.*?)(?=^## |^---|\Z)", body, re.S | re.M):
+            n = int(m[1]) - 1
+            if n < len(slides):
+                old = slides[n].notes_slide.notes_text_frame.text.strip()
+                set_notes(slides[n], m[2].replace("**", "").strip() + "\n\n――――― 참고(읽지 않아도 됨) ―――――\n" + old)
 
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
