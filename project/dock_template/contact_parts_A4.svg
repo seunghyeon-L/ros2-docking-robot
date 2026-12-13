@@ -101,14 +101,14 @@
 <text x="152.000" y="46.380" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">주황 = 동테이프 5mm,</text>
 <text x="152.000" y="49.570" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">A·B는 나란히, 사이 11mm</text>
 <text x="152.000" y="52.760" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">(서로 닿지 않게)</text>
-<polygon points="108.000,80.000 148.000,80.000 148.000,145.000 108.000,145.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.5" id="block_base_7" class="block_base"/>
+<polygon points="108.000,80.000 148.000,80.000 148.000,135.000 108.000,135.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.5" id="block_base_7" class="block_base"/>
 <text x="128.000" y="78.800" font-size="2.3" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(0,0,0)">앞 (여기에 앞면 판)</text>
 <polyline points="108.000,115.000 148.000,115.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" stroke-dasharray="1.2 0.8"/>
 <text x="128.000" y="98.500" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">층 조각 40×35</text>
 <text x="128.000" y="102.000" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">5장을 여기 쌓음</text>
 <text x="128.000" y="124.000" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">아래층 판 위에</text>
 <text x="128.000" y="127.500" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="middle" fill="rgb(115,115,115)">양면테이프</text>
-<text x="152.000" y="84.000" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">(1) 바닥 조각 40×65mm</text>
+<text x="152.000" y="84.000" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">(1) 바닥 조각 40×55mm</text>
 <text x="152.000" y="87.190" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">점선 = 범퍼 맨 앞에 맞추는 선</text>
 <text x="152.000" y="90.380" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">(점선~조각 앞 끝 35mm + 앞면 판</text>
 <text x="152.000" y="93.570" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">5mm = 범퍼 앞으로 40mm)</text>
@@ -119,7 +119,7 @@
 <text x="152.000" y="109.520" font-size="2.2" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">다르면 층 길이 = 40 - 두께</text>
 <text x="108.000" y="155.000" font-size="2.5" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)" font-weight="bold">(3) 옆에서 본 모습 (1:1, 오른쪽이 앞)</text>
 <polygon points="148.000,160.000 183.000,160.000 183.000,185.000 148.000,185.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.5"/>
-<polygon points="118.000,185.000 183.000,185.000 183.000,190.000 118.000,190.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.4"/>
+<polygon points="128.000,185.000 183.000,185.000 183.000,190.000 128.000,190.000" fill="none" stroke="rgb(0,0,0)" stroke-width="0.4"/>
 <polygon points="183.000,160.000 188.000,160.000 188.000,190.000 183.000,190.000" fill="rgb(237,237,237)" stroke="rgb(0,0,0)" stroke-width="0.5"/>
 <polygon points="108.000,190.000 148.000,190.000 148.000,193.000 108.000,193.000" fill="rgb(219,219,219)" stroke="rgb(0,0,0)" stroke-width="0.3"/>
 <text x="109.000" y="196.500" font-size="2.1" font-family="Malgun Gothic, 'Noto Sans KR', sans-serif" text-anchor="start" fill="rgb(0,0,0)">아래층 판 (앞 끝 = 범퍼 맨 앞)</text>
