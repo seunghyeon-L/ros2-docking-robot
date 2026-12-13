@@ -89,8 +89,8 @@ constexpr uint32_t CMD_TIMEOUT_MS = 200;  // 통신 워치독: 명령이 0.2초 
 //     뒤로 돎,   카운트 +  → dir = -1, enc = -1
 //     뒤로 돎,   카운트 -  → dir = -1, enc = +1
 //   고친 뒤 다시 돌려 보면 "앞으로 돎, 카운트 +"가 나와야 함.
-constexpr int L_DIR = +1, L_ENC = +1;
-constexpr int R_DIR = +1, R_ENC = -1;   // 12/13 손으로 앞으로 돌리니 오른쪽만 줄어듦 → enc -1 (dir은 /motor_test 전)
+constexpr int L_DIR = -1, L_ENC = +1;   // 12/13 /motor_test: +0.10에 카운트 - (손으로 앞 = + 이므로 뒤로 돎) → dir -1
+constexpr int R_DIR = +1, R_ENC = -1;   // 12/13 손으로 앞으로 돌리니 줄어듦 → enc -1. /motor_test +0.15에 앞으로 돎 → dir +1
 // 폭주·엔코더 빠짐 감지 (12/12, 리뷰 HIGH-3). 정한 값(계산·실측 아님)
 constexpr float RUN_U = 0.6f;         // 출력 |u|가 이보다 크고
 const float RUN_V = 0.02f;        // 그 출력 방향으로 잰 바퀴 속도가 이보다 작은 채로 [m/s]
