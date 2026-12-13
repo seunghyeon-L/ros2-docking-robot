@@ -512,11 +512,14 @@ def build_jisan(x: Hwpx, text, info):
     }.items():
         set_cell(x, main, r, c, v, red)
     set_cell(x, main, 5, 3, "■ 논문 및 보고서         ■ 시제품         □ 기타(            )")
+    cell_char = lambda r, c: next(tc for tc in main.iterfind("hp:tr/hp:tc", NS) if (int(tc.find("hp:cellAddr", NS).get("rowAddr")), int(tc.find("hp:cellAddr", NS).get("colAddr"))) == (r, c)
+                                  ).find("hp:subList/hp:p/hp:run", NS).get("charPrIDRef")
+    contact = cell_char(11, 9), cell_char(12, 9)                    # 양식 2번째 줄부터는 연락처 칸 글꼴이 달라 줄이 넘침 -> 첫 줄 글꼴을 씀
     for k, m in enumerate(info["팀원"]):
         r = 11 + 2 * k
         g = lambda f: "[[기입]]" if not m.get(f) else str(m[f]) + (" [[학년]]" if f == "학번학년" and str(m[f]).rstrip().endswith("/") else "")
         for (rr, c), v in {(r, 1): g("마이크로디그리"), (r, 4): g("학과"), (r, 5): g("학번학년"), (r, 7): g("성명"), (r, 9): g("연락처"), (r + 1, 9): g("이메일")}.items():
-            set_cell(x, main, rr, c, v, red)
+            set_cell(x, main, rr, c, v, red, None if c != 9 else x.char(int(contact[rr - r]), height=850) if len(v) > 18 and "@" in v else contact[rr - r])
     for p in main.iter(HP + "p"):                                   # 제출 날짜
         if re.search(r"2026년\s+월\s+일", txt(p)):
             for t in p.iter(HP + "t"):
