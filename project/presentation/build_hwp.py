@@ -532,9 +532,9 @@ def build_jisan(x: Hwpx, text, info):
             x.root.remove(e)
     full = text
     for n, h in heads.items():
-        if n in (1, 5):
+        if n in (1, 4, 5):                                          # 4장은 제목만 앞쪽 끝에 남지 않게 새 쪽에서 시작
             h.set("pageBreak", "1")
-        if n in (2, 3, 4):                                          # 새 쪽에서 시작하는 제목 앞에 빈 문단을 두면 빈 쪽이 생김
+        if n in (2, 3):                                             # 새 쪽에서 시작하는 제목 앞에 빈 문단을 두면 빈 쪽이 생김
             h.addprevious(x.p([], s["p_gap"]))
         pos = h
         tbl = h.find(".//hp:tbl", NS)                               # 제목 표가 글 위에 뜨지 않게 글자처럼 취급
