@@ -16,6 +16,7 @@
 | `odom_to_tf` | `/odom` → TF `odom→base_link`, 정적 TF `base_link→laser` | `/odom` | `/tf`, `/tf_static` |
 | `battery_monitor` | 배터리 경고 (NaN 무시) | `/battery_voltage` | 로그 (자동 종료는 기본 꺼짐) |
 | `scan_check` | 라이다 방향(scan_yaw_offset, scan_flip) 정하기 도구 | `/scan` | 로그 |
+| `motor_check` | 첫 모터 시험 도우미(손 카운트, 한쪽만 약하게 돌리기, CPR). 짧은 명령 `motor hand`, `motor spin left` | `/esp32_status` | `/motor_test`(0.3 이하), 글 |
 | `fake_scan_pub` | 하드웨어 없이 시험: 가짜 방·충전대·로봇 | `/cmd_vel` | `/scan`, `/odom`, `/dock_contact` |
 | `trial_runner` | **실험 진행기**: bringup만 띄워 두고 순서표대로 방식을 바꿔 가며 시도·판정·기록, 개입 데이터 모으기 (5-2장) | 위 토픽들, 기록기 파라미터 | `/episode/*`, `/dock/enable` 호출, 순서표·`episodes.csv` |
 | `make_random_policy` | 시험용 무작위 정책 파일 (도킹은 못 함) | - | .npz |

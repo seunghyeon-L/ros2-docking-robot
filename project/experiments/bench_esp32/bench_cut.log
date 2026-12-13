@@ -1,0 +1,21 @@
+{'side': 'L', 'power': 0.15, 'last_on_s': 0.237, 'first_zero_s': 0.338, 'stayed_zero': True, 'n_after': 6}
+{'side': 'R', 'power': 0.15, 'last_on_s': 0.174, 'first_zero_s': 0.275, 'stayed_zero': True, 'n_after': 6}
+{'side': 'L', 'power': 0.15, 'last_on_s': 0.139, 'first_zero_s': 0.24, 'stayed_zero': True, 'n_after': 7}
+{'side': 'R', 'power': 0.15, 'last_on_s': 0.235, 'first_zero_s': 0.336, 'stayed_zero': True, 'n_after': 5}
+{'side': 'L', 'power': 0.15, 'last_on_s': 0.194, 'first_zero_s': 0.295, 'stayed_zero': True, 'n_after': 6}
+{'side': 'R', 'power': 0.15, 'last_on_s': 0.194, 'first_zero_s': 0.295, 'stayed_zero': True, 'n_after': 6}
+{'side': 'L', 'power': 0.15, 'last_on_s': 0.194, 'first_zero_s': 0.295, 'stayed_zero': True, 'n_after': 6}
+{'side': 'R', 'power': 0.15, 'last_on_s': 0.22, 'first_zero_s': 0.321, 'stayed_zero': True, 'n_after': 6}
+{'side': 'L', 'power': 0.15, 'last_on_s': 0.154, 'first_zero_s': 0.256, 'stayed_zero': True, 'n_after': 6}
+{'side': 'R', 'power': 0.15, 'last_on_s': 0.216, 'first_zero_s': 0.317, 'stayed_zero': True, 'n_after': 6}
+{'side': 'L', 'power': 0.15, 'last_on_s': 0.174, 'first_zero_s': 0.275, 'stayed_zero': True, 'n_after': 6}
+{'side': 'R', 'power': 0.15, 'last_on_s': 0.139, 'first_zero_s': 0.24, 'stayed_zero': True, 'n_after': 7}
+{'side': 'L', 'power': 0.15, 'last_on_s': 0.199, 'first_zero_s': 0.3, 'stayed_zero': True, 'n_after': 6}
+{'side': 'R', 'power': 0.15, 'last_on_s': 0.136, 'first_zero_s': 0.238, 'stayed_zero': True, 'n_after': 6}
+{'side': 'L', 'power': 0.15, 'last_on_s': 0.157, 'first_zero_s': 0.258, 'stayed_zero': True, 'n_after': 6}
+{'side': 'R', 'power': 0.15, 'last_on_s': 0.215, 'first_zero_s': 0.317, 'stayed_zero': True, 'n_after': 6}
+{'side': 'L', 'power': 0.15, 'last_on_s': 0.219, 'first_zero_s': 0.32, 'stayed_zero': True, 'n_after': 6}
+{'side': 'R', 'power': 0.15, 'last_on_s': 0.215, 'first_zero_s': 0.316, 'stayed_zero': True, 'n_after': 6}
+{'side': 'L', 'power': 0.15, 'last_on_s': 0.216, 'first_zero_s': 0.317, 'stayed_zero': True, 'n_after': 6}
+{'side': 'R', 'power': 0.15, 'last_on_s': 0.179, 'first_zero_s': 0.28, 'stayed_zero': True, 'n_after': 6}
+JSON [{"side": "L", "power": 0.15, "last_on_s": 0.237, "first_zero_s": 0.338, "stayed_zero": true, "n_after": 6}, {"side": "R", "power": 0.15, "last_on_s": 0.174, "first_zero_s": 0.275, "stayed_zero": true, "n_after": 6}, {"side": "L", "power": 0.15, "last_on_s": 0.139, "first_zero_s": 0.24, "stayed_zero": true, "n_after": 7}, {"side": "R", "power": 0.15, "last_on_s": 0.235, "first_zero_s": 0.336, "stayed_zero": true, "n_after": 5}, {"side": "L", "power": 0.15, "last_on_s": 0.194, "first_zero_s": 0.295, "stayed_zero": true, "n_after": 6}, {"side": "R", "power": 0.15, "last_on_s": 0.194, "first_zero_s": 0.295, "stayed_zero": true, "n_after": 6}, {"side": "L", "power": 0.15, "last_on_s": 0.194, "first_zero_s": 0.295, "stayed_zero": true, "n_after": 6}, {"side": "R", "power": 0.15, "last_on_s": 0.22, "first_zero_s": 0.321, "stayed_zero": true, "n_after": 6}, {"side": "L", "power": 0.15, "last_on_s": 0.154, "first_zero_s": 0.256, "stayed_zero": true, "n_after": 6}, {"side": "R", "power": 0.15, "last_on_s": 0.216, "first_zero_s": 0.317, "stayed_zero": true, "n_after": 6}, {"side": "L", "power": 0.15, "last_on_s": 0.174, "first_zero_s": 0.275, "stayed_zero": true, "n_after": 6}, {"side": "R", "power": 0.15, "last_on_s": 0.139, "first_zero_s": 0.24, "stayed_zero": true, "n_after": 7}, {"side": "L", "power": 0.15, "last_on_s": 0.199, "first_zero_s": 0.3, "stayed_zero": true, "n_after": 6}, {"side": "R", "power": 0.15, "last_on_s": 0.136, "first_zero_s": 0.238, "stayed_zero": true, "n_after": 6}, {"side": "L", "power": 0.15, "last_on_s": 0.157, "first_zero_s": 0.258, "stayed_zero": true, "n_after": 6}, {"side": "R", "power": 0.15, "last_on_s": 0.215, "first_zero_s": 0.317, "stayed_zero": true, "n_after": 6}, {"side": "L", "power": 0.15, "last_on_s": 0.219, "first_zero_s": 0.32, "stayed_zero": true, "n_after": 6}, {"side": "R", "power": 0.15, "last_on_s": 0.215, "first_zero_s": 0.316, "stayed_zero": true, "n_after": 6}, {"side": "L", "power": 0.15, "last_on_s": 0.216, "first_zero_s": 0.317, "stayed_zero": true, "n_after": 6}, {"side": "R", "power": 0.15, "last_on_s": 0.179, "first_zero_s": 0.28, "stayed_zero": true, "n_after": 6}]

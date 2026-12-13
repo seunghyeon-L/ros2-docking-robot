@@ -1,0 +1,22 @@
+연결됨 1초
+{'peak': 0.842, 'last_ok_s': 1.199, 'fault_s': 1.3, 'zero_after_fault': True, 'n_after': 17}
+연결됨 1초
+{'peak': 0.842, 'last_ok_s': 1.188, 'fault_s': 1.293, 'zero_after_fault': True, 'n_after': 18}
+연결됨 1초
+{'peak': 0.878, 'last_ok_s': 1.252, 'fault_s': 1.353, 'zero_after_fault': True, 'n_after': 17}
+연결됨 1초
+{'peak': 0.836, 'last_ok_s': 1.538, 'fault_s': 1.639, 'zero_after_fault': True, 'n_after': 14}
+연결됨 1초
+{'peak': 0.884, 'last_ok_s': 1.618, 'fault_s': 1.719, 'zero_after_fault': True, 'n_after': 14}
+연결됨 1초
+켜진 지 8초 (마지막 다시 시작: 전원·EN 버튼), 연결 1번째
+상태: 이상 없음, 명령 없음(멈춤), 기울기 센서 읽힘
+출력 왼 +0.00 오 +0.00 | 카운트 왼 0 오 0
+왼쪽 0.15, 2.0초: 왼 +0 오 +0, 본 출력 0.15, 멈춘 뒤 더 간 카운트 0
+[확인] 카운트가 안 변함. 바퀴가 돌았으면 엔코더 선, 안 돌았으면 힘(--power)이나 모터 전원을 봄
+3초 동안 봅니다. 바퀴 윗부분을 범퍼 쪽으로(앞으로) 천천히 돌려 주세요.
+  왼쪽     +0   오른쪽     +0
+왼쪽: 안 변함
+오른쪽: 안 변함
+throttled=0x50000
+temp=49.4'C
