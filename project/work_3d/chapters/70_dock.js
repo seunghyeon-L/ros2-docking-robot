@@ -1,4 +1,4 @@
-/* 충전대 만들기. 단위 mm. 근거: 주말_하드웨어_안내.md 6-1~6-5, dock_template/make_templates.py, experiments/실험_절차.md 1장.
+/* 충전대 만들기. 단위 mm. 동테이프는 한 줄로 감기. 근거: 주말_하드웨어_안내.md 6-1~6-5, dock_template/make_templates.py, experiments/실험_절차.md 1장.
    자리: 뒤 판 안쪽 면이 z=0, 충전대 축이 +z(로봇 쪽). 날개 안쪽 면은 (±40,0)에서 (±(40+200·sin60°), 200·cos60°)까지. */
 GUIDE.add({id:'dock',title:'충전대 만들기',guide:'하드웨어 안내서 6장',
 cam:[0,520,480,0,40,20],
@@ -13,14 +13,9 @@ build(c){
   // 세운 충전대
   c.box(80,H,TH,FOAM,[0,H/2,-TH/2],{name:'back',rough:.9});
   [-1,1].forEach(s=>c.prism([along(s,0),along(s,L),along(s,L,TH),along(s,0,TH)],H,FOAM,[0,0,0],{name:s<0?'wingL':'wingR',rough:.9}));
-  const X=[];for(let i=0;i<7;i++)X.push(-34+5*i);for(let i=0;i<7;i++)X.push(4+5*i);   // 동테이프 14줄의 가운데: 판 1 -36.5~-1.5, 판 2 1.5~36.5
-  X.forEach(x=>c.box(4.7,80,.4,CU,[x,60,.2],{name:'cu',metal:.6,rough:.35}));
-  // 버스 전선: 판 1 앞 → 구멍(높이 13) → 뒤 → 구멍 → 판 2 앞
-  c.wire([[-2,26,1.4],[-18,26,1.4],[-34,25.5,1.4],[-35,20,1.6],[-24,14,1.8],[-19,13,0],[-19,13,-6]],.8,0xdfe4e8,{name:'bus1',metal:.7,rough:.25});
-  c.wire([[-19,13,-6],[-10,10.5,-7],[10,10.5,-7],[19,13,-6]],1.1,0xc0392b,{name:'busB'});
-  c.wire([[19,13,-6],[19,13,0],[24,14,1.8],[35,20,1.6],[34,25.5,1.4],[18,26,1.4],[2,26,1.4]],.8,0xdfe4e8,{name:'bus2',metal:.7,rough:.25});
-  [-19,19].forEach(x=>c.box(37,14,.3,0xbfe0f5,[x,26,2.6],{name:'clear',opacity:.35}));
-  c.flow(['bus1','busB','bus2'],0xffd21f,{name:'cur',n:9,r:1.9});[-19,19].forEach(x=>c.cyl(1.6,.3,0x14181c,[x,13,.3],{name:'hole',axis:'z'}));
+  // 동테이프: 한 줄을 끊지 않고 8바퀴(12/13 밤 결정). 앞면 가로줄 가운데 높이 37.5, 44.5 … 86.5 (아래 끝 35, 위 끝 89), 뒷면은 비스듬히 7mm 위로
+  const N=8,RY=i=>37.5+7*i,BL=Math.hypot(80,7),cuO={name:'cu',metal:.6,rough:.35};
+  for(let i=0;i<N;i++){c.box(80.6,5,.4,CU,[0,RY(i),.2],cuO);if(i<N-1){c.box(BL,5,.4,CU,[0,RY(i)+3.5,-TH-.2],{...cuO,rot:[0,0,-Math.atan2(7,80)]});c.box(.4,5,TH,CU,[40.2,RY(i),-TH/2],cuO);c.box(.4,5,TH,CU,[-40.2,RY(i+1),-TH/2],cuO);}}
   // 1장: 라이다가 보는 한 줄
   const LID=[0,560],hits=[];
   c.box(1000,260,6,0xb9c6cc,[0,130,-78],{name:'wall',rough:.95});
@@ -65,10 +60,23 @@ build(c){
   const fp=(n,w,d,x,z)=>c.box(w,5,d,FOAM,[x,3.4,z],{name:n,rough:.9});fp('pBack',80,200,-225,-95);fp('pW',200,200,-65,-95);fp('pW',200,200,155,-95);
   [-225,-130,-35].forEach(x=>c.prism([[x-30,185],[x+30,185],[x-30,35]],5,FOAM,[0,.9,0],{name:'pTri',rough:.9}));
   const kn=c.group('knife',[-185,6,5],{rot:[-.55,0,0]});c.box(1.6,26,9,0xc9d0d6,[0,13,0],{parent:kn,metal:.8,rough:.2});c.box(13,90,17,0xe0662a,[0,68,0],{parent:kn});
-  // 5장: 눕힌 뒤 판. 바닥에서 높이 h인 곳 = z 100-h
-  c.box(80,5,200,FOAM,[0,2.5,0],{name:'fl',rough:.9});X.forEach(x=>c.box(4.7,.4,80,CF,[x,5.4,40],{name:'cs',metal:.6,rough:.35}));
-  c.box(80,.3,30,0xd5261f,[0,5.3,-35],{name:'flNo',opacity:.3});
-  const fr=c.group('flR',[-46,0,0]);c.box(22,2,204,0xf2c94c,[-11,1,0],{parent:fr,rough:.7});for(let h=0;h<=200;h+=10)c.box(h%50?5:9,.4,.8,0x222222,[h%50?-2.5:-4.5,2.2,100-h],{parent:fr});[20,50,100,120,150].forEach(h=>c.text(String(h),h<100?9:12,8,[-15.5,2.4,100-h],{parent:fr,color:'#111111'}));
+  // 6·7장: 손에 들고 감는 뒤 판. 묶음 wr의 가운데 = 판 두께 가운데
+  const wr=c.group('wr',[0,0,-TH/2]),HT=TH/2,SEG=[],LC=0x2b3a44;
+  c.box(80,H,TH,FOAM,[0,H/2,0],{parent:wr,rough:.9});
+  c.text('앞면',34,14,[0,109,HT+.3],{parent:wr,face:'front',color:'#17663c'});{const bk=c.group(undefined,[0,0,0],{parent:wr,rot:[0,Math.PI,0]});c.text('뒷면',34,14,[0,109,HT+.3],{parent:bk,face:'front',color:'#a3201c'});}
+  c.box(80,30,.3,0xd5261f,[0,135,HT+.2],{parent:wr,name:'wNo',opacity:.3});
+  [35,90].forEach(y=>c.box(80,1,.3,LC,[0,y,HT+.12],{parent:wr,name:'wLn'}));
+  const ru2=c.group('wRu',[-53,0,0]);c.box(20,H,2,0xf2c94c,[0,H/2,-1],{parent:ru2,rough:.7});for(let h=0;h<=200;h+=5)c.box(h%10?3:h%50?5:9,.7,.4,0x222222,[10-(h%10?1.5:h%50?2.5:4.5),h,.2],{parent:ru2});[35,90].forEach(h=>c.box(20,1.4,.5,0xd5261f,[0,h,.3],{parent:ru2}));
+  for(let i=0;i<N;i++){const sg=(p,l,rot,kind)=>{const g=c.group('seg',p,{parent:wr,rot});c.box(l,5,.4,CU,[l/2,0,0],{parent:g,metal:.6,rough:.35});SEG.push({g,l,kind});};
+    sg([-40,RY(i),HT+.2],80,[0,0,0],0);if(i<N-1){sg([40.2,RY(i),HT],TH,[0,Math.PI/2,0],1);sg([40,RY(i),-HT-.2],BL,[0,0,Math.PI-Math.atan2(7,80)],2);sg([-40.2,RY(i+1),-HT],TH,[0,-Math.PI/2,0],3);}}
+  const RR=17,rl=c.group('roll',[0,0,0],{parent:wr});c.cyl(RR,5,CU,[0,0,0],{parent:rl,metal:.6,rough:.35});c.cyl(10,5.4,0xc9ad82,[0,0,0],{parent:rl,rough:.95});c.cyl(7.4,5.8,0x3a342c,[0,0,0],{parent:rl,rough:1});c.box(5,.5,1.6,0x7a3512,[13.4,2.6,0],{parent:rl});
+  /* u번째 조각까지 감은 모습. 정수 = 다 감은 조각 수, 소수 = 지금 조각을 얼마나 감았나. n이 있으면 거기서 테이프가 끝남 */
+  c.wrap=(u,on=true)=>{SEG.forEach((q,j)=>{const k=Math.min(1,Math.max(0,u-j));q.g.visible=k>0;q.g.scale.x=Math.max(.001,k);});
+    const j=Math.min(SEG.length-1,Math.floor(u)),k=Math.min(1,u-j),q=SEG[j],A=[0,k*Math.PI,Math.PI,(1+k)*Math.PI][q.kind],d=new c.T.Vector3(q.l*k,0,0).applyQuaternion(q.g.userData.home.q).add(q.g.userData.home.p);
+    rl.position.set(d.x+RR*Math.sin(A),d.y,d.z+RR*Math.cos(A));rl.rotation.y=A-u*2.2;rl.visible=on;};
+  // 전기가 테이프를 따라 한 줄로 지나가는 길
+  {const p=[],e=HT+1.6;for(let i=0;i<N;i++){p.push([-38,RY(i),e],[0,RY(i),e],[38,RY(i),e]);if(i<N-1)p.push([41.8,RY(i),0],[38,RY(i)+.2,-e],[0,RY(i)+3.5,-e],[-38,RY(i)+6.8,-e],[-41.8,RY(i+1),0]);}
+   c.wire(p,.2,0xffd21f,{name:'hx',parent:wr,seg:700});c.flow('hx',0xffd21f,{name:'cur',parent:wr,n:46,r:1.9});}
   // 6장: 멀티미터
   const me=c.group('meter',[76,78,0]);c.box(48,92,16,0xf0b429,[0,0,0],{parent:me});c.box(40,24,1,0xcfd8c4,[0,28,8.4],{parent:me});c.text('0.00',34,18,[0,28,9.4],{parent:me,face:'front',color:'#14181c'});c.cyl(13,4,0x22262a,[0,-8,9],{parent:me,axis:'z'});c.box(2.4,11,1,0xffffff,[0,-4,11.6],{parent:me});c.text('Ω 2',16,9,[0,11,9],{parent:me,face:'front',color:'#14181c'});
   [['prR',0xc62828],['prB',0x1c1f22]].forEach(([n,col])=>{const g=c.group(n,[0,0,0],{rot:[.95,0,n==='prR'?-.25:.25]});c.cyl(.3,8,0xc9d0d6,[0,4,0],{parent:g,r2:1.2,metal:.8});c.cyl(3,34,col,[0,25,0],{parent:g});});
@@ -119,44 +127,46 @@ steps:[
   cam:[0,760,330,0,0,0],show:['floor','sheet','pBack','pW','pTri','knife'],
   anim(t,c){const k=c.loop(t,9),q=c.ease(k,.3,1.2)*.34+c.ease(k,1.3,2.1)*.33+c.ease(k,2.2,3)*.33,o=c.ease(k,3,3.6);c.move('knife',60*o,90*o,-200*q);c.move('pBack',0,34*c.ease(k,3.4,4.2),0);c.parts.pW.forEach((m,i)=>m.position.y=m.userData.home.p.y+34*c.ease(k,4.4+.4*i,5.2+.4*i));c.parts.pTri.forEach((m,i)=>m.position.y=m.userData.home.p.y+34*c.ease(k,5.6+.3*i,6.3+.3*i));},
   labels:[{at:[-225,8,-60],text:'뒤 판 80×200',tone:'act',off:[16,-118]},{at:[155,8,-60],text:'날개 200×200, 2장',off:[-40,-118]},{at:[-20,8,150],text:'버팀 60×150, 3장',off:[110,0]}]},
- {title:'뒤 판에 동테이프 붙이기 (눕혀 놓고)',do:['**1분 시험:** 동테이프 두 조각을 5mm 겹쳐 종이에 붙이고, 먼 끝끼리 멀티미터 **Ω 2**로 재요. 0 근처면 접착면도 전기가 통하는 거예요. 결과만 적어 둬요.','아래에서 **20mm와 100mm** 높이에 연필로 선을 그어요. 접점 도안을 대고 그려도 돼요.','**80mm로 자른 조각 7개**를 세로로 나란히 붙여 폭 35mm 판을 만들어요. 이게 **판 1**이에요.','가운데 **3mm를 비우고** 똑같이 **판 2**를 붙여요.'],
-  why:'눕혀 놓아야 곧게 붙이고 구멍을 뚫기 쉬워요. 세워서 뒤에 책과 벽을 대고 나면 전선을 넘길 손이 안 들어가요. 먼저 세웠다면 책과 벽을 대기 전에 해요. 가운데 틈은 로봇 쪽 동테이프(5mm)보다 좁아서, 어디에 닿아도 동테이프에 걸려요.',
-  warn:'**120~150mm 높이에는 붙이지 마세요.** 라이다가 보는 높이예요. 반짝이는 금속은 거리값을 흔들 수 있어요(이 라이다로는 미확인).',
-  check:'판마다 **7조각**, 높이 **20~100mm**, 가운데 틈 **3mm**예요. 판 1과 판 2는 앞면에서 서로 안 닿아요.',
-  cam:[0,330,185,-6,0,20],show:['floor','fl','cs','flNo','flR'],
-  anim(t,c){const k=c.loop(t,10);c.parts.cs.forEach((m,i)=>{const a=.3+i*.42,s=c.ease(k,a,a+.55);m.visible=k>a;m.position.y=m.userData.home.p.y+45*(1-s);});},
-  labels:[{at:[-19,6,62],text:'판 1',tone:'act',off:[-96,14]},{at:[19,6,62],text:'판 2',tone:'act',off:[96,14]},{at:[0,6,2],text:'틈 3mm',off:[132,10]},{at:[20,6,-35],text:'라이다 높이: 비워 두기',tone:'bad',off:[20,-56]},{at:[-20,4,100],text:'바닥 쪽',off:[-80,26]}]},
- {title:'뒤로 전선을 넘겨 판 1과 판 2 잇기',do:['판 1과 판 2의 가운데 아래, **높이 13mm**에 송곳으로 지름 약 **2mm** 구멍을 뚫어요.','짧은 전선(약 15cm)의 양 끝을 **60mm씩** 벗겨요. 뒤에서 구멍으로 앞으로 빼요.','맨 선을 **7조각 모두 가로지르게** 눕히고(높이 22~30mm) 투명 테이프로 꾹 눌러 붙여요. 판 2도 똑같이 해요.','멀티미터 **Ω 2**로 재요. 검정은 판 2 아무 조각, 빨강은 판 1 조각의 **위쪽 끝**에 **하나씩** 대요. 그다음 바꿔서 판 2 조각도 재요.'],
-  why:'조각끼리 전기가 통하는지 아직 몰라요(접착면 미확인). 맨 선이 금속 면을 다 건드리면 접착면과 상관없이 모두 이어져요. 충전대에는 전자부품이 없고 **이 전선이 전부**예요.',
-  check:'조각마다 **모두 0 근처**예요.',
-  quiz:{q:'한 조각만 "1"(안 통함)이 나왔어요. 어떻게 하나요?',a:'그 조각에 맨 선이 안 닿은 거예요. 투명 테이프 위를 그 자리에서 다시 꾹 누르고 재요. 그대로 두면 로봇이 하필 그 조각에 닿았을 때 "안 닿음"이 돼요.'},
-  cam:[46,96,246,20,44,0],show:['floor','back','cu','hole','bus1','busB','bus2','clear','cur','meter','prR','prB'],
-  anim(t,c){const k=c.loop(t,13),X=c.parts.cu.map(m=>m.userData.home.p.x);c.fade('back',.6);const b=1-c.ease(k,.2,1.3),f=1-c.ease(k,1.2,2.2);c.move('busB',0,0,-40*b);c.show('busB',k>.2);['bus1','bus2'].forEach(n=>{c.move(n,0,0,26*f);c.show(n,k>1.2);});c.show('clear',k>2.6);c.show('cur',k>3.4);c.P('cur').userData.set(t,.22);
-    const q=Math.min(13.99,Math.max(0,(k-3.6)/.64)),i=Math.floor(q),on=k>3.4;c.show('prR',on);c.show('prB',on);c.P('prR').position.set(X[i],96,.6+7*(1-c.ease(q-i,0,.3)));c.P('prB').position.set(i<7?24:-24,60,.6);},
-  labels:[{at:[-19,13,1],text:'구멍',off:[-44,40]},{at:[22,26,2],text:'맨 선이 7조각에 다 닿게',tone:'act',off:[64,52]},{at:[76,122,8],text:'모두 0 근처',tone:'ok',off:[0,-28]}]},
+ {title:'동테이프 감기: 첫 바퀴를 천천히',do:['뒤 판을 **세로로 길게** 들고, 아래에서 **35mm와 90mm** 높이에 연필로 선을 그어요.','35mm 선 **바로 위**에서 시작해 앞면에 **가로로 똑바로** 붙여요. 뒷종이는 조금씩 벗겨요.','테이프를 **자르지 말고** 판을 돌려, 뒷면에서 **비스듬히 한 칸(7mm) 위로** 올려 붙여요.','다시 앞으로 돌려, 첫 줄 **바로 위**에 또 가로로 붙여요. 이것이 **한 바퀴**예요.'],
+  why:'붕대를 감듯 **한 줄로 끝까지** 감으면 모든 줄이 처음부터 이어져 있어요. 조각을 따로 붙이면 조각끼리 전선으로 이어야 하는데, 이 방법은 **구멍도 전선도 필요 없어요.** 로봇은 앞면만 건드리니 뒷면은 비뚤어도 괜찮아요.',
+  warn:'모서리를 넘길 때 세게 당기지 마세요. 테이프가 찢어지면 거기서 전기가 끊겨요. 넘긴 다음 **손톱으로 눌러** 붙여요.',
+  check:'앞면에 가로줄 2개가 **2mm쯤 떨어져** 나란히 있어요.',
+  quiz:{q:'감다가 테이프가 끊어졌어요. 처음부터 다시 해야 하나요?',a:'아니요. 끊긴 곳에 새 테이프를 **3cm쯤 겹쳐** 붙이고 이어서 감아요. 다음 장면처럼 재서 0 근처면 그대로 써요. 1이 나오면 겹친 곳을 다시 눌러 보고, 그래도 안 되면 그때 다시 감아요.'},
+  cam:[26,118,262,-6,64,0],show:['floor','wr','seg','roll','wLn','wRu'],
+  anim(t,c){const k=c.loop(t,20),E=c.ease,u=E(k,2.6,5.4)+E(k,5.6,7.6)+E(k,8,11.2)+E(k,11.4,13.4)+E(k,13.8,16.4);c.wrap(u,k>1.8);c.P('wr').rotation.y=-Math.PI*(E(k,5.6,7.6)+E(k,11.4,13.4));c.show('wRu',k<5);c.parts.wLn.forEach((m,i)=>m.visible=k>.4+.6*i);},
+  labels:[{at:[0,37.5,1],text:'① 앞면: 가로로 똑바로',tone:'act',off:[14,-62],when:t=>t%20>1.8&&t%20<5.5},{at:[0,37.5,1],text:'② 자르지 말고 판을 뒤로 돌리기',tone:'act',off:[14,-62],when:t=>t%20>=5.5&&t%20<7.8},{at:[0,41,1],text:'③ 뒷면: 비스듬히 한 칸 위로',tone:'act',off:[14,-62],when:t=>t%20>=7.8&&t%20<11.3},{at:[0,41,1],text:'④ 다시 앞으로 돌리기',tone:'act',off:[14,-62],when:t=>t%20>=11.3&&t%20<13.6},{at:[0,44.5,1],text:'⑤ 첫 줄 바로 위에 이어서',tone:'ok',off:[14,-62],when:t=>t%20>=13.6},{at:[-53,35,1],text:'35mm',off:[-34,24],when:t=>t%20>.4&&t%20<5},{at:[-53,90,1],text:'90mm',off:[-34,-24],when:t=>t%20>1&&t%20<5}]},
+ {title:'8바퀴 감고, 맨 아래와 맨 위를 재기',do:['같은 방법으로 **90mm 선까지 약 8바퀴** 감고 테이프를 잘라요.','멀티미터를 **Ω 2**에 놓고, 앞면 **맨 아랫줄**에 검정, **맨 윗줄**에 빨강을 대요.','노란 점처럼 전기가 **아래에서 위까지 한 줄로** 지나가면 이어진 거예요.'],
+  table:[['멀티미터','뜻'],['**0 근처** (0.0~0.1)','정상. 다음으로'],['**1** (왼쪽에 1만)','중간이 끊어짐. 모서리를 손톱으로 눌러 보고, 찢어진 곳에는 테이프 한 조각을 덧붙이고 꾹 눌러요']],
+  why:'로봇 앞에도 동테이프 두 줄(A, B)이 있어요. 로봇이 닿으면 A로 온 전기가 **이 테이프를 건너** B로 돌아가고, 로봇은 "닿았다"를 알아요. 그래서 어느 줄에 닿아도 이어져 있어야 해요.',
+  warn:'**빨간 자리(높이 120~150mm)는 비워 두세요.** 라이다가 보는 높이예요. 반짝이는 금속은 거리값을 흔들 수 있어요(이 라이다로는 미확인).',
+  check:'맨 아랫줄과 맨 윗줄 사이가 **0 근처**예요.',
+  cam:[150,190,360,18,92,0],show:['floor','wr','seg','roll','wNo','meter','prR','prB','cur'],
+  anim(t,c){const k=c.loop(t,17),n=29,q=Math.min(7.25,Math.max(0,(k-.3)/.95)),f=Math.floor(q),r=q-f,u=q>=7.25?n:4*f+(r<.4?r/.4:r<.5?1+(r-.4)/.1:r<.9?2+(r-.5)/.4:3+(r-.9)/.1);c.wrap(Math.min(n,k<.3?0:(q>=7.25?n:u)),k<7.6);
+    const on=k>8;c.show('meter',on);c.show('prR',k>8.4);c.show('prB',k>8.4);const s=8*(1-c.ease(k,8.4,9.4));c.P('prB').position.set(-18,37.5,.6+s);c.P('prR').position.set(18,86.5,.6+s);c.show('cur',k>9.6);c.P('cur').userData.set(t,.05);},
+  labels:[{at:[40,62,0],text:'약 8바퀴',tone:'act',off:[66,20],when:t=>t%17<7.8},{at:[0,135,1],text:'라이다 자리: 비우기',tone:'bad',off:[-96,-30]},{at:[-18,37.5,1],text:'맨 아랫줄',off:[-70,34],when:t=>t%17>8.4},{at:[18,86.5,1],text:'맨 윗줄',off:[-104,10],when:t=>t%17>8.4},{at:[76,106,8],text:'0 근처',tone:'ok',off:[10,-40],when:t=>t%17>8}]},
  {title:'뒤 판과 날개를 선에 맞춰 세우기',do:['평평한 바닥에 배치도를 놓고 네 귀퉁이를 마스킹테이프로 붙여요. 프린터가 없으면 테이프로 그린 선을 써요.','뒤 판을 세워 **안쪽 면(동테이프 쪽)의 아래 모서리**를 가로 굵은 선에 맞춰요.','날개 안쪽 면을 굵은 사선에 맞추고, **날개 끝이 뒤 판 모서리에 닿게** 해요.'],
   why:'폼보드나 골판지는 두께가 제각각이에요. 로봇이 보고 닿는 건 **안쪽 면**뿐이라, 안쪽 면만 선에 맞추면 두께가 달라도 치수가 맞아요.',
   check:'굵은 선이 세 판의 **안쪽 발끝에 나란히** 보여요.',
-  cam:[60,540,530,0,60,14],show:['floor','pg1','pg2','back','cu','bus1','bus2','clear','wingL','wingR'],
-  anim(t,c){const k=c.loop(t,8),b=1-c.ease(k,.3,1.6),w=1-c.ease(k,1.9,3.2),v=1-c.ease(k,3.2,4.5);['back','cu','bus1','bus2','clear'].forEach(n=>c.move(n,0,130*b,0));c.move('wingL',-70*w,90*w,-30*w);c.move('wingR',70*v,90*v,-30*v);},
+  cam:[60,540,530,0,60,14],show:['floor','pg1','pg2','back','cu','wingL','wingR'],
+  anim(t,c){const k=c.loop(t,8),b=1-c.ease(k,.3,1.6),w=1-c.ease(k,1.9,3.2),v=1-c.ease(k,3.2,4.5);['back','cu'].forEach(n=>c.move(n,0,130*b,0));c.move('wingL',-70*w,90*w,-30*w);c.move('wingR',70*v,90*v,-30*v);},
   labels:[{at:[-126.6,1,51],text:'안쪽 면을 굵은 선에',tone:'act',off:[-4,74]},{at:[40,201,0],text:'모서리끼리 닿게',off:[60,-50]}]},
  {title:'뒤에서 테이프 붙이고 150° 확인',do:['판과 날개가 만나는 모서리를 **바깥(뒤)에서** 박스테이프로 붙여요. 위와 아래 **두 곳씩**이에요.','오려 낸 **150° 각도 자**의 뾰족한 곳을 안쪽 모서리에 넣어요.','곧은 두 변이 뒤 판과 날개에 **동시에 딱 붙는지** 봐요. 틈이 있으면 날개를 조금 돌려요.'],
   why:'안쪽은 라이다가 보고 로봇이 닿는 면이라 깨끗하게 비워 둬요. 60°는 축에서 잰 각도고, 뒤 판에서 재면 90°+60° = **150°**예요. 같은 각도를 다르게 부른 거예요.',
   check:'양쪽 모서리 **모두** 각도 자가 틈 없이 맞아요. 각도 자가 없으면 다음 장면의 길이로 확인해요.',
-  cam:[-90,470,-350,0,110,8],show:['floor','pg1','pg2','back','busB','wingL','wingR','boxT','g150'],
+  cam:[-90,470,-350,0,110,8],show:['floor','pg1','pg2','back','cu','wingL','wingR','boxT','g150'],
   anim(t,c){const k=c.loop(t,8);c.parts.boxT.forEach((m,i)=>{const a=.3+i*.55,s=1-c.ease(k,a,a+.6),d=i<2?-1:1;m.visible=k>a;m.position.set(d*30*s,m.userData.home.p.y,-80*s);});c.parts.g150.forEach((m,i)=>{const a=2.9+2.6*i,g=1-c.ease(k,a,a+.9)+c.ease(k,a+2.1,a+2.6);m.visible=k>a&&k<a+2.6;m.position.set(0,201+80*g,40*g);});},
   labels:[{at:[60,184,-2],text:'테이프는 뒤에서',tone:'act',off:[-30,80]},{at:[0,203,18],text:'150° 각도 자',tone:'ok',off:[70,-80]}]},
  {title:'입구 426mm, 깊이 100mm 재기',do:['두 날개 끝의 **안쪽 면 사이**를 줄자로 재요.','줄자에서 뒤 판 안쪽 면까지, **가운데를 따라** 재요.','다르면 날개 끝을 안이나 밖으로 조금 움직여 다시 재요.'],
   why:'입구 폭과 깊이가 둘 다 맞으면 날개 각도와 길이도 맞은 거예요. 로봇 프로그램과 시뮬레이션이 이 치수를 기준으로 만들어졌어요.',
   check:'입구 **426mm 근처**(410~440mm면 괜찮아요. 헷갈리면 넓은 쪽), 깊이 **100mm**예요. 잰 값은 하드웨어 안내서 8장 기록표 19번에 적어요.',
   quiz:{q:'입구가 400mm로 나왔어요. 날개가 너무 벌어진 걸까요, 덜 벌어진 걸까요?',a:'덜 벌어졌어요. 계산하면 60°가 아니라 약 53°예요. 날개 끝을 바깥으로 조금씩 벌려서 426mm에 맞춰요.'},
-  cam:[0,600,390,0,90,40],show:['floor','pg1','pg2','back','cu','bus1','bus2','clear','wingL','wingR','tape','deep'],
+  cam:[0,600,390,0,90,40],show:['floor','pg1','pg2','back','cu','wingL','wingR','tape','deep'],
   anim(t,c){const k=c.loop(t,7),a=c.ease(k,.3,2),b=c.ease(k,2.6,3.6);c.P('tape').scale.x=Math.max(.001,a);c.P('deep').scale.x=Math.max(.001,b);c.show('deep',b>0);},
   labels:[{at:[-120,204,100],text:'입구 426mm',tone:'ok',off:[0,56]},{at:[0,204,50],text:'깊이 100mm',tone:'ok',off:[86,-4]}]},
  {title:'똑바로 세우고, 안 밀리게 받치기',do:['바닥과 판 사이에 **A4 종이 모서리**를 대서 판이 직각으로 섰는지 봐요.','버팀 삼각형 **3개**를 뒤에 테이프로 붙여요. 뒤 판에 1개, 날개마다 가운데에 1개예요.','뒤 판 뒤에 **책 같은 무거운 것**을 대요.'],
   why:'판이 기울면 라이다 높이에서는 모양이 달라져요. 그리고 로봇은 닿을 때 판을 조금 밀어요. 충전대가 뒤로 밀리면 접점이 꾹 눌리지 않아 "닿음"이 안 뜰 수 있어요(예상).',
   check:'손가락으로 뒤 판을 살짝 밀어도 **밀리거나 기울지 않아요.**',
-  cam:[-190,430,-560,0,62,10],show:['floor','back','busB','wingL','wingR','boxT','a4','brace','book'],
+  cam:[-190,430,-560,0,62,10],show:['floor','back','cu','wingL','wingR','boxT','a4','brace','book'],
   anim(t,c){const k=c.loop(t,9);c.move('a4',0,0,-60*(1-c.ease(k,.1,.6)+c.ease(k,1.3,1.8)));c.show('a4',k<1.8);c.parts.brace.forEach((m,i)=>{const a=1.5+i*.4,s=1-c.ease(k,a,a+.7),h=m.userData.home.p,n=[[0,-1],[-.5,-.866],[.5,-.866]][i];m.visible=k>a;m.position.set(h.x+n[0]*90*s,h.y,h.z+n[1]*90*s);});c.move('book',0,120*(1-c.ease(k,2.8,3.8)),0);c.show('book',k>2.8);},
   labels:[{at:[-142,60,20],text:'버팀 삼각형 3개',tone:'act',off:[50,-120]},{at:[60,18,-68],text:'무거운 책',off:[-56,56]}]},
  {title:'벽 앞에 놓고, 이제 안 옮기기',do:['충전대 뒤를 **벽 앞**에 놓아요. 뒤 판과 벽 사이 틈은 **10cm 이하**예요.','양옆과 앞쪽 **1.5m 안**에는 다른 벽이나 가구가 없게 해요.','판의 바깥쪽 아래 모서리를 **마스킹테이프**로 바닥에 붙여요.','V자 안쪽의 도안 종이는 **평평하게 붙이거나 오려 내요.** 바퀴가 걸리면 안 돼요.'],
