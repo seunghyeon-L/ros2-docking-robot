@@ -80,7 +80,7 @@ def fig_system():
     # ---- ESP32
     # 12/12 안전 수정판 main.cpp 기준: 태스크 3개(motor 10 ms, imu 10 ms, comm 20 ms). 따로 있던 감시 태스크는 없앰
     container(ax, 1, 13, W - 2, 18, "esp", "ESP32 DevKitC",
-              "FreeRTOS 태스크 3개 · micro-ROS · 12/12 수정판, 실물 미시험")
+              "FreeRTOS 태스크 3개 · micro-ROS · 12/13 실물에 올림")
     ey, eh = 14, 12.8
     box(ax, 4, ey, 43, eh, "esp", "motor 10 ms (100 Hz)",
         "엔코더(PCNT) → 바퀴 PI → PWM\n명령 0.2 s 끊김 → 정지\n폭주 감지 → STBY LOW", sub_fs=12)
@@ -298,7 +298,7 @@ def fig_sequence():
     msg(3, 4, 19.2, "/cmd_vel_teleop", color=C_HUMAN)
     msg(3, 5, 14.8, "개입 구간 기록", color=C_HUMAN, ls="--")
     msg(4, 6, 10.4, "/cmd_vel = 사람 명령", color=C_HUMAN)
-    note(7, 3.6, "명령이 0.2 s 끊기면 motor 태스크가 정지 (실물 미시험)", w=56, cx=114)
+    note(7, 3.6, "명령이 0.2 s 끊기면 motor 태스크가 정지", w=56, cx=114)
     return save(fig, "sequence_diagram")
 
 
@@ -358,7 +358,7 @@ def fig_power():
                                 ec="#9AA0A6", lw=1.4, zorder=1))
     ax.text(33, 86.6, "전원 설계 요점 (12/9 확정)", fontsize=13.5, fontweight="bold", color=INK, va="center")
     pts = ["퓨즈를 배터리 바로 뒤에: 충전구 합선도 막음",
-           "10.2 V 아래면 Pi 종료하도록 설계 (실물 미시험)",
+           "10.2 V 아래면 Pi 종료하도록 설계",
            "모터 귀환선과 신호 기준선을 나눔",
            "실측 0~7단계 통과 (12/10~11, 멀티미터)"]
     for k, t in enumerate(pts):

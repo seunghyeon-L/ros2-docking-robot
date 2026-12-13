@@ -11,7 +11,8 @@
 
 지키는 것
 - 양식 파일은 개인정보가 있어 저장소에 넣지 않는다. 경로는 인자로만 받는다.
-- 표지의 팀명, 학과·학번, 이름 칸은 비워 둔다(사용자 직접 기입). 지도교수 칸은 양식 그대로 둔다.
+- 표지의 팀명, 학과·학번, 이름은 submit/제출정보.json(저장소에 없음)에 있으면 채우고, 없으면 비워 둔다. 지도교수 칸은 양식 그대로 둔다.
+- 실제 사진은 submit/사진/(저장소에 없음)에서 찾아 넣는다. 없으면 빈칸으로 둔다.
 - 실물 결과는 "[실물 결과: 12/13 측정 후 기입]" 빈칸으로 둔다. 시뮬레이션 숫자에는 "2D 시뮬레이션"을 붙인다.
 - 글자 크기는 칸 크기에 맞춰 고른다(맑은 고딕 글자 폭으로 줄 수를 추정, PowerPoint 줄 높이 = 글자 크기 x 1.2).
   추정이 칸을 넘으면 WARNING을 찍는다. 만든 뒤 PowerPoint에서 한 번 열어 확인한다.
@@ -22,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import json
 import re
 import sys
 from pathlib import Path
@@ -54,6 +56,17 @@ GRAY = "595959"
 RED = "C00000"
 LH = 1.2             # PowerPoint 줄 높이 / 글자 크기 (맑은 고딕, 줄 간격 100%에서 실측)
 WARN: list[str] = []
+INFO: dict = {}
+PHOTOS = REPO / "submit" / "사진"
+
+
+def photo(*names):
+    """앞에서부터 있는 사진을 고른다. 없으면 None."""
+    for n in names:
+        for ext in (".jpg", ".jpeg", ".png", ".webp"):
+            if (PHOTOS / (n + ext)).is_file():
+                return PHOTOS / (n + ext)
+    return None
 
 
 def emu(inch: float) -> Emu:
@@ -489,6 +502,20 @@ def slide1(s):
     druns[3].text = "월 14일"
     for r in druns[4:]:
         r._r.getparent().remove(r._r)
+    people = [m for m in INFO.get("팀원", []) if m.get("성명")]
+    lines = {2: INFO.get("팀명") or ""}
+    for k, m in enumerate(people[:3]):
+        lines[3 + k] = " ".join(v for v in (m.get("학과"), str(m.get("학번학년") or "").split("/")[0].strip(), m["성명"]) if v)
+    for row, v in lines.items():
+        if v:
+            c = tbl.cell(row, 1)
+            q = c.text_frame.paragraphs[0]
+            if q.runs:
+                q.runs[0].text = v
+            else:
+                rr = q.add_run()
+                rr.text = v
+                rr.font.size = Pt(13)
 
     # 오른쪽 큰 칸 (다섯 묶음)
     box = find(s, "직사각형 17")
@@ -503,19 +530,18 @@ def slide1(s):
           "(DAgger 방식: 정책이 직접 간 장면에 정답을 붙여 다시 배움)"),
         D("저가 구성: Raspberry Pi 5 + ESP32(micro-ROS: 작은 보드를 ROS 2에 잇는 도구), 라이다 1개, 전자부품 없는 상자 충전대"),
         H("주요 기능"),
-        N("ESP32(FreeRTOS): 바퀴 속도 PI 100 Hz, 명령이 0.2 s 끊기면 스스로 정지하도록 설계(실물 미시험), 엔코더·IMU·접점 읽기"),
+        N("ESP32(FreeRTOS): 바퀴 속도 PI 100 Hz, 명령이 0.2 s 끊기면 스스로 정지하도록 설계, 엔코더·기울기·접점 읽기"),
         N("Pi 5(ROS 2 Jazzy): 라이다 → [퍼지 또는 학습 정책] → twist_mux(사람 명령을 자동 명령보다 우선) → micro-ROS → ESP32"),
         N("2D 시뮬레이터: 선생 시연 → 정책 A(행동 복제 BC: 시연을 그대로 따라 배움) → 자동 선생 교정(4회차) → C_sim. "
           "실물: A + 사람 키보드 개입 → C_real"),
         H("주요 결과"),
-        D("확인된 것: Pi 5에 ROS 2 Jazzy·라이다 드라이버 설치, ESP32 micro-ROS 펌웨어 빌드 성공(업로드 전), "
-          "2D 시뮬레이터·학습 파이프라인 동작"),
-        D("전원 배선 실측 통과: 모터용 5.97 V, Pi용 5.09 V (멀티미터, 12/10~11)"),
+        D("실물 제작: 차체·납땜·전원 배선 완료, ESP32에 micro-ROS 펌웨어 올림(12/13). Pi 5에 ROS 2 Jazzy·라이다 드라이버 설치"),
+        D("전원 실측 통과: 배터리 12.53 V, 모터용 5.97 V, Pi용 5.09 V, 신호용 3.28 V (멀티미터)"),
         D(B("2D 시뮬레이션"), "(조건마다 300회, 깨끗함 / 어지러움): 시연만 배운 A ", N2D.pair("A_rooms", "near", 0),
           " → 틀어진 장면을 고쳐 준 C_sim ", B(N2D.pair("C_rooms", "near", 0)), ", 고전 방식 ", B(N2D.pair("fuzzy", "near", 0))),
         D("한 종류 방에서만 배우면 벽 위치가 바뀔 때 ", B(N2D.pair("C_sim", "far", 0)), "로 무너지고, 여러 방에서 배우면 ",
           N2D.pair("C_rooms", "far", 0), "로 버팀. 고전 방식은 그대로 ", N2D.pair("fuzzy", "far", 0), ". ", B("실제 로봇 성능 아님")),
-        D(B("[실물 결과: 12/13 측정 후 기입]", color=RED)),
+        D(B(INFO.get("실물결과_한줄") or "[실물 결과: 12/13 측정 후 기입]", color="000000" if INFO.get("실물결과_한줄") else RED)),
         H("기대 효과"),
         D("사람 시간을 적게 들여 로봇 데이터를 모으는 방법 → 서빙·물류 로봇의 충전 자동화에 응용"),
         D("같은 데이터 루프를 다른 작업(예: 로봇팔)에 다시 사용"),
@@ -603,7 +629,7 @@ def slide3(s):
     sx, sy, sw, sh = add_picture_fit(s, FIGS / "sequence_diagram.png", 4.95, 1.5, 8.2, 4.4)
     paras = [
         T("policy_node 자리에 고전 방식이면 dock_detector → fuzzy_dock이 들어간다. "
-          "노드 이름은 Pi용 패키지 dock_robot 기준(실물 미시험).", color=GRAY, role="small"),
+          "노드 이름은 Pi용 패키지 dock_robot 기준.", color=GRAY, role="small"),
         D(B("고전: "), "V자 인식(거리 d, 방향 α) → 퍼지 규칙 15개(d 3단계 × α 5단계, 0차 스게노: 규칙마다 출력이 정해진 숫자) → v, ω", sb=3),
         D(B("학습: "), "라이다 360°를 2° 간격 180칸(0.05~3.0 m → 0~1) → MLP(층을 쌓은 기본 신경망) 180-256-256-2 → v, ω"),
         D(B("공통: "), C("/cmd_vel_auto"), " → twist_mux(사람 > 자동) → ", C("/cmd_vel"),
@@ -634,13 +660,20 @@ def slide4(s):
                              color=GRAY, role="small")],
                           lambda b: size_map(b, small_delta=0), 10, 10, "4장 3D 설명", name="3D 설명")
     slot_y = py + ph + 0.02 + cap_h + 0.04
-    add_slot(s, col_x, slot_y, col_w, ay + ah - slot_y,
-             [T(B("[실물 로봇\n사진 자리]", color=RED), align="c"),
-              T("직접 찍은 사진만", align="c", color=GRAY, role="small")],
-             lambda b: size_map(b, small_delta=1), 12, 10, "4장 사진 빈칸")
+    ph_img = photo("로봇_앞", "로봇_옆", "15_아래층전체")
+    if ph_img:
+        _, qy, _, qh = add_picture_fit(s, ph_img, col_x, slot_y, col_w, ay + ah - slot_y - 0.26)
+        add_box(s, col_x, qy + qh + 0.01, col_w, 0.25,
+                [T("실물 로봇" if ph_img.stem.startswith("로봇") else "실물 아래층(12/13)", color="000000", align="c", role="small")],
+                lambda b: size_map(b, small_delta=0), 10, 9, "4장 사진 설명", name="실물 사진 설명", marg=(0, 0, 0, 0))
+    else:
+        add_slot(s, col_x, slot_y, col_w, ay + ah - slot_y,
+                 [T(B("[실물 로봇\n사진 자리]", color=RED), align="c"),
+                  T("직접 찍은 사진만", align="c", color=GRAY, role="small")],
+                 lambda b: size_map(b, small_delta=1), 12, 10, "4장 사진 빈칸")
     paras = [
         D("판단은 Pi 5(ROS 2), 실시간 제어는 ESP32(FreeRTOS). Pi가 멈춰도 ESP32가 스스로 모터를 세우도록 설계"
-          "(정지 시험 전, ESP32 업로드 전)"),
+          "(12/13 펌웨어 올림)"),
         D("Pi에는 USB 3개만(라이다·ESP32·전원), 빌린 Pi라 GPIO·납땜 없음"),
         D("전원: 배터리 → 퓨즈 5 A → 스위치 → XL4016 6.0 V(모터) / DFR0884 5.1 V(Pi), "
           "배터리 전압 분압(1/8.5) → ESP32 GPIO34(분압은 아직 연결 전)"),
@@ -655,11 +688,11 @@ def slide4(s):
         [hdr("소스 (저장소 경로)"), hdr("기능")],
         [path("project/sw/esp32_pio/\nsrc/main.cpp"),
          [T("ESP32 펌웨어: FreeRTOS 태스크 3개(motor 10 ms: 바퀴 PI·명령 끊김 감시·폭주 감지 / imu 10 ms / "
-            "comm 20 ms). 12/12 수정, 실물 미시험")]],
+            "comm 20 ms). 12/13 실물에 올림")]],
         [path("project/sw/\nfuzzy_docking.py"),
          [T("퍼지 도킹: 0차 스게노, 규칙 15개, 라이브러리 없이 작성")]],
         [path("project/ros2_ws/src/\ndock_robot/"),
-         [T("Pi용 ROS 2 노드: V자 인식, 퍼지, 정책 실행, 에피소드 기록, 배터리 감시. WSL2에서 가짜 스캔 시험만, 실물 미시험")]],
+         [T("Pi용 ROS 2 노드: V자 인식, 퍼지, 정책 실행, 에피소드 기록, 배터리 감시. 단위 시험 81개, Gazebo 시험 통과")]],
         [path("project/learning/"),
          [T("2D 시뮬레이터, 선생 시연, BC 학습, 자동 선생 교정(C_sim), 실물 개입 미세조정(C_real용), 평가")]],
         [path("project/sim/\nwiring_sim.py"),
@@ -669,7 +702,7 @@ def slide4(s):
               "4장 소스 표", name="소스 표", marg=(0.07, 0.05, 0.07, 0.05))
 
     set_notes(s, """
-로봇 위에는 판단을 맡는 Raspberry Pi 5와 실시간 제어를 맡는 ESP32를 나눠 실었습니다. 리눅스는 실시간 운영체제가 아니어서, 바퀴 속도 제어와 정지는 ESP32의 FreeRTOS 태스크가 맡도록 나눴고 Pi와는 micro-ROS로 토픽을 주고받습니다. 펌웨어, 퍼지 제어기, V자 인식, 시뮬레이터와 학습 코드는 직접 작성했고, 전원 배선은 멀티미터로 단계마다 재면서 확인했습니다. 펌웨어는 빌드까지 마쳤고, ESP32에 올려 실물에서 시험하는 일은 남아 있습니다.
+로봇 위에는 판단을 맡는 Raspberry Pi 5와 실시간 제어를 맡는 ESP32를 나눠 실었습니다. 리눅스는 실시간 운영체제가 아니어서, 바퀴 속도 제어와 정지는 ESP32의 FreeRTOS 태스크가 맡도록 나눴고 Pi와는 micro-ROS로 토픽을 주고받습니다. 펌웨어, 퍼지 제어기, V자 인식, 시뮬레이터와 학습 코드는 직접 작성했고, 전원 배선은 멀티미터로 단계마다 재면서 확인했습니다. 펌웨어는 12월 13일에 실제 ESP32에 올렸습니다. [실물 시험에서 확인한 것 한 문장]
 (약 50초)
 """)
 
@@ -778,6 +811,7 @@ def slide5(s):
     gf2, _, tblh = add_table(s, cx, ty, [1.56, 0.71, 0.71, 0.71, 0.71], rows, lambda b: size_map(b), 11, 10,
                              BOTTOM - ty - slot_h - 0.12, "5장 결과 표", name="2D 시뮬레이션 결과 표")
     add_slot(s, cx, ty + tblh + 0.07, cw, BOTTOM - 0.05 - (ty + tblh + 0.07),
+             [T(B("실물 결과: " + INFO["실물결과_한줄"], color="000000"), align="c")] if INFO.get("실물결과_한줄") else
              [T(B("[실물 결과: 12/13 측정 후 기입]", color=RED), align="c"),
               T("고전·A·C_real — 실제로 잰 조건·횟수만(안 잰 칸은 \"—\"). 실물 사진·시연 영상 자리",
                 align="c", color=GRAY, role="small")],
@@ -797,6 +831,42 @@ def slide5(s):
 
 [실물 숫자용 발표 문장 틀 — 실제로 잰 것만 넣는다. 여기에 시뮬레이션 숫자를 넣지 않는다]
 "퍼지 기준선은 깨끗한 환경 X%, 어지러운 환경 Y%. 시뮬레이션에서 배운 정책은 실제로 옮기자 Z%, 실제 개입 데이터 N분으로 W%까지."
+""")
+
+
+# ================================================================ 시제품 사진 (실제 사진만)
+def photo_slide(prs, header_src, title_src):
+    items = [("01_부품", "① 부품 확인"), ("04_핀헤더납땜", "② 모터 드라이버 핀 16곳 납땜"), ("07_수축튜브", "③ 모터 케이블 12곳 납땜과 절연"),
+             ("09_부품배치", "④ 실물에 맞춰 다시 정한 배치"), ("11_배터리밑면", "⑤ 판 밑에 단 배터리"), ("12_전원묶음", "⑥ 전원을 나누는 커넥터와 스위치"),
+             ("15_아래층전체", "⑦ 전원 배선을 마친 아래층"), ("16_신호배선", "⑧ ESP32 신호 배선 16가닥")]
+    late = [("로봇_앞", "완성된 로봇"), ("로봇_옆", "완성된 로봇(옆)"), ("충전대", "직접 만든 V자 충전대"), ("도킹_성공", "충전대에 도킹")]
+    have = [(k, c) for k, c in late if photo(k)]                       # 새 사진이 생기면 앞의 과정 사진과 바꾼다
+    items = [x for x in items if photo(x[0])]
+    if len(have) + len(items) > 8:
+        drop = ("01_부품", "11_배터리밑면", "12_전원묶음", "04_핀헤더납땜")
+        for d in drop[:len(have) + len(items) - 8]:
+            items = [x for x in items if x[0] != d]
+    items = [(k, re.sub(r"^[①-⑧] ", "", c)) for k, c in items + have][:8]
+    if not items:
+        return
+    s = new_appendix_slide(prs, header_src, title_src, "시제품 제작 과정 (직접 찍은 사진)")
+    W, H, gx, gy = 3.05, 2.72, 0.16, 0.42
+    for n, (k, cap) in enumerate(items):
+        x, y = 0.33 + (n % 4) * (W + gx), 1.15 + (n // 4) * (H + gy)
+        f = photo(k)
+        with Image.open(f) as im:
+            r = im.width / im.height
+        # 칸에 꽉 차게 자른다
+        cx = max(0, (1 - (W / H) / r) / 2) if r > W / H else 0
+        cy = max(0, (1 - r / (W / H)) / 2) if r < W / H else 0
+        pic = s.shapes.add_picture(str(f), emu(x), emu(y), emu(W), emu(H))
+        pic.crop_left = pic.crop_right = cx
+        pic.crop_top = pic.crop_bottom = cy
+        add_box(s, x, y + H + 0.02, W, 0.34, [T(B("%s %s" % ("①②③④⑤⑥⑦⑧"[n], cap)), align="c", color="000000")],
+                lambda b: size_map(b), 13, 10, "사진 설명", name="사진 설명 %d" % (n + 1), marg=(0, 0.02, 0, 0))
+    set_notes(s, """
+부품을 하나씩 재면서 만들었습니다. 모터 드라이버와 기울기 센서의 핀 24곳, 모터 케이블 12곳을 납땜했고, 납땜할 때마다 이웃 핀이 붙지 않았는지 쟀습니다. 설계한 자리에 부품이 안 들어가서 실물 치수로 배치를 다시 정했습니다. 모터용 강압 모듈은 출고 상태에서 10.8 V가 그대로 나왔는데, 연결 전에 재서 찾아 6 V로 맞췄습니다.
+(약 30초)
 """)
 
 
@@ -937,8 +1007,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--template", required=True, help="과목 결과발표 양식 .pptx (5장)")
     ap.add_argument("--out", required=True, help="만들 .pptx 경로")
+    ap.add_argument("--info", default=str(REPO / "submit" / "제출정보.json"), help="이름·학번·실물 결과 한 줄(저장소에 없음)")
     ap.add_argument("--no-appendix", action="store_true", help="부록 슬라이드(초안의 질문 대비)를 넣지 않는다")
     a = ap.parse_args()
+    if Path(a.info).is_file():
+        INFO.update(json.loads(Path(a.info).read_text(encoding="utf-8")))
 
     prs = Presentation(a.template)
     if len(prs.slides) != 5:
@@ -954,10 +1027,11 @@ def main():
     slide3(s[2])
     slide4(s[3])
     slide5(s[4])
+    class _Wrap:   # 원본 도형을 지운 뒤에도 복사본으로 부록 제목을 만든다
+        def __init__(self, el):
+            self._element = el
+    photo_slide(prs, _Wrap(header_copy), _Wrap(title_copy))
     if not a.no_appendix:
-        class _Wrap:   # 원본 도형을 지운 뒤에도 복사본으로 부록 제목을 만든다
-            def __init__(self, el):
-                self._element = el
         appendix(prs, _Wrap(header_copy), _Wrap(title_copy))
 
     out = Path(a.out)

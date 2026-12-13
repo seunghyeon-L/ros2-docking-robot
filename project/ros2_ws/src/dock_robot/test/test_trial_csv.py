@@ -161,3 +161,12 @@ def test_recorder_can_append_after_our_rewrite(tmp_path):
         assert not list(tmp_path.glob('episodes_old_*'))
     finally:
         rclpy.shutdown()
+
+
+def test_describe_start_is_seen_by_person_facing_dock():
+    """좌표 +y = 충전대를 마주 본 사람의 오른쪽 (gz_geom.start_yaw = pi + heading 과 같은 좌표)."""
+    assert tc.describe_start(0.80, 0, 0) == '충전대를 마주 보고, 판에서 80 cm 앞, 가운데, 충전대 축과 나란히'
+    assert '오른쪽으로 15 cm' in tc.describe_start('0.8', '0.15', '0')
+    s6 = tc.describe_start(1.00, 0.20, -15)
+    assert '오른쪽으로 20 cm' in s6 and '오른쪽으로 15도 돌리기' in s6
+    assert '왼쪽으로 20도 돌리기' in tc.describe_start(0.60, 0, 20)

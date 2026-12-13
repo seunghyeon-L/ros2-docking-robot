@@ -679,9 +679,11 @@ class TrialRunner:
                 self.ctrl.start(name)
             k = total - len(tc.pending_indices(self.rows)) + 1
             print(f'\n── 시도 {row.get("trial")} ({k}/{total}) ── 방식: {LABEL.get(name, name)}, 조건: {row["condition"]}')
-            print(f'   출발점 {row["start_id"]}: 판 가운데에서 앞으로 {row.get("start_x_m", "?")} m, '
-                  f'왼쪽(+)으로 {row.get("start_y_m", "?")} m, 각도 {row.get("start_heading_deg", "?")}° '
-                  f'(0° = 충전대 축과 나란히, 왼쪽 +). 바퀴축 가운데를 십자에.')
+            try:
+                where = tc.describe_start(row['start_x_m'], row['start_y_m'], row['start_heading_deg'])
+            except (KeyError, TypeError, ValueError):
+                where = '순서표에 출발점 좌표가 없음(바닥 표시를 보고 놓기)'
+            print(f'   출발점 {row["start_id"]}: {where}. 바퀴축 가운데를 십자에.')
             self.lin.flush()
             cmd = self.lin.ask('   로봇을 놓고 물러난 뒤 g+Enter  [s=나중에, r=직전 시도 다시, q=끝내기] ').lower()
             if cmd == 'q':
@@ -732,8 +734,8 @@ class TrialRunner:
         while k < self.a.n:
             s = starts[k % len(starts)]
             p = tc.TRAIN_STARTS[s]
-            print(f'\n── 개입 에피소드 {k + 1}/{self.a.n} ── 출발점 {s}: 앞으로 {p["x"]:.2f} m, 왼쪽(+)으로 {p["y"]:+.2f} m, '
-                  f'각도 {p["heading_deg"]:+d}°')
+            print(f'\n── 개입 에피소드 {k + 1}/{self.a.n} ── 출발점 {s}: '
+                  f'{tc.describe_start(p["x"], p["y"], p["heading_deg"])}')
             self.lin.flush()
             cmd = self.lin.ask('   로봇을 놓고 물러난 뒤 g+Enter  [s=이 출발점 건너뛰기, q=끝내기] ').lower()
             if cmd == 'q':

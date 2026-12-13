@@ -25,7 +25,8 @@ CAUSES = {            # 실패 원인 메뉴
 }
 COLLISION_CAUSES = {'날개에 먼저 닿음', '물건 충돌'}
 
-# project/experiments/make_schedule.py 의 TRAIN_STARTS와 같아야 함 (시험이 비교). x = 앞으로 [m], y = 왼쪽 + [m],
+# project/experiments/make_schedule.py 의 TRAIN_STARTS와 같아야 함 (시험이 비교). x = 앞으로 [m], y = 충전대를 등지고 볼 때 왼쪽 + [m]
+# (사람이 충전대를 마주 보면 오른쪽. Gazebo·2D 시뮬레이터와 같은 좌표). 사람에게는 describe_start()로 말해 줌.
 # heading = 충전대 축과 나란히 충전대를 보는 방향에서 왼쪽(+)으로 돌린 각도
 TRAIN_STARTS = {
     'T1': dict(x=0.70, y=0.10, heading_deg=10),
@@ -34,6 +35,14 @@ TRAIN_STARTS = {
     'T4': dict(x=0.90, y=0.00, heading_deg=-25),
     'T5': dict(x=1.10, y=-0.20, heading_deg=15),
 }
+
+
+def describe_start(x, y, heading_deg):
+    """출발점을 '충전대를 마주 보고 선 사람' 기준의 말로. 좌표의 +y는 마주 본 사람의 오른쪽이다."""
+    x, y, h = float(x), float(y), float(heading_deg)
+    side = '가운데' if abs(y) < 1e-6 else f"{'오른쪽' if y > 0 else '왼쪽'}으로 {abs(y) * 100:.0f} cm"
+    turn = '충전대 축과 나란히' if abs(h) < 1e-6 else f"나란히 놓은 뒤 {'왼쪽' if h > 0 else '오른쪽'}으로 {abs(h):.0f}도 돌리기"
+    return f'충전대를 마주 보고, 판에서 {x * 100:.0f} cm 앞, {side}, {turn}'
 
 
 # ---------------- 파일 ----------------
