@@ -3,7 +3,7 @@
 (()=>{
 const RIG=['rig','L0','L1','L2','L3','L4','bat','fuse','sw','rock','jack','dfr','xl','f1','f2','s1','s2','jp','jm','bm','lk','dp','dm','xp','xm'];
 const RDIV=['vt','vb','vm','res'];                                  // 분압 저항 줄(9번에서 꽂음)
-GUIDE.add({id:'power',title:'전원 잇고 재기',guide:'하드웨어 안내서 5장, README 4장',
+GUIDE.add({id:'power',title:'(원리) 전원이 흐르는 길과 분압',guide:'하드웨어 안내서 5장, README 4장',
 cam:[5,246,80,5,0,9],
 base:[...RIG,'bp'],
 build(c){

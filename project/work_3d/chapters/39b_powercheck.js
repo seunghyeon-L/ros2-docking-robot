@@ -1,6 +1,18 @@
 /* 전원 선 재기(배터리를 잇기 전). 로봇 모형은 39_layout.js를 그대로 씀. 근거: 12/13에 다시 꽂은 전원 선 11가닥(README 4-2 표), README 4-3 멀티미터. */
 {
 const PI=Math.PI,H=47,D=4.2,M=.9,lay=GUIDE.chapters.find(c=>c.id==='layout');
+/* 멀티미터와 프로브 두 개. 39c에서도 씀 */
+GUIDE.m300=(c,pos,ry,sc,reads)=>{const PI=Math.PI;
+  /* 멀티미터 SMG M300 (모양은 단순화) */
+  const me=c.group('meter',pos,{rot:[0,ry,0]});me.scale.setScalar(sc);c.box(32,7,44,0x343a40,[0,3.5,0],{parent:me});c.box(26,.3,11,0xc3cdb4,[0,7.1,-14],{parent:me});
+  for(const [n,s,w,x] of [['l1','1',6,-9],['l0','0.003',18,2],['la','?',6,3]])c.text(s,w,8.8,[x,7.4,-14],{parent:me,name:n,color:'#14181b'});
+  c.box(27,.3,3.4,0x14181b,[0,7.1,-2],{parent:me});['V~','V=','A=','Ω'].forEach((s,i)=>c.text(s,5,3.6,[-9.6+i*6.4,7.2,-6.4],{parent:me,color:'#aab3ba'}));c.box(4,1.6,3,0xffd166,[9.6,7.7,-2],{parent:me,name:'slide'});
+  [['2',45],['20',90],['200',135],['500',180],['OFF',-90]].forEach(([s,a])=>{const r=a*PI/180;c.text(s,5,3.6,[Math.sin(r)*10.4,7.2,10.5-Math.cos(r)*9.4],{parent:me,color:'#aab3ba'});});
+  const hl=(n,l)=>{const g=c.group(n,[0,.25,0],{parent:me});l.forEach(([s,x,z])=>c.text(s,5,3.6,[x,7.2,z],{parent:g,color:'#ffd166',bg:'#343a40'}));};hl('mO',[['Ω',9.6,-6.4],['2',7.35,3.85]]);hl('mV',[['V=',-3.2,-6.4],['20',10.4,10.5]]);
+  for(const [n,s] of reads)c.text(s,20,8.8,[1,7.4,-14],{parent:me,name:n,color:'#14181b'});
+  const di=c.group('dial',[0,7,10.5],{parent:me,rot:[0,-PI/4,0]});c.cyl(6.4,2.2,0x1b1f23,[0,1.1,0],{parent:di});c.box(1.3,.5,5.4,0xffd166,[0,2.4,-3.4],{parent:di});
+  for(const [n,k] of [['prR',0xc8372d],['prB',0x23272b]]){const g=c.group(n);c.cyl(.3,6,0xd5dade,[0,3,0],{parent:g,r2:.9,metal:.8});c.cyl(.9,8,0xd5dade,[0,10,0],{parent:g,metal:.8});c.cyl(2.6,30,k,[0,29,0],{parent:g});c.cyl(3.6,1.6,k,[0,14.5,0],{parent:g});c.wire([[0,0,0],[0,1,0]],.8,k,{name:n+'w'});}
+};
 const geo=(c,n,pts,r=.8)=>{const m=c.P(n);m.geometry.dispose();m.geometry=new c.T.TubeGeometry(new c.T.CatmullRomCurve3(pts.map(p=>Array.isArray(p)?new c.T.Vector3(...p):p),false,'catmullrom',.5),44,r,8);};
 const probe=(c,n,p,rot,end)=>{const V=c.T.Vector3,g=c.P(n);g.position.set(...p);g.rotation.set(...rot);g.updateMatrix();geo(c,n+'w',[new V(0,44,0).applyMatrix4(g.matrix),new V(0,54,0).applyMatrix4(g.matrix),...end]);};
 const BODY=['plate','und','xl','dfr','lev','sw','rock','jack','fuse'],WI=['f1','f2','jp','s1','s2','xp','dp','jm','dm','lk','xm'],MT=['meter','slide','dial','prR','prB','prRw','prBw','mO'],MV=[...MT.slice(0,-1),'mV'];
@@ -20,18 +32,10 @@ cam:[-124,252,164,-54,48,10],
 base:[...BODY,...WI,...MT],
 build(c){
   lay.build(c);
-  /* 멀티미터 SMG M300 (모양은 단순화) */
-  const me=c.group('meter',[14,H+2,38],{rot:[0,-.42,0]});me.scale.setScalar(1.3);c.box(32,7,44,0x343a40,[0,3.5,0],{parent:me});c.box(26,.3,11,0xc3cdb4,[0,7.1,-14],{parent:me});
-  for(const [n,s,w,x] of [['l1','1',6,-9],['l0','0.003',18,2],['la','?',6,3]])c.text(s,w,8.8,[x,7.4,-14],{parent:me,name:n,color:'#14181b'});
-  c.box(27,.3,3.4,0x14181b,[0,7.1,-2],{parent:me});['V~','V=','A=','Ω'].forEach((s,i)=>c.text(s,5,3.6,[-9.6+i*6.4,7.2,-6.4],{parent:me,color:'#aab3ba'}));c.box(4,1.6,3,0xffd166,[9.6,7.7,-2],{parent:me,name:'slide'});
-  [['2',45],['20',90],['200',135],['500',180],['OFF',-90]].forEach(([s,a])=>{const r=a*PI/180;c.text(s,5,3.6,[Math.sin(r)*10.4,7.2,10.5-Math.cos(r)*9.4],{parent:me,color:'#aab3ba'});});
-  const hl=(n,l)=>{const g=c.group(n,[0,.25,0],{parent:me});l.forEach(([s,x,z])=>c.text(s,5,3.6,[x,7.2,z],{parent:g,color:'#ffd166',bg:'#343a40'}));};hl('mO',[['Ω',9.6,-6.4],['2',7.35,3.85]]);hl('mV',[['V=',-3.2,-6.4],['20',10.4,10.5]]);
-  for(const [n,s] of [['v126','12.60'],['vb','12.5'],['v6','5.97']])c.text(s,20,8.8,[1,7.4,-14],{parent:me,name:n,color:'#14181b'});
+  GUIDE.m300(c,[14,H+2,38],-.42,1.3,[['v126','12.60'],['vb','12.5'],['v6','5.97']]);
   /* 충전기 플러그: 끝이 원점, 몸통은 -x */
   const cg=c.group('chg',[-140,H+24,17]);c.cyl(2.7,10,0xc9ced3,[4,0,0],{parent:cg,axis:'x',metal:.7});c.cyl(5.5,20,0x15181b,[-11,0,0],{parent:cg,axis:'x'});c.wire([[-21,0,0],[-34,-1,4],[-50,-12,20],[-70,-30,44]],2,0x15181b,{parent:cg});
   c.wire([[-76.5,62,-42],[-82,78,-48],[-88,84,-58]],1.6,0xd5261f,{name:'bpT'});c.cyl(2.5,10,0xe8c52e,[-89.5,85,-61],{name:'bpT',rot:[PI/2.2,0,0],rough:.6});
-  const di=c.group('dial',[0,7,10.5],{parent:me,rot:[0,-PI/4,0]});c.cyl(6.4,2.2,0x1b1f23,[0,1.1,0],{parent:di});c.box(1.3,.5,5.4,0xffd166,[0,2.4,-3.4],{parent:di});
-  for(const [n,k] of [['prR',0xc8372d],['prB',0x23272b]]){const g=c.group(n);c.cyl(.3,6,0xd5dade,[0,3,0],{parent:g,r2:.9,metal:.8});c.cyl(.9,8,0xd5dade,[0,10,0],{parent:g,metal:.8});c.cyl(2.6,30,k,[0,29,0],{parent:g});c.cyl(3.6,1.6,k,[0,14.5,0],{parent:g});c.wire([[0,0,0],[0,1,0]],.8,k,{name:n+'w'});}
   /* 1장: 빈 구멍 크게 */
   const z=c.group('zoom',[0,0,0]),Bx=(w,h,d,k,x,y,q,o)=>c.box(w,h,d,k,[x,y+h/2,q],{parent:z,...o});Bx(27,38,52,0x9aa2aa,0,0,0,{rough:.6});Bx(11,1,48,0x7f878e,8,37.6,0);c.box(400,3,300,0xd9c3a0,[0,-1.6,0],{parent:z,rough:.95});
   for(let m=0;m<4;m++){const q=(m-1.5)*10.6;c.cyl(4.3,1,0x15181b,[8,38.3,q],{parent:z});c.cyl(2.6,1.1,0xc9a24c,[8,38.4,q],{parent:z,metal:.6});if(m!==1)c.wire([[8,36,q],[8,52,q],[14+m*4,74,q-6],[34,96,q-14]],2.4,0xd5261f,{parent:z});const l=c.group(m===1?'lever':undefined,[-13.5,12,q],{parent:z});c.box(4,24,7.4,0xf26b1d,[-1,12,0],{parent:l});}

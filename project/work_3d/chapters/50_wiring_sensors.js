@@ -1,6 +1,6 @@
 /* 배선 2. 근거: 주말_하드웨어_안내.md 5-3 (c)(d), 5-4 W4~W5-1, README 5-1·5-2·5-3, main.cpp 핀 상수(ENC_*, I2C_*). 순서는 안내서(W4 기울기 센서 → W5 엔코더)를 따름.
    그림 부품은 40장의 GUIDE.hw를 씀. 오른쪽 줄(19,18,17,16)의 순서는 ESP32 DevKitC V4 핀 순서이고 쉴드 실물은 미확인. */
-GUIDE.add({id:'sensors',title:'배선 2: 엔코더와 기울기 센서',guide:'하드웨어 안내서 5장 (W4~W5-1)',
+GUIDE.add({id:'sensors',title:'(원리) 바퀴 센서와 기울기 센서',guide:'하드웨어 안내서 5장 (W4~W5-1)',
 cam:[31,224,54,31,0,4],
 base:['sh'],
 build(c){
