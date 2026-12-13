@@ -78,7 +78,8 @@ def main():
                 m.linear.x, m.angular.z, note = v * key[0], w * key[1], '움직임'
                 if key[0] and time.monotonic() - seen[0] < 1.0 and blocked(pts, key[0]) < NEAR:
                     m.linear.x, note = 0.0, '앞에 물체! 그쪽으로는 안 감'
-            pub.publish(m)
+            if time.monotonic() - t_key < HOLD + .5:      # 멈춘 직후까지만 보냄: 가만히 있을 때 다른 조종(휴대폰)과 섞이지 않게
+                pub.publish(m)
             sys.stdout.write(f'\r속도 {v:.2f} m/s  회전 {w:.1f}  {note:<24}')
             sys.stdout.flush()
     finally:
