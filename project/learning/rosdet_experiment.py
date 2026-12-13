@@ -264,7 +264,7 @@ def _figure(rows, path, n, show=None, title=None):
             y = np.array([100 * r["success_rate"] for r in rr])
             lo, hi = y - [100 * r["ci_low"] for r in rr], np.array([100 * r["ci_high"] for r in rr]) - y
             xs = x + (j - 0.5) * (w + 0.02)
-            ax.bar(xs, y, w, color=plots.SERIES[j], label=lab, edgecolor="white", linewidth=1)
+            ax.bar(xs, y, w, color=("#4A4A4A", "#CFCFCF")[j], label=lab, edgecolor="#4A4A4A", linewidth=.8)   # 단색
             ax.errorbar(xs, y, yerr=[lo, hi], fmt="none", ecolor="#333333", elinewidth=1, capsize=2.5)
             for xi, yi, h in zip(xs, y, hi):
                 ax.text(xi, yi + h + 1.2, f"{yi:.0f}", ha="center", va="bottom", fontsize=8, color=plots.TEXT)

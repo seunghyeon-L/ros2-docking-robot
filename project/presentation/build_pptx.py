@@ -49,7 +49,8 @@ SW_FIGS = REPO / "project" / "sw" / "figs"
 
 FONT = "맑은 고딕"   # 양식 테마의 한글 글꼴. 어느 Windows에나 있어 글자 폭이 바뀌지 않는다.
 MONO = "Consolas"
-BLUE = "0000CC"      # 양식의 소제목 파랑
+BLUE = "0000CC"      # 양식의 제목 파랑(양식이 쓰는 곳에만)
+HEAD = "111111"      # 본문 소제목: 단색
 NAVY = "00002F"      # 양식의 칸 제목 남색
 TEXT = "333333"      # 양식의 본문 회색
 GRAY = "595959"
@@ -173,8 +174,8 @@ def C(t, **kw):    # 코드(경로·토픽)
 
 def H(text, **kw):      # 소제목 (양식의 ● 파랑 제목)
     kw.setdefault("sb", 4)
-    return Para((text, {"b": True, "color": BLUE}), role="head", bullet="dot",
-                bullet_color=BLUE, **kw)
+    return Para((text, {"b": True, "color": HEAD}), role="head", bullet="dot",
+                bullet_color=HEAD, **kw)
 
 
 def D(*runs, **kw):     # "-" 글머리 본문
@@ -363,7 +364,7 @@ def add_slot(slide, x, y, w, h, paras, sizes_for, start, stop, label):
     sh = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, emu(x), emu(y), emu(w), emu(h))
     sh.name = "빈칸: " + label
     sh.fill.solid()
-    sh.fill.fore_color.rgb = RGBColor.from_string("FFF7F0")
+    sh.fill.fore_color.rgb = RGBColor.from_string("F5F5F5")
     sh.line.color.rgb = RGBColor.from_string(RED)
     sh.line.width = Pt(1.25)
     sh.line.dash_style = MSO_LINE_DASH_STYLE.DASH
@@ -767,12 +768,12 @@ def slide5(s):
         tbl.rows[r].height = emu(h)
 
     expl = [
-        T(B("실험 과정 설명", color=BLUE), role="head"),
+        T(B("실험 과정 설명", color=HEAD), role="head"),
         D("출발: 충전대 앞 0.5~1.2 m (시뮬레이션: 옆 ±0.3 m·방향 ±30° 무작위), 실물 0.53~0.86 m"),
         D("어지러움: 시뮬레이션 물건 1~4개(60%는 충전대 옆). 실물은 못 함"),
         D("성공: 접점이 닿고(/dock_contact) 그때 옆 어긋남 ≤ 2 cm·각도 ≤ 10°. 실물 각도는 로봇이 계산한 값"),
         D("시뮬레이터: 2D 직접 제작 + Gazebo 시험. Isaac Sim은 쓰지 않음(공식 최소 VRAM 16GB, 보유 GPU 12GB)"),
-        T(B("결과 설명 (2D 시뮬레이션)", color=BLUE), role="head", sb=5),
+        T(B("결과 설명 (2D 시뮬레이션)", color=HEAD), role="head", sb=5),
         D(B("① 데이터 루프는 효과가 큼: "), "A → C_sim ", N2D.diff("C_rooms", "A_rooms", "near", "clean"), " / ",
           N2D.diff("C_rooms", "A_rooms", "near", "clutter"), " (여러 방에서 배움, 벽 가까이)"),
         D(B("② 잘 만든 고전 방식과 비슷해짐(이기지는 못함): "), "고전 ", N2D.pair("fuzzy", "near", 0), ", C_sim ",
@@ -911,7 +912,7 @@ def real_slide(prs, header_src, title_src):
     add_box(s, tx, 1.2 + th + 0.12, tw, 7.35 - (1.2 + th + 0.12), paras, lambda b: size_map(b, small_delta=1.0), 14, 10.5, "실물 결과 설명", name="실물 결과 설명",
             marg=(0.02, 0.02, 0.02, 0.02))
     set_notes(s, """
-실제 로봇으로 도킹을 9번 시험했습니다. 초록 선이 퍼지, 보라 점선이 모방학습입니다. 옆으로 벗어난 자리에서는 휘어 들어갔고, 충전대를 등지고 출발했을 때는 제자리에서 돌며 충전대를 찾았습니다. 이때 다른 물건을 충전대로 착각했다가 스스로 되돌아오기도 했습니다. 9번 모두 혼자 충전대 판까지 갔고, 시뮬레이션에서만 배운 정책도 실물에서 판까지 갔습니다. 하지만 접점은 2번만 닿았습니다. 모방학습은 2번 모두 접점이 닿지 않아 실패로 기록했습니다. 사진처럼 비스듬히 닿아 접점 두 줄 중 하나가 뜬 것이 주된 원인으로 보입니다. 다음에는 비스듬해도 닿는 말랑한 접점과, 닿기 직전에 자세를 바로잡는 동작을 넣겠습니다. 횟수가 적어서 성공률이나 어느 방식이 낫다고는 말할 수 없습니다.
+실제 로봇으로 도킹을 9번 시험했습니다. 검은 선이 퍼지, 회색 점선이 모방학습입니다. 옆으로 벗어난 자리에서는 휘어 들어갔고, 충전대를 등지고 출발했을 때는 제자리에서 돌며 충전대를 찾았습니다. 이때 다른 물건을 충전대로 착각했다가 스스로 되돌아오기도 했습니다. 9번 모두 혼자 충전대 판까지 갔고, 시뮬레이션에서만 배운 정책도 실물에서 판까지 갔습니다. 하지만 접점은 2번만 닿았습니다. 모방학습은 2번 모두 접점이 닿지 않아 실패로 기록했습니다. 사진처럼 비스듬히 닿아 접점 두 줄 중 하나가 뜬 것이 주된 원인으로 보입니다. 다음에는 비스듬해도 닿는 말랑한 접점과, 닿기 직전에 자세를 바로잡는 동작을 넣겠습니다. 횟수가 적어서 성공률이나 어느 방식이 낫다고는 말할 수 없습니다.
 (약 50초)
 """)
 
@@ -953,10 +954,10 @@ def appendix(prs, header_src, title_src):
     s = new_appendix_slide(prs, header_src, title_src, "(부록) 모방학습 데이터 루프 — 왜 강화학습이 아닌가? C_sim과 C_real")
     x, y, w, h = add_picture_fit(s, FIGS / "data_loop.png", 0.3, 1.2, 9.2, 6.2, halign="left")
     paras = [
-        T(B("왜 강화학습이 아니라 모방학습인가?", color=BLUE), role="head"),
+        T(B("왜 강화학습이 아니라 모방학습인가?", color=HEAD), role="head"),
         D("정답을 아는 선생(시뮬레이션)이 있어 따라 하기가 빠르고, 실물에서는 실패 순간 사람이 정답을 줌"),
         D("보상 설계가 필요 없음(강화학습 도킹 [9]은 보상이 드물어 학습이 어려움)"),
-        T(B("C_sim과 C_real은 무엇이 다른가?", color=BLUE), role="head", sb=10),
+        T(B("C_sim과 C_real은 무엇이 다른가?", color=HEAD), role="head", sb=10),
         D(B("C_sim"), " = 2D 시뮬레이터에서 자동 선생(정답 위치를 아는 퍼지)이 A가 지나간 모든 장면에 정답을 붙여 "
           "4회차 미세조정. 사람 개입 아님"),
         D(B("C_real"), " = 실물에서 A + 사람 키보드 개입 장면으로 미세조정(아직 안 함)"),
@@ -976,7 +977,7 @@ C_sim = 2D 시뮬레이터에서 자동 선생(정답 위치를 아는 퍼지)�
     rx = x + w + 0.25
     rw = 13.1 - rx
     paras = [
-        T(B("전원은 안전한가?", color=BLUE), role="head"),
+        T(B("전원은 안전한가?", color=HEAD), role="head"),
         D("퓨즈를 배터리 바로 뒤, 실측 0~7단계 통과"),
         D("배터리 10.2 V 아래 10초면 Pi를 정상 종료하도록 설계(노드 작성, 실물 미시험. 분압 연결 전이고 자동 종료는 기본 꺼짐)"),
     ]
@@ -995,7 +996,7 @@ C_sim = 2D 시뮬레이터에서 자동 선생(정답 위치를 아는 퍼지)�
     _, _, th = add_table(s, rx, ty, [0.5, 1.15, rw - 1.65], rows, lambda b: size_map(b), 12, 10, 2.4,
                          "부록3 실측 표")
     paras = [
-        T(B("Pi가 멈추면?", color=BLUE), role="head"),
+        T(B("Pi가 멈추면?", color=HEAD), role="head"),
         D("ESP32 motor 태스크가 10 ms마다 명령 끊김을 확인. 명령이 0.2 s 끊기면 0.20~0.21 s에 정지가 시작되고, "
           "출력이 0이 되기까지 최대 0.2 s 더 걸린다(코드 기준). 12/13 실제 ESP32(모터 전원 없이, 출력 15%)에서 20번 모두 약 0.24 s에 0이 됨. 출력이 0이 되면 STBY LOW"),
     ]

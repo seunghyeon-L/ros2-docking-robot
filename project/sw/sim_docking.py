@@ -115,12 +115,13 @@ def _plot_membership():
     # 소속 함수
     fig, ax = plt.subplots(1, 2, figsize=(9, 2.8))
     xs = [i / 1000 for i in range(0, 1001)]
-    for k, f in D_SETS.items():
-        ax[0].plot(xs, [f(x) for x in xs], label=k)
+    ST = [dict(color="#111111", ls="-"), dict(color="#777777", ls="-"), dict(color="#111111", ls="--"), dict(color="#777777", ls="--"), dict(color="#111111", ls=":")]   # 단색
+    for k, f, st in zip(D_SETS, D_SETS.values(), ST):
+        ax[0].plot(xs, [f(x) for x in xs], label=k, lw=1.8, **st)
     ax[0].set_title("거리 d 소속 함수"); ax[0].set_xlabel("d [m]"); ax[0].legend(fontsize=8)
     as_ = [i / 10 for i in range(-350, 351)]
-    for k, f in A_SETS.items():
-        ax[1].plot(as_, [f(a) for a in as_], label=k)
+    for k, f, st in zip(A_SETS, A_SETS.values(), ST):
+        ax[1].plot(as_, [f(a) for a in as_], label=k, lw=1.8, **st)
     ax[1].set_title("방향 오차 α 소속 함수 (+는 왼쪽)"); ax[1].set_xlabel("α [도]"); ax[1].legend(fontsize=7, ncol=2)
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "membership.png"), dpi=170); plt.close(fig)
 

@@ -106,7 +106,7 @@ def fig_system():
     items = [(108, 8.0, LINE, "-", "ROS 2 토픽"), (108, 4.4, C_DATA, "--", "기록 · 파일"),
              (127, 8.0, C_HUMAN, "-", "사람 명령"), (127, 4.4, C_AUTO, "-", "자동 명령")]
     for lx, ly, col, ls, txt in items:
-        ax.plot([lx, lx + 5], [ly, ly], color=col, lw=2.4, ls=ls)
+        ax.plot([lx, lx + 5], [ly, ly], color=col, lw=2.0 + (1.9 if col == C_HUMAN else 0), ls=ls)
         label(ax, lx + 6.2, ly, txt, color=INK, fs=12, bold=False, ha="left", bg=None)
     return save(fig, "system_architecture")
 
@@ -220,7 +220,7 @@ def fig_loop():
     curved(ax, (66, 51), (84, 65), -0.35, C_AUTO)
     label(ax, 97, 47, "실물 데이터 루프", color=C_DATA, fs=19, bg=None)
     label(ax, 97, 41.5, "HG-DAgger 방식", color=C_DATA, fs=14, bg=None)
-    label(ax, 97, 36.5, "이번 학기: 1회차 목표", color=SUB, fs=12.5, bold=False, bg=None)
+    label(ax, 97, 36.5, "이번 학기: 추후 과제", color=SUB, fs=12.5, bold=False, bg=None)
     label(ax, 135, 61, "실패할 때", color=C_HUMAN, fs=12.5, bg=None)
     label(ax, 136.5, 21, "기록", color=C_DATA, fs=12.5, bg=None)
     label(ax, 62, 17.5, "데이터 합치기", color=C_DATA, fs=12.5, bg=None)
@@ -228,14 +228,14 @@ def fig_loop():
 
     # 왜 개입 데이터인가
     ax.add_patch(FancyBboxPatch((2, 2), 42, 55, boxstyle="round,pad=0,rounding_size=1.2", fc="#FAFAFA",
-                                ec="#DADCE0", lw=1.5, zorder=1))
+                                ec="#D0D0D0", lw=1.5, zorder=1))
     ax.text(4.5, 54, "왜 사람 개입 데이터인가", ha="left", va="top", fontsize=15, fontweight="bold",
             color=INK, zorder=2)
     # C_sim(2D 시뮬레이터, 자동 선생 교정)과 C_real(실물, 사람 키보드 개입)을 구분 (12/12 리뷰 1-1)
     lines = ["시연만 본 정책은 경로를", "벗어나면 돌아오는 법을 모름",
              "", "틀어진 순간에 사람이 고친", "'회복' 장면을 모아 다시 학습",
              "", "비교 대상", "퍼지 = 사람이 쓴 규칙", "A = 시뮬레이션 시연만 (BC)",
-             "C_sim = 시뮬 자동 선생 교정 3회차", "    (사람 개입 아님)", "C_real = A + 실물 키보드 개입"]
+             "C_sim = 시뮬 자동 선생 교정", "    (사람 개입 아님)", "C_real = A + 실물 키보드 개입"]
     y = 47.5
     for ln in lines:
         if ln == "":
@@ -258,7 +258,7 @@ def fig_sequence():
     X = [x0 + i * dx for i in range(len(parts))]
     for x, (n, k) in zip(X, parts):
         box(ax, x - 7.3, top - 8, 14.6, 7.5, k, n, fs=13, name_color=PAL[k][1], lw=2.0)
-        ax.plot([x, x], [top - 8, 2], color="#9AA0A6", lw=1.3, ls=(0, (4, 3)), zorder=1)
+        ax.plot([x, x], [top - 8, 2], color="#9A9A9A", lw=1.3, ls=(0, (4, 3)), zorder=1)
 
     def msg(i, j, y, text, color=LINE, ls="-", fs=12.5):
         arrow(ax, (X[i], y), (X[j], y), color=color, ls=ls, lw=2.0, ms=15)
@@ -269,7 +269,7 @@ def fig_sequence():
         cx = X[i] if cx is None else cx
         f, e = PAL[kind]
         ax.add_patch(FancyBboxPatch((cx - w / 2, y - 1.9), w, 3.8, boxstyle="round,pad=0,rounding_size=0.6",
-                                    fc="#FFFDE7", ec="#C9B458", lw=1.2, zorder=5))
+                                    fc="#F3F3F3", ec="#8C8C8C", lw=1.2, zorder=5))
         ax.text(cx, y, text, ha="center", va="center", fontsize=12, color=INK, zorder=6)
 
     def frame(y0, y1, tag, color):
@@ -305,7 +305,7 @@ def fig_sequence():
 # --------------------------------------------------------------------------- e. 전원 배선 + 핀맵
 def fig_power():
     fig, ax = new_fig(12, 7.5)          # 144 x 90
-    RED = "#C5221F"
+    RED = "#1A1A1A"
 
     def wire(pts, lw=3.2, color=RED):
         ax.plot([q[0] for q in pts], [q[1] for q in pts], color=color, lw=lw, zorder=2,
@@ -340,12 +340,12 @@ def fig_power():
     wire([(cB, 31), (cB, 27)], color=C_ESP, lw=2.6)
     wire([(cC, 31), (cC, 27)], color=C_ESP, lw=2.0)
     box(ax, 1, 18, 24, 9, "pi", "Raspberry Pi 5", "USB-C · 라이다와\nESP32에 USB 전원", sub_fs=12)
-    box(ax, 30, 18, 24, 9, "esp", "TB6612 VM", "모터 ×2 (납땜 후)", sub_fs=12)
+    box(ax, 30, 18, 24, 9, "esp", "TB6612 VM", "모터 ×2", sub_fs=12)
     box(ax, 59, 18, 24, 9, "esp", "ESP32 GPIO34", "12.6 V → 1.48 V", sub_fs=12)
 
     # GND 메모
     ax.add_patch(FancyBboxPatch((1, 1), 84, 14.5, boxstyle="round,pad=0,rounding_size=1.0", fc="#FAFAFA",
-                                ec="#9AA0A6", lw=1.4, zorder=1))
+                                ec="#9A9A9A", lw=1.4, zorder=1))
     ax.text(3, 13.3, "GND (-) 연결", fontsize=13.5, fontweight="bold", color=INK, va="center")
     g = ["배터리 - → L3 (DC 잭 -, DFR0884 IN-) → L4 (XL4016 IN-, 분압 아래 끝)",
          "모터 전류 귀환: XL4016 OUT- ─ 굵고 짧은 선 ─ TB6612 GND",
@@ -355,7 +355,7 @@ def fig_power():
 
     # 설계 요점
     ax.add_patch(FancyBboxPatch((31, 68), 54, 21, boxstyle="round,pad=0,rounding_size=1.0", fc="#FAFAFA",
-                                ec="#9AA0A6", lw=1.4, zorder=1))
+                                ec="#9A9A9A", lw=1.4, zorder=1))
     ax.text(33, 86.6, "전원 설계 요점 (12/9 확정)", fontsize=13.5, fontweight="bold", color=INK, va="center")
     pts = ["퓨즈를 배터리 바로 뒤에: 충전구 합선도 막음",
            "10.2 V 아래면 Pi 종료하도록 설계",
@@ -373,14 +373,14 @@ def fig_power():
             ("엔코더 왼쪽 A / B", "16 / 17"),
             ("엔코더 오른쪽 A / B", "18 / 19"),
             ("MPU-6050 SDA / SCL", "21 / 22"),
-            ("도킹 접점 (추천안)", "23"),
+            ("도킹 접점", "23"),
             ("배터리 전압 (ADC1)", "34"),
             ("Pi 5 ↔ ESP32", "USB, 921600 bps"),
             ("3.3 V 공급", "TB6612 VCC · 엔코더 · IMU")]
     rh, y = 6.2, 84
     for k, (a, b) in enumerate(rows):
-        fc = "#FFFFFF" if k % 2 else "#FEF7EE"
-        ax.add_patch(Rectangle((tx, y - rh), tw, rh, fc=fc, ec="#E8D5BE", lw=0.8, zorder=1))
+        fc = "#FFFFFF" if k % 2 else "#F3F3F3"
+        ax.add_patch(Rectangle((tx, y - rh), tw, rh, fc=fc, ec="#CFCFCF", lw=0.8, zorder=1))
         ax.text(tx + 1.2, y - rh / 2, a, fontsize=12.2, color=INK, va="center")
         ax.text(tx + tw - 1.2, y - rh / 2, b, fontsize=12.5, color=C_ESP, fontweight="bold", va="center",
                 ha="right")
@@ -404,7 +404,7 @@ def fig_dock():
     PLATE_W, ARM_LEN, ARM_DEG = 0.08, 0.20, 60.0
     ca, sa = math.cos(math.radians(ARM_DEG)), math.sin(math.radians(ARM_DEG))
     tipx, tipy = PLATE_W / 2 + ARM_LEN * sa, ARM_LEN * ca          # (0.2132, 0.100)
-    DOCK_C = "#3C4043"
+    DOCK_C = "#2A2A2A"
 
     fig = plt.figure(figsize=(12, 7.0), facecolor="white")
     a1 = fig.add_axes([0.01, 0.215, 0.63, 0.72])
@@ -417,7 +417,7 @@ def fig_dock():
     fig.text(0.675, 0.965, "출발 범위와 성공 기준", fontsize=17, fontweight="bold", color=INK, va="center")
 
     def dock(a, lw=6):
-        a.plot([-PLATE_W / 2, PLATE_W / 2], [0, 0], color="#B45309", lw=lw + 2, solid_capstyle="butt", zorder=3)
+        a.plot([-PLATE_W / 2, PLATE_W / 2], [0, 0], color="#7A7A7A", lw=lw + 2, solid_capstyle="butt", zorder=3)
         a.plot([PLATE_W / 2, tipx], [0, tipy], color=DOCK_C, lw=lw, solid_capstyle="round", zorder=3)
         a.plot([-PLATE_W / 2, -tipx], [0, tipy], color=DOCK_C, lw=lw, solid_capstyle="round", zorder=3)
 
@@ -432,13 +432,13 @@ def fig_dock():
     a = a1
     a.set_xlim(-0.30, 0.30)
     a.set_ylim(-0.06, 0.29)
-    a.plot([0, 0], [0, 0.27], color="#9AA0A6", lw=1, ls=":", zorder=1)
+    a.plot([0, 0], [0, 0.27], color="#9A9A9A", lw=1, ls=":", zorder=1)
     a.add_patch(Rectangle((-0.095, 0.07), 0.19, 0.16, fc="#FFFFFF", ec=C_HW, lw=1.6, ls="--", zorder=1))
     a.add_patch(FancyBboxPatch((-0.075, 0.04), 0.15, 0.03, boxstyle="round,pad=0,rounding_size=0.008",
                                fc=PAL["pi"][0], ec=C_AUTO, lw=2, zorder=2))
-    a.add_patch(Rectangle((-0.02, 0.0), 0.04, 0.04, fc="#F4B400", ec="#B45309", lw=1.6, zorder=4))
+    a.add_patch(Rectangle((-0.02, 0.0), 0.04, 0.04, fc="#BDBDBD", ec="#7A7A7A", lw=1.6, zorder=4))
     for sx in (-1, 1):
-        a.add_patch(Rectangle((sx * 0.0625 - 0.013, 0.12 - 0.0325), 0.026, 0.065, fc="#3C4043", ec="none",
+        a.add_patch(Rectangle((sx * 0.0625 - 0.013, 0.12 - 0.0325), 0.026, 0.065, fc="#2A2A2A", ec="none",
                               zorder=2))
     a.plot([-0.115, 0.115], [0.12, 0.12], color=C_HW, lw=1.3, ls="-.", zorder=2)
     a.text(0.0, 0.195, "바퀴 지름 65 mm · 간격 125 mm\n차체 약 0.21 × 0.19 m (근삿값)", fontsize=12.5,
@@ -472,12 +472,12 @@ def fig_dock():
     need0 = (0.075 - PLATE_W / 2) / math.tan(math.radians(ARM_DEG))
     need2 = (0.075 + 0.02 - PLATE_W / 2) / math.tan(math.radians(ARM_DEG))
     fig.text(0.012, 0.19,
-             "노란 칸 = 로봇 접점(동테이프 2줄, 범퍼보다 약 4 cm 앞으로 튀어나온 폼 조각) · 주황 판 = 충전대 접점판 · 충전대 높이 0.20 m\n"
+             "회색 칸 = 로봇 접점(동테이프 2줄, 범퍼보다 약 4 cm 앞으로 튀어나온 폼 조각) · 회색 판 = 충전대 접점판 · 충전대 높이 0.20 m\n"
              "판에서 z만큼 앞의 충전대 폭 = 0.08 + 2·z·tan60°. 범퍼(폭 0.15 m) 모서리가 날개에 안 닿으려면 접점 돌출 ≥ (옆 어긋남 + 0.075 - 0.04) / tan60°\n"
              f"→ 정면이면 {need0 * 100:.1f} cm, 옆으로 2 cm 어긋나면 {need2 * 100:.1f} cm → 여유를 두고 약 4 cm (계산, 평평한 범퍼 가정)\n"
-             "→ 접점 끝 ~ 바퀴축 약 0.12 m. 실물 범퍼 모양·치수는 조립 후 실측해서 시뮬레이터·인식 노드 값을 고침",
+             "→ 접점 끝 ~ 바퀴축 약 0.12 m (12/14 실물에서 잰 값 0.119 m)",
              fontsize=12.5, color=INK, ha="left", va="top", linespacing=1.4,
-             bbox=dict(boxstyle="round,pad=0.4", fc="#FFFDE7", ec="#C9B458"))
+             bbox=dict(boxstyle="round,pad=0.4", fc="#F3F3F3", ec="#8C8C8C"))
 
     # ---------------- 오른쪽: 출발 범위
     a = a2
@@ -486,7 +486,7 @@ def fig_dock():
     a.add_patch(Rectangle((-0.3, 0.5), 0.6, 0.7, fc=PAL["desk"][0], ec=C_DESK, lw=1.6, ls="--", zorder=1))
     a.text(0, 1.255, "출발 범위 (시뮬레이션)", fontsize=13.5, color=C_DESK, ha="center", fontweight="bold")
     dock(a, lw=3.5)
-    a.plot([0, 0], [0, 1.2], color="#9AA0A6", lw=1, ls=":")
+    a.plot([0, 0], [0, 1.2], color="#9A9A9A", lw=1, ls=":")
     a.text(-0.02, 0.24, "충전대 축", fontsize=12, color=SUB, ha="right", rotation=90, va="center")
     # 로봇 하나
     rx, ry, hd = 0.17, 0.92, math.radians(-90 - 22)

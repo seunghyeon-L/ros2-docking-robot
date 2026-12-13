@@ -22,9 +22,9 @@ plt = DS.plt
 OFF = 0.119                                    # 바퀴축 -> 접점 블록 앞면 [m] (12/14 사용자가 잼)
 RUNS = [("fz01", "퍼지", .5), ("fz02", "퍼지", .5), ("fz03", "퍼지", .5), ("fz04", "퍼지", .5), ("fz05_side", "퍼지", 1.), ("fz06_side", "퍼지", 1.),
         ("fz07_back", "퍼지", 1.), ("C01_right", "모방학습 C", 1.), ("C02_left", "모방학습 C", 1.)]
-COL = {"퍼지": "#137333", "모방학습 C": "#7B2CBF"}
+COL = {"퍼지": "#1A1A1A", "모방학습 C": "#8A8A8A"}         # 단색: 검정 실선 / 회색 점선
 LS = {"퍼지": "-", "모방학습 C": (0, (5, 1.6))}
-INK, SUB, GRID = "#202124", "#4B5563", "#E3E6EA"
+INK, SUB, GRID = "#1A1A1A", "#4A4A4A", "#E4E4E4"
 
 
 def pose(x, y, yaw):
@@ -156,9 +156,9 @@ def scan_ax(ax, fs, ms, lw):
     R = np.array([[np.cos(w), -np.sin(w)], [np.sin(w), np.cos(w)]])
     s3 = np.sin(np.radians(60))
     P = np.array([[.1, -.04 - .2 * s3], [0, -.04], [0, .04], [.1, .04 + .2 * s3]]) @ R.T + [X, Y]
-    ax.plot(-P[:, 1], P[:, 0], color="#EF9F27", lw=lw * 4.2, solid_capstyle="round", solid_joinstyle="round", zorder=2, alpha=.75)
-    ax.plot(-y, x, "o", ms=ms, color="#1A56C4", mew=0, zorder=3)
-    ax.add_patch(plt.Polygon(np.array([[-.05, -.12], [.05, -.12], [.05, .08], [-.05, .08]]), fc="#D3D6DB", ec=SUB, lw=.8, zorder=1))
+    ax.plot(-P[:, 1], P[:, 0], color="#C6C6C6", lw=lw * 4.2, solid_capstyle="round", solid_joinstyle="round", zorder=2)
+    ax.plot(-y, x, "o", ms=ms, color="#111111", mew=0, zorder=3)
+    ax.add_patch(plt.Polygon(np.array([[-.05, -.12], [.05, -.12], [.05, .08], [-.05, .08]]), fc="#DADADA", ec=SUB, lw=.8, zorder=1))
     ax.annotate("", (0, .16), (0, 0), arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.1, mutation_scale=9), zorder=4)
     style(ax, fs)
     return X, Y
@@ -173,7 +173,7 @@ def fig_scan():
     ax.text(.08, -.03, "로봇", fontsize=10, color=INK, va="center")
     ax.text(-Y + .25, X - .02, "프로그램이 찾은\n충전대", fontsize=10, color=INK, va="center")
     fig.suptitle("실제 라이다가 본 모습과 찾은 충전대 (12월 14일)", fontsize=12, weight="bold", color=INK, x=.02, ha="left", y=.975)
-    fig.text(.02, .885, "파란 점: 라이다로 잰 거리(4초의 가운데 값).  주황: 로봇이 찾았다고 한 자리에 그린 충전대", fontsize=8.4, color=SUB, ha="left")
+    fig.text(.02, .885, "검은 점: 라이다로 잰 거리(4초의 가운데 값).  굵은 회색 선: 로봇이 찾았다고 한 자리에 그린 충전대", fontsize=8.4, color=SUB, ha="left")
     fig.subplots_adjust(left=.085, right=.985, top=.87, bottom=.065)
     fig.savefig(DS.OUT / "real_scan.png", dpi=220, facecolor="white")
     plt.close(fig)
@@ -211,7 +211,7 @@ def fig_paper():
     ax.set_xticks([-.25, 0, .25, .5], ["왼 25", "0", "오른 25", "50 cm"])
     ax.set_yticks([0, .25, .5, .75], ["0", "25", "50", "75"])
     ax.text(.075, -.03, "로봇", fontsize=7.2, color=INK, va="center")
-    ax.text(.02, .60, "파랑: 실제 라이다 거리값\n주황: 로봇이 찾은 충전대", fontsize=7.2, color=INK, va="center", ha="center", linespacing=1.3)
+    ax.text(.02, .60, "검은 점: 실제 라이다 거리값\n회색 선: 로봇이 찾은 충전대", fontsize=7.2, color=INK, va="center", ha="center", linespacing=1.3)
     fig.subplots_adjust(left=.09, right=.995, top=.99, bottom=.09)
     fig.savefig(DS.OUT / "paper_real_scan.png", dpi=500, facecolor="white")
     plt.close(fig)

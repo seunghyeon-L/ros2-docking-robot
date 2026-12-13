@@ -120,7 +120,7 @@ def contact():
     ax.add_patch(Rectangle((23, 28.6), 10, 3.2, fc="white", ec=INK, lw=1)); ax.text(28, 34.2, "1 kΩ", fontsize=7.2, ha="center", va="center", color=INK)
     ax.plot([28, 28], [11.2, 8.2], color=INK, lw=1.2); ax.add_patch(Rectangle((26.4, 2.8), 3.2, 5.4, fc="white", ec=INK, lw=1))
     ax.text(31.2, 5.5, "10 kΩ → 0 V", fontsize=7.2, ha="left", va="center", color=INK)
-    ax.add_patch(Rectangle((50.5, 5), 4.2, 31, fc="#F3D9B5", ec=E[1], lw=1.2))
+    ax.add_patch(Rectangle((50.5, 5), 4.2, 31, fc="#D6D6D6", ec=E[1], lw=1.2))
     ax.text(57.6, 20.7, "충전대 동테이프", fontsize=7.2, rotation=90, ha="center", va="center", color=INK)
     arrow(ax, (45.8, 20.7), (49.8, 20.7), P[1])
     ax.text(45, 20.7, "닿으면 이어짐", fontsize=7.2, ha="right", va="center", color=P[1], weight="bold")
@@ -135,15 +135,15 @@ def starts():
     fig, ax = canvas(2.35)
     k, cx, y0 = 46, 30, 53.5
     X = lambda x, y: (cx + y * k * 1.35, y0 - x * k)         # y(+)는 충전대를 등지고 볼 때 왼쪽 = 이 그림의 오른쪽(gz_geom.py와 같음)
-    ax.add_patch(Rectangle((2, 57), 63, 1.6, fc="#C9CED6", ec="none")); ax.text(64.5, 55.2, "벽", fontsize=7.2, ha="right", va="center", color=SUB)
+    ax.add_patch(Rectangle((2, 57), 63, 1.6, fc="#CCCCCC", ec="none")); ax.text(64.5, 55.2, "벽", fontsize=7.2, ha="right", va="center", color=SUB)
     ax.plot([X(.1, .213)[0], X(0, .04)[0], X(0, -.04)[0], X(.1, -.213)[0]], [X(.1, 0)[1], y0, y0, X(.1, 0)[1]], color=INK, lw=2.6)
     ax.text(cx, y0 - 2.4, "충전대", fontsize=7.2, ha="center", va="center", color=INK, weight="bold")
     ax.plot([cx, cx], [y0 - 4.6, y0 - 1.06 * k], color=SUB, lw=.7, ls=(0, (5, 3)))
     for n, x, y, h in STARTS:
         a, b = X(x, y)
         t = math.radians(h)
-        arrow(ax, (a, b), (a - 7 * math.sin(t), b + 7 * math.cos(t)), BLUE, lw=1.3)
-        ax.plot([a], [b], "o", ms=4.2, color=BLUE)
+        arrow(ax, (a, b), (a - 7 * math.sin(t), b + 7 * math.cos(t)), INK, lw=1.3)
+        ax.plot([a], [b], "o", ms=4.2, color=INK)
         dx, dy = {"S4": (-6.2, 3.5), "S5": (6.2, 3.5)}.get(n, (3.4, -.6))
         ax.text(a + dx, b + dy, n, fontsize=7.4, ha="center", va="center", color=INK, weight="bold")
     for d in (.6, .8, 1.0):
@@ -152,7 +152,7 @@ def starts():
     save(fig, "paper_starts.png")
 
 
-BLUE, ORANGE, GRID = "#2a78d6", "#eb6834", "#E3E6EA"
+DARK, LIGHT, GRID = "#4A4A4A", "#CFCFCF", "#E4E4E4"       # 단색: 깨끗함 = 진한 회색, 어지러움 = 연한 회색
 
 
 def bars(name, groups, h=1.8, ymax=100):
@@ -165,7 +165,7 @@ def bars(name, groups, h=1.8, ymax=100):
             r = N.ROWS[c]
             v, lo, hi = (100 * float(r[k]) for k in ("success_rate", "ci_low", "ci_high"))
             x = g + (j - .5) * (bw + .04)
-            ax.bar(x, v, bw, color=(BLUE, ORANGE)[j], zorder=2)
+            ax.bar(x, v, bw, color=(DARK, LIGHT)[j], ec=DARK, lw=.7, zorder=2)
             ax.errorbar(x, v, [[v - lo], [hi - v]], color=INK, lw=.8, capsize=2, zorder=3)
             ax.text(x, hi + 1.5, "%.0f" % v, ha="center", va="bottom", fontsize=7.4, color=INK)
     ax.set_xticks(range(len(groups)), [g[0] for g in groups], fontsize=7.2, color=INK, linespacing=1.15)
@@ -176,9 +176,9 @@ def bars(name, groups, h=1.8, ymax=100):
     ax.tick_params(length=0)
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)
-    ax.spines["bottom"].set_color("#9AA0A6")
+    ax.spines["bottom"].set_color("#9A9A9A")
     ax.set_ylabel("성공률 (%)", fontsize=7, color=SUB, labelpad=1)
-    hs = [Rectangle((0, 0), 1, 1, fc=c) for c in (BLUE, ORANGE)]
+    hs = [Rectangle((0, 0), 1, 1, fc=c, ec=DARK, lw=.7) for c in (DARK, LIGHT)]
     fig.legend(hs, ["깨끗함", "어지러움"], loc="upper center", ncol=2, frameon=False, fontsize=7.2, handlelength=1, handleheight=1, columnspacing=1.6, borderaxespad=.1)
     save(fig, name)
 

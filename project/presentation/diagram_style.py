@@ -1,8 +1,6 @@
 """발표 그림 공통 스타일과 그리기 도우미 (matplotlib).
 
-색: 기기마다 한 색을 정해 모든 그림에서 같이 쓴다.
-  데스크탑 = 파랑, Raspberry Pi = 초록, ESP32 = 주황, 센서·구동부 = 회색,
-  사람 개입 = 빨강, 데이터·학습 = 보라.
+색: 실제 사진 말고는 모두 검정·회색(단색). 구분은 진하기, 선 굵기(사람 명령이 가장 굵음), 점선(기록)으로 한다.
 좌표: 그림 크기(인치) x 12 = 좌표 단위(1단위 = 1/12인치 = 6pt). 글자 크기는 pt.
 """
 from pathlib import Path
@@ -24,21 +22,22 @@ for _f in ("malgun.ttf", "malgunbd.ttf"):
 plt.rcParams["font.family"] = "Malgun Gothic"
 plt.rcParams["axes.unicode_minus"] = False
 
-# (채움, 테두리·글자 강조)
+# (채움, 테두리·글자 강조). 12/14 사용자 요청으로 모두 검정·회색. 구분은 진하기, 선 굵기, 점선으로 한다.
 PAL = {
-    "desk": ("#E8F0FE", "#1A56C4"),
-    "pi": ("#E6F4EA", "#137333"),
-    "esp": ("#FEF1E0", "#B45309"),
-    "hw": ("#F1F3F4", "#4B5563"),
-    "human": ("#FCE8E6", "#B3261E"),
-    "data": ("#F3E8FD", "#7B2CBF"),
-    "plain": ("#FFFFFF", "#3C4043"),
-    "ok": ("#E6F4EA", "#137333"),
-    "bad": ("#FCE8E6", "#B3261E"),
+    "desk": ("#F6F6F6", "#3A3A3A"),
+    "pi": ("#ECECEC", "#2E2E2E"),
+    "esp": ("#F6F6F6", "#3B3B3B"),
+    "hw": ("#FFFFFF", "#6B6B6B"),
+    "human": ("#FFFFFF", "#000000"),
+    "data": ("#F6F6F6", "#555555"),
+    "plain": ("#FFFFFF", "#3C3C3C"),
+    "ok": ("#E2E2E2", "#111111"),
+    "bad": ("#FFFFFF", "#111111"),
 }
-INK = "#202124"
-SUB = "#4B5563"
-LINE = "#3C4043"
+HUMAN_LW = 1.5                 # 사람 명령 선은 다른 선보다 이만큼 굵게
+INK = "#1A1A1A"
+SUB = "#4A4A4A"
+LINE = "#707070"
 UNIT = 12  # 1인치당 좌표 단위
 
 FS_NAME = 15      # 상자 제목
@@ -112,6 +111,8 @@ def label(ax, x, y, text, color=LINE, fs=FS_TOPIC, bold=True, bg="white", ha="ce
 
 def arrow(ax, p1, p2, color=LINE, lw=2.0, ls="-", both=False, z=4, ms=18, shrink=0):
     style = "<|-|>" if both else "-|>"
+    if color == PAL["human"][1]:
+        lw += HUMAN_LW
     a = FancyArrowPatch(p1, p2, arrowstyle=style, mutation_scale=ms, color=color, lw=lw, ls=ls,
                         zorder=z, shrinkA=shrink, shrinkB=shrink, joinstyle="miter", capstyle="butt")
     ax.add_patch(a)
