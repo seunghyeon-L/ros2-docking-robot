@@ -578,7 +578,7 @@ def build_paper(x: Hwpx, text, info, author):
              p_h2=x.para(84, "LEFT", prev=800, nxt=350, keep=True), p_h3=x.para(84, "LEFT", prev=400, nxt=150, keep=True),
              p_cap=x.para(14, "CENTER", prev=150, nxt=450, line=125), p_capt=x.para(14, "CENTER", prev=300, nxt=100, line=125, keep=True), p_pic=x.para(14, "CENTER", prev=350, line=100, keep=True),
              p_tbl=x.para(14, "CENTER", line=100), p_gap=x.para(84, line=70), p_center=x.para(14, "CENTER", line=125),
-             p_left=x.para(84, "LEFT", line=125), p_cell_pic=x.para(14, "CENTER", line=100), p_ref=x.para(84, left=1500, intent=-1500, line=135),
+             p_left=x.para(84, "LEFT", line=125), p_cell_pic=x.para(14, "CENTER", line=100), p_ref=x.para(84, "LEFT", left=1500, intent=-1500, line=135),
              cap_pt=8.8, cell_pt=8.2, max_h=95, photo_h=58, center_len=12)
     meta = dict(re.findall(r"(?m)^> (\S+?): (.+)$", text))
     me = info["논문저자"][author]
