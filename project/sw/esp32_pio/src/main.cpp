@@ -72,7 +72,7 @@ const int BATT_PIN = 34;          // 배터리 분압 가운데 점 (ADC1, 입�
 const uint32_t SERIAL_BAUD = 921600;  // micro-ROS 통로. 115200은 /odom 50Hz에 모자람(계산, README F-2)
 const float WHEEL_R = 0.0325f;    // 바퀴 반지름 [m] (12/12 실측: 지름 65mm)
 const float TRACK = 0.125f;       // 바퀴 간격 [m] (12/12 실측 125mm, 바퀴가 흔들려 손으로 잡고 잼 → ±수 mm, 제자리 회전으로 보정 예정)
-const int   CPR = 2520;           // 바퀴 1바퀴 카운트 (모터축 7펄스 가정, 실측 예정)
+const int   CPR = 4729;           // 바퀴 1바퀴 카운트. 12/13 실측: 손으로 10바퀴, 왼 47379 · 오른 47193 → 평균 (13펄스×4×90 = 4680과 1% 차이)
 const float M_PER_COUNT = 2.0f * PI * WHEEL_R / CPR;
 const float V_FULL = 0.58f;       // 100% 출력 정속 [m/s] (시뮬레이션)
 const float KP = 1.2f, KI = 12.0f;// 시뮬레이션 초안 게인
@@ -90,7 +90,7 @@ constexpr uint32_t CMD_TIMEOUT_MS = 200;  // 통신 워치독: 명령이 0.2초 
 //     뒤로 돎,   카운트 -  → dir = -1, enc = +1
 //   고친 뒤 다시 돌려 보면 "앞으로 돎, 카운트 +"가 나와야 함.
 constexpr int L_DIR = +1, L_ENC = +1;
-constexpr int R_DIR = +1, R_ENC = +1;
+constexpr int R_DIR = +1, R_ENC = -1;   // 12/13 손으로 앞으로 돌리니 오른쪽만 줄어듦 → enc -1 (dir은 /motor_test 전)
 // 폭주·엔코더 빠짐 감지 (12/12, 리뷰 HIGH-3). 정한 값(계산·실측 아님)
 constexpr float RUN_U = 0.6f;         // 출력 |u|가 이보다 크고
 const float RUN_V = 0.02f;        // 그 출력 방향으로 잰 바퀴 속도가 이보다 작은 채로 [m/s]

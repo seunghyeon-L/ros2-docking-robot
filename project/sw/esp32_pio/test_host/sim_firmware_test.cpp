@@ -157,7 +157,7 @@ static void resetAll() {
 #ifndef FW_OLD
   raw_mode = false; raw_l = raw_r = 0;
   L.count = R.count = 0; L.slow = R.slow = 0;
-  L.dir = L_DIR; L.enc = L_ENC; R.dir = R_DIR; R.enc = R_ENC;
+  L.dir = L.enc = R.dir = R.enc = +1;   // 모형의 기본 배선이 정방향이라 +1로 맞춤. 실물 상수(L_DIR...)는 e6에서 확인 (12/13)
 #endif
   g_ms = 1000; g_t0 = g_ms;            // ESP32가 켜지고 1초 뒤에 시작했다고 봄
 }
@@ -499,6 +499,17 @@ int main() {
              ms > 0 ? "정방향" : "반대", es > 0 ? "정방향" : "반대");
     row(id, what, ok, "H-2: %s, 카운트 %+ld → dir %+d enc %+d → 실제 %.3fm/s 앞으로, 카운트 %+ld, fault %s",
         fwd ? "앞으로 돎" : "뒤로 돎", cnt, dir, enc, mv, l2.back().cL, everFault(l2) ? "걸림" : "없음");
+  }
+
+  // ---- e6. 지금 main.cpp에 적힌 실물 부호(L_DIR, L_ENC, R_DIR, R_ENC)로, 그 부호가 맞는 배선에서 잘 달리는지 (12/13) ----
+  {
+    auto plant = [] { g_pl[0].motor_sign = L_DIR; g_pl[0].enc_sign = L_ENC; g_pl[1].motor_sign = R_DIR; g_pl[1].enc_sign = R_ENC; };
+    auto tweak = [] { L.dir = L_DIR; L.enc = L_ENC; R.dir = R_DIR; R.enc = R_ENC; };
+    const auto &lg = runMotor(3000, plant, [](int t) { if (at(t, 500, 3000)) cmd(0.1, 0); }, tweak);
+    double vl = meanV(lg, 2000, 3000, true, false), vr = meanV(lg, 2000, 3000, false, false);
+    bool ok = !everFault(lg) && fabs(vl - 0.1) <= 0.01 && fabs(vr - 0.1) <= 0.01 && lg.back().cL > 0 && lg.back().cR > 0;
+    row("e6", "main.cpp의 실물 부호 + 그에 맞는 배선 → 0.1m/s", ok, "L dir %+d enc %+d, R dir %+d enc %+d → 왼 %.3f 오 %.3fm/s, 카운트 %+ld %+ld",
+        L_DIR, L_ENC, R_DIR, R_ENC, vl, vr, lg.back().cL, lg.back().cR);
   }
 #endif
 
