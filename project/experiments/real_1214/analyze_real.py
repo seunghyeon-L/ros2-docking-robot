@@ -217,11 +217,34 @@ def fig_paper():
     plt.close(fig)
 
 
+def fig_pose():
+    """멈춘 뒤의 자세(로봇이 계산한 값)와 성공 기준. 속을 채운 점 = 접점이 닿음"""
+    fig, ax = plt.subplots(figsize=(2.64, 2.5), facecolor="white")
+    ax.add_patch(plt.Rectangle((-2, -10), 4, 20, fc="#EFEFEF", ec=SUB, lw=.9, ls=(0, (3, 2)), zorder=1))
+    for n, kind, _ in RUNS:
+        r = load(n)
+        x, y, hit = 100 * np.median(r["bl"][-5:]), np.median(r["phi"][-5:]), n in ("fz04", "fz07_back")
+        ax.plot(x, y, "o" if kind == "퍼지" else "s", ms=5.2, mfc="#111111" if hit else "white", mec="#111111", mew=1, zorder=3)
+        if hit:
+            ax.text(x + (.22 if n == "fz04" else -.22), y, "성공" if n == "fz04" else "경계", fontsize=7, ha="left" if n == "fz04" else "right", va="center", color=INK)
+    style(ax, 7); ax.set_aspect("auto")
+    ax.set_xlim(-3.1, 3.1); ax.set_ylim(-14, 16)
+    ax.set_xticks([-2, 0, 2], ["왼 2", "0", "오른 2"]); ax.set_yticks([-10, 0, 10], ["-10", "0", "10"])
+    ax.set_xlabel("옆 어긋남 (cm)", fontsize=7, color=SUB, labelpad=1); ax.set_ylabel("각도 (°)", fontsize=7, color=SUB, labelpad=0)
+    ax.text(0, -12.1, "점선 안 = 옆 2 cm, 각도 10° 안", fontsize=6.8, ha="center", va="center", color=SUB)
+    hs = [Line2D([], [], marker=m, ls="", ms=4.8, mfc=f, mec="#111111", mew=1) for m, f in (("o", "#111111"), ("o", "white"), ("s", "white"))]
+    fig.legend(hs, ["퍼지, 닿음", "퍼지, 안 닿음", "모방학습, 안 닿음"], loc="upper center", ncol=3, frameon=False, fontsize=6.6, handletextpad=.1, columnspacing=.7, borderaxespad=.1, labelcolor=INK)
+    fig.subplots_adjust(left=.13, right=.99, top=.92, bottom=.125)
+    fig.savefig(DS.OUT / "paper_real_pose.png", dpi=500, facecolor="white")
+    plt.close(fig)
+
+
 def main():
     table()
     fig_paths()
     fig_scan()
     fig_paper()
+    fig_pose()
 
 
 if __name__ == "__main__":

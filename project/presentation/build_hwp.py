@@ -331,13 +331,19 @@ class Writer:
     def render(self, text):
         s, x, out, L = self.s, self.x, [], text.splitlines()
         self.number(text)
-        i = 0
+        i, brk = 0, -1
         while i < len(L):
+            if 0 <= brk < len(out):
+                out[brk].set("pageBreak", "1")
+                brk = -1
             t = L[i].rstrip()
             i += 1
             if not t or t.startswith("<!--") or t.startswith(">"):
                 continue
             t = self.ref(t)
+            if t == "@newpage":                                     # 다음 문단을 새 쪽에서 시작
+                brk = len(out)
+                continue
             if t.startswith("@fig"):
                 key, f, cap, mm = [v.strip() for v in t[4:].split("|")]
                 path, mm = x.locate(f), min(float(mm), self.w / MM)
@@ -406,7 +412,7 @@ class Writer:
         tot = sum(ratio)
         widths = [int(self.w * r / tot) for r in ratio]
         widths[-1] += self.w - sum(widths)
-        head, body = x.border(fill="#E7ECF4"), x.border()
+        head, body = x.border(fill="#EDEDED"), x.border()
         R, H = [], []
         plain = lambda v: re.sub(r"[\[\]*]", "", v)
         mid = [all(len(plain(v)) <= s["center_len"] for q in rows[1:] if len(q) > c for v in q[c].split("<br>")) for c in range(len(widths))]
@@ -482,7 +488,7 @@ def drop_missing_photos(x: Hwpx, text):
 def build_jisan(x: Hwpx, text, info):
     B = 38
     s = dict(body=x.char(B, 1050, spacing=-5), bold=x.char(B, 1050, bold=True, spacing=-5), red=x.char(B, 1050, "#C00000", True, -5),
-             h1=x.char(B, 1300, bold=True, spacing=-5), h2=x.char(B, 1200, "#1F3864", True, -5), h3=x.char(B, 1080, bold=True, spacing=-5),
+             h1=x.char(B, 1300, bold=True, spacing=-5), h2=x.char(B, 1200, "#111111", True, -5), h3=x.char(B, 1080, bold=True, spacing=-5),
              cap=x.char(B, 900, spacing=-5), cap_red=x.char(B, 900, "#C00000", True, -5), cell=x.char(B, 920, spacing=-5),
              cell_b=x.char(B, 920, bold=True, spacing=-5), cell_red=x.char(B, 920, "#C00000", True, -5), ref=x.char(B, 900, spacing=-5),
              p_body=x.para(34, intent=1000, line=165, nxt=200), p_li=x.para(34, left=1300, intent=-900, line=160, nxt=80),
@@ -508,7 +514,7 @@ def build_jisan(x: Hwpx, text, info):
     set_cell(x, main, 5, 3, "■ 논문 및 보고서         ■ 시제품         □ 기타(            )")
     for k, m in enumerate(info["팀원"]):
         r = 11 + 2 * k
-        g = lambda f: "[[기입]]" if not m.get(f) else str(m[f])
+        g = lambda f: "[[기입]]" if not m.get(f) else str(m[f]) + (" [[학년]]" if f == "학번학년" and str(m[f]).rstrip().endswith("/") else "")
         for (rr, c), v in {(r, 1): g("마이크로디그리"), (r, 4): g("학과"), (r, 5): g("학번학년"), (r, 7): g("성명"), (r, 9): g("연락처"), (r + 1, 9): g("이메일")}.items():
             set_cell(x, main, rr, c, v, red)
     for p in main.iter(HP + "p"):                                   # 제출 날짜

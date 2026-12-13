@@ -49,7 +49,7 @@ def system():
     f, e = D.PAL["pi"]
     ax.add_patch(FancyBboxPatch((1.5, 30.5), 64, 33, boxstyle="round,pad=0,rounding_size=1.5", fc="none", ec=e, lw=0.9, ls=(0, (3, 2))))
     ax.text(30.5, 65.2, "Raspberry Pi 5 (ROS 2)", fontsize=7.4, color=e, weight="bold", va="center")
-    box(ax, 3, 67, 27, 8.6, "hw", "2차원 라이다", "거리 약 500점")
+    box(ax, 3, 67, 27, 8.6, "hw", "2차원 라이다", "360° 거리값")
     box(ax, 37, 67, 27, 8.6, "human", "사람 키보드", "틀어질 때 개입")
     box(ax, 4, 46, 26, 11.5, "pi", "고전 방식", "V자 인식\n+ 퍼지 규칙 15개")
     box(ax, 33, 46, 22, 11.5, "data", "학습 정책", "라이다 180칸\n→ 신경망")
@@ -105,6 +105,36 @@ def dock():
     arrow(ax, (cx + .075 * k + 3.5, top - 3.6), (cx + .02 * k + .5, top + 2.4), D.PAL["esp"][1], lw=.8)
     ax.text(cx, 3, "성공: 옆 2 cm, 각도 10° 안으로 닿음", fontsize=7.2, ha="center", va="center", color=INK)
     save(fig, "paper_dock.png")
+
+
+def dock_size():
+    """충전대 크기(위에서 본 모습)와 가운데 판 앞면의 높이. 값: 안내서 8장, experiments/real_1214/결과_실물도킹.md 5장"""
+    fig, ax = canvas(2.5)
+    k, cx, y0 = 74, 17, 47                          # 왼쪽: 1 m = 74 mm
+    hw, L, a = .04 * k, .20 * k, math.radians(60)
+    tx, ty = hw + L * math.sin(a), y0 - L * math.cos(a)
+    ax.plot([cx - tx, cx - hw, cx + hw, cx + tx], [ty, y0, y0, ty], color=INK, lw=2.6, solid_joinstyle="miter")
+    ax.text(cx, 60, "위에서 본 모습", fontsize=7.4, weight="bold", ha="center", va="center", color=INK)
+    ax.text(cx, y0 + 3, "가운데 판 8 cm", fontsize=6.9, ha="center", va="center", color=INK)
+    arrow(ax, (cx - tx, ty - 3.2), (cx + tx, ty - 3.2), SUB, style="<|-|>", lw=.8)
+    ax.text(cx, ty - 6.2, "입구 42.6 cm", fontsize=6.9, ha="center", va="center", color=INK)
+    arrow(ax, (cx, ty), (cx, y0 - .6), SUB, style="<|-|>", lw=.8)
+    ax.text(cx + 1, ty + 1.9, "10 cm", fontsize=6.9, ha="left", va="center", color=INK)
+    ax.text(cx, 26.4, "양옆 판은 길이 20 cm,\n가운데 축에서 60°씩", fontsize=6.9, ha="center", va="center", color=SUB, linespacing=1.25)
+    h, x0, yb, w = .23, 44, 8, 18                 # 오른쪽: 앞면. 높이 1 mm = .23 mm, 폭은 1 mm = .2 mm
+    ax.text(x0 + w / 2, 60, "가운데 판 앞면", fontsize=7.4, weight="bold", ha="center", va="center", color=INK)
+    ax.add_patch(Rectangle((x0, yb), w, 200 * h, fc="white", ec=INK, lw=1.1))
+    for n in range(8):
+        ax.add_patch(Rectangle((x0, yb + (35 + 7 * n) * h), w, 5 * h, fc="#8E8E8E", ec="none"))
+    ax.plot([x0 - 1, x0 + w + 1], [yb + 135 * h] * 2, color=INK, lw=.8, ls=(0, (3, 2)))
+    ax.plot([41, 66], [yb, yb], color=INK, lw=1.1)
+    for y, s in ((135, "13.5 cm"), (90, "9 cm"), (35, "3.5 cm")):
+        ax.text(x0 - 1.4, yb + y * h, s, fontsize=6.9, ha="right", va="center", color=INK)
+    ax.text(x0 + w / 2, yb + 146 * h, "라이다 높이", fontsize=6.9, ha="center", va="center", color=INK)
+    ax.text(x0 + w / 2, yb + 103 * h, "동테이프", fontsize=6.9, ha="center", va="center", color=INK)
+    arrow(ax, (x0 + w + 2, yb + 45 * h), (x0 + w + 2, yb + 75 * h), INK, style="<|-|>", lw=.9)
+    ax.text(x0 + w / 2 - 3, 4.6, "화살표: 로봇 접점 4.5~7.5 cm", fontsize=6.6, ha="center", va="center", color=INK)
+    save(fig, "paper_dock_size.png")
 
 
 def contact():
@@ -202,7 +232,7 @@ def tolerance():
 
 def main():
     D.OUT.mkdir(exist_ok=True)
-    system(); loop(); dock(); contact(); starts(); tolerance()
+    system(); loop(); dock(); dock_size(); contact(); starts(); tolerance()
     two = lambda p, w: [(p, w, "clean"), (p, w, "clutter")]
     bars("paper_result.png", [("고전\n(퍼지)", two("fuzzy", "near")), ("정책 A\n(시연만)", two("A_rooms", "near")), ("정책 C\n(데이터 루프)", two("C_rooms", "near"))])
     bars("paper_walls.png", [("고전\n(퍼지)", two("fuzzy", "far")), ("정책 C\n한 종류 방", two("C_sim", "far")), ("정책 C\n여러 방", two("C_rooms", "far"))])

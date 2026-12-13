@@ -147,7 +147,7 @@ def fig_flow():
     diamond(ax, cx, 82, 30, 9, "어느 방식?")
 
     lx, rx, bw = 9, 57, 37
-    box(ax, lx, 63, bw, 10.5, "pi", "V자 인식", "등록 위치 근처 점 → 두 직선\n→ 거리 d, 방향 α")
+    box(ax, lx, 63, bw, 10.5, "pi", "V자 인식", "직선 조각 → 충전대 모양과 비교\n→ 거리 d, 방향 α")
     box(ax, lx, 49.5, bw, 9.5, "pi", "퍼지 규칙 15개", "d 3단계 × α 5단계 → v, ω")
     box(ax, rx, 63, bw, 10.5, "data", "스캔을 180칸으로", "2° 간격, 0.05~3.0 m\n→ 0~1로 맞춤")
     box(ax, rx, 49.5, bw, 9.5, "data", "MLP 정책", "180 → 256 → 256 → 2 (v, ω)")
@@ -173,7 +173,7 @@ def fig_flow():
 
     arrow(ax, (cx, 23), (cx, 20.5))
     diamond(ax, cx, 16, 36, 10, "접점 닿음?\n/dock_contact", fs=13.5)
-    terminal(ax, 72, 11.5, 28, 9, "ok", "성공", "옆 ±2 cm·각도 ±10° 안\n실물은 기록지로 확인")
+    terminal(ax, 72, 11.5, 28, 9, "ok", "성공", "옆 ±2 cm·각도 ±10° 안\n실물: 옆은 자로 잼")
     arrow(ax, (cx + 18, 16), (72, 16), color=C_AUTO)
     label(ax, cx + 19.8, 18.2, "예", color=C_AUTO, bg=None)
     arrow(ax, (cx, 11.5), (cx, 9.0))
@@ -201,7 +201,7 @@ def fig_loop():
     box(ax, 2, 65, 36, 16, "desk", "① 선생 시연 (시뮬레이션)",
         "정답 위치를 아는 자동 시연자\n무작위 출발점 · 장애물 0~4개\n→ (라이다 180칸, v, ω) 쌍")
     box(ax, 44, 65, 30, 16, "data", "② 정책 A 학습",
-        "행동 복제 (BC)\nMLP 180→256→256→2\n데스크탑 GPU")
+        "행동 복제 (BC)\nMLP 180→256→256→2\n데스크탑 CPU")
     box(ax, 80, 65, 38, 16, "pi", "③ 로봇에 배포",
         "가중치 .npz → Pi 5\nnumpy로 실행 (목표 10 Hz 이상)\n→ 성공률 측정")
     arrow(ax, (38, 73), (44, 73), lw=2.6, ms=22)
@@ -220,7 +220,7 @@ def fig_loop():
     curved(ax, (66, 51), (84, 65), -0.35, C_AUTO)
     label(ax, 97, 47, "실물 데이터 루프", color=C_DATA, fs=19, bg=None)
     label(ax, 97, 41.5, "HG-DAgger 방식", color=C_DATA, fs=14, bg=None)
-    label(ax, 97, 36.5, "이번 학기: 추후 과제", color=SUB, fs=12.5, bold=False, bg=None)
+    label(ax, 97, 36.5, "실물 개입은 추후 과제", color=SUB, fs=12.5, bold=False, bg=None)
     label(ax, 135, 61, "실패할 때", color=C_HUMAN, fs=12.5, bg=None)
     label(ax, 136.5, 21, "기록", color=C_DATA, fs=12.5, bg=None)
     label(ax, 62, 17.5, "데이터 합치기", color=C_DATA, fs=12.5, bg=None)
@@ -335,7 +335,7 @@ def fig_power():
     wire([(cC, 45), (cC, 39)], color=C_ESP, lw=2.2)
     box(ax, 1, 31, 24, 8, "pi", "DFR0884 강압", "5.1 V (실측 5.09 V)")
     box(ax, 30, 31, 24, 8, "esp", "XL4016 강압", "6.0 V (실측 5.97 V)")
-    box(ax, 59, 31, 24, 8, "plain", "분압 1/8.5", "10kΩ×3 + 1kΩ×4")
+    box(ax, 59, 31, 24, 8, "plain", "분압 (연결 전)", "10kΩ×3 + 1kΩ×4")
     wire([(cA, 31), (cA, 27)], color=C_AUTO, lw=2.6)
     wire([(cB, 31), (cB, 27)], color=C_ESP, lw=2.6)
     wire([(cC, 31), (cC, 27)], color=C_ESP, lw=2.0)
