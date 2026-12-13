@@ -872,19 +872,19 @@ def photo_slide(prs, header_src, title_src):
 """)
 
 
-# ================================================================ 시연 영상 (51초, submit/에만 있음)
+# ================================================================ 시연 영상 (submit/에만 있음)
 def video_slide(prs, header_src, title_src):
     """영상 파일이 있을 때만 넣는다. 만드는 법: make_video.py --config submit/영상_원본/발표용.json --no-sim --no-title"""
     mv, poster = REPO / "submit/영상/발표용_영상_PPT용.mp4", REPO / "submit/영상/발표용_영상_첫화면.png"
     if not (mv.is_file() and poster.is_file()):
         return
-    s = new_appendix_slide(prs, header_src, title_src, "시연 영상: 실물 로봇이 충전대를 찾아가는 모습")
+    s = new_appendix_slide(prs, header_src, title_src, "시연 영상: 등지고 출발해도 충전대를 찾아가는 로봇")
     w, h = 10.2, 10.2 * 9 / 16
     m = s.shapes.add_movie(str(mv), emu((13.333 - w) / 2), emu(1.12), emu(w), emu(h), poster_frame_image=str(poster), mime_type="video/mp4")
     m.name = "시연 영상 (누르면 재생)"
-    add_box(s, (13.333 - w) / 2, 1.12 + h + 0.03, w, 0.34, [T("화면을 누르면 재생됩니다(51초, 소리 없음). 화면 아래에 배속을 적었습니다.", align="c", color=GRAY)],
+    add_box(s, (13.333 - w) / 2, 1.12 + h + 0.03, w, 0.34, [T("화면을 누르면 재생됩니다(소리 없음). 화면 아래에 배속을 적었습니다.", align="c", color=GRAY)],
             lambda b: size_map(b), 12, 10, "영상 설명", name="영상 설명", marg=(0, 0.02, 0, 0))
-    set_notes(s, "영상 재생(51초)")
+    set_notes(s, "영상 재생")
 
 
 # ================================================================ 실물 도킹 결과 (12/14, 9번)
@@ -1093,8 +1093,8 @@ def main():
         def __init__(self, el):
             self._element = el
     photo_slide(prs, _Wrap(header_copy), _Wrap(title_copy))
-    video_slide(prs, _Wrap(header_copy), _Wrap(title_copy))
     real_slide(prs, _Wrap(header_copy), _Wrap(title_copy))
+    video_slide(prs, _Wrap(header_copy), _Wrap(title_copy))          # 발표는 영상(등지고 출발)으로 끝낸다
     if not a.no_appendix:
         appendix(prs, _Wrap(header_copy), _Wrap(title_copy))
 
