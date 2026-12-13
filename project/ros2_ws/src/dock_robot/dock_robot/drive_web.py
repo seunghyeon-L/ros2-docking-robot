@@ -65,7 +65,7 @@ PAGE = """<!doctype html><html lang="ko"><head><meta charset="utf-8">
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#eef1f4;color:#17202a;font-family:system-ui,"Malgun Gothic",sans-serif}
 body{display:flex;flex-direction:column;gap:12px;padding:max(12px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom))}
-#msg{min-height:58px;border-radius:12px;padding:8px 14px;background:#fff;font-size:20px;font-weight:700;display:flex;align-items:center}
+#msg{min-height:58px;border-radius:12px;padding:8px 14px;background:#fff;font-size:18px;line-height:1.3;font-weight:700;display:flex;align-items:center}
 #msg.bad{background:#b3261e;color:#fff}#msg.go{background:#1a56c4;color:#fff}
 #st{display:flex;justify-content:space-between;font-size:15px;color:#42505e;font-variant-numeric:tabular-nums}
 #sp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -104,6 +104,7 @@ async function state(){let s=null;const a=new AbortController,k=setTimeout(()=>a
  if(!s&&Date.now()-ok>1500){t='연결이 끊겼어요. 로봇은 멈춰요';c='bad'}
  else if(s){$('s1').textContent='앞 '+(s.front==null?'2m 넘게 빔':s.front.toFixed(2)+'m');$('s2').textContent='전압 '+(s.volt?s.volt.toFixed(2)+'V':'-');$('s3').textContent=s.esp?'로봇 연결됨':'로봇 응답 없음';
   if(s.fault){t='막힘 보호가 걸렸어요. 스위치를 끄고 EN 버튼';c='bad'}else if(!s.esp){t='ESP32가 대답하지 않아요';c='bad'}
+  else if(s.other&&s.other.length){t='다른 조종 프로그램이 켜져 있어요('+s.other.join(', ')+'). 그쪽을 먼저 꺼요';c='bad'}
   else if(s.blocked){t='가까이에 물체가 있어요. 그쪽으로는 안 가요';c='bad'}else if(s.low){t='전압이 낮아요. 잠깐 멈춰 주세요';c='bad'}
   else if(!s.scan){t='라이다가 꺼져 있어요. 눈으로 보며 몰아요';c='bad'}else if(cur){t='움직이는 중';c='go'}}
  m.textContent=t;m.className=c;setTimeout(state,400)}state();
@@ -163,7 +164,7 @@ def main():
     a = ap.parse_args(rclpy.utilities.remove_ros_args(sys.argv)[1:])
     rclpy.init()
     node, gate, lock = rclpy.create_node('drive_web'), Gate(), threading.Lock()
-    s = dict(pts=[], t_scan=0.0, esp=None, t_esp=0.0, volt=None, low=False, t_block=0.0)
+    s = dict(pts=[], t_scan=0.0, esp=None, t_esp=0.0, volt=None, low=False, t_block=0.0, other=[])
 
     def scan(m):
         s['pts'] = [(r * math.cos(t), r * math.sin(t)) for i, r in enumerate(m.ranges) if .16 < r < 2.0
@@ -176,7 +177,7 @@ def main():
     def state():
         now, d = time.monotonic(), blocked(s['pts'], 1)
         return dict(front=round(d, 2) if math.isfinite(d) else None, scan=now - s['t_scan'] < 1, esp=now - s['t_esp'] < 1,
-                    fault=bool(s['esp'] and s['esp'][15]), volt=s['volt'], low=s['low'], blocked=now - s['t_block'] < .5)
+                    fault=bool(s['esp'] and s['esp'][15]), volt=s['volt'], low=s['low'], blocked=now - s['t_block'] < .5, other=s['other'])
 
     def power():                                  # 전압은 2초마다 (vcgencmd)
         while True:
@@ -187,6 +188,7 @@ def main():
                 s['low'] = bool(int(q('get_throttled').split('=')[1], 16) & 1)   # 지금 전압 부족
             except (OSError, IndexError, ValueError, subprocess.SubprocessError):
                 pass
+            s['other'] = sorted({i.node_name for i in node.get_publishers_info_by_topic(a.topic)} - {node.get_name()})
             time.sleep(2)
     node.create_subscription(LaserScan, '/scan', scan, qos_profile_sensor_data)
     node.create_subscription(Float32MultiArray, '/esp32_status', esp, qos_profile_sensor_data)
