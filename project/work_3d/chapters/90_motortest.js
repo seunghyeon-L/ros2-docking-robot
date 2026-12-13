@@ -1,6 +1,6 @@
 /* 바퀴 첫 시험. 단위 mm. 근거: 주말_하드웨어_안내.md 7장, CHANGES_1212.md 3~5장, 주말_런북.md 5장.
    로봇 앞이 -z, 왼쪽이 -x(뒤에서 본 모습), 바퀴축이 원점. 옆에서 보는 바퀴 장면(7·8)은 화면 왼쪽이 앞. 크기는 robot_3d 추정값과 실측(지름 65, 간격 125). */
-GUIDE.add({id:'motortest',title:'바퀴 첫 시험',guide:'하드웨어 안내서 7장',
+GUIDE.add({id:'motortest',title:'(원리) 바퀴 첫 시험',guide:'하드웨어 안내서 7장',
 cam:[0,300,470,0,80,10],
 base:['table'],
 build(c){
