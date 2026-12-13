@@ -105,7 +105,7 @@ def tip_state(x, y, yaw):
 
 def plate_contact(x, y, yaw):
     """접점 닿음 (ESP32 /dock_contact 흉내): 블록 앞면이 판 앞면(x=0)에 닿고, 끝 가운데가 판 폭 안.
-    실물은 로봇 블록의 동테이프 2줄이 판의 동테이프 2줄에 동시에 닿아야 함 -> 블록 가운데가 판 안이면 닿는다고 봄(가정)."""
+    실물은 로봇 블록의 동테이프 2줄이 판에 감은 동테이프에 동시에 닿아야 함 -> 블록 가운데가 판 안이면 닿는다고 봄(가정)."""
     tx, ty, _, xmin = tip_state(x, y, yaw)
     return xmin <= CONTACT_TOL and abs(ty) <= PLATE_W / 2
 
