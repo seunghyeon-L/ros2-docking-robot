@@ -450,6 +450,35 @@ def set_cell(x, tbl, r, c, text, red=None, char=None):
     sys.exit("칸 없음 %d,%d" % (r, c))
 
 
+def drop_missing_photos(x: Hwpx, text):
+    """낼 때(--final): 파일이 없는 사진 자리를 글에서 뺀다. 없는 그림을 글에서 {fig:}로 부르면 render가 멈춰서 알려 준다."""
+    out = []
+    for line in text.splitlines():
+        if line.startswith("@fig"):
+            f = line[4:].split("|")[1].strip()
+            if not x.locate(f):
+                print("  사진이 없어 뺌:", f)
+                continue
+        elif line.startswith("@photos"):
+            items = [a.strip() for a in line[7:].split(";")]
+            have = [a for a in items if x.locate(a.split("=")[0].strip())]
+            for a in items:
+                if a not in have:
+                    print("  사진이 없어 뺌:", a)
+            if not have:
+                continue
+            line = "@photos " + " ; ".join(have)
+        out.append(line)
+    kept = []
+    for i, line in enumerate(out):                                  # 사진만 있던 소제목은 같이 뺀다
+        nxt = next((v for v in out[i + 1:] if v.strip()), "#")
+        if line.startswith("### ") and nxt.startswith("#"):
+            print("  내용이 없어 뺌:", line)
+            continue
+        kept.append(line)
+    return "\n".join(kept)
+
+
 def build_jisan(x: Hwpx, text, info):
     B = 38
     s = dict(body=x.char(B, 1050, spacing=-5), bold=x.char(B, 1050, bold=True, spacing=-5), red=x.char(B, 1050, "#C00000", True, -5),
@@ -505,7 +534,7 @@ def build_jisan(x: Hwpx, text, info):
     for n, h in heads.items():
         if n in (1, 5):
             h.set("pageBreak", "1")
-        if n > 1:
+        if n in (2, 3, 4):                                          # 새 쪽에서 시작하는 제목 앞에 빈 문단을 두면 빈 쪽이 생김
             h.addprevious(x.p([], s["p_gap"]))
         pos = h
         tbl = h.find(".//hp:tbl", NS)                               # 제목 표가 글 위에 뜨지 않게 글자처럼 취급
@@ -639,6 +668,7 @@ def main():
     ap.add_argument("--photos", default=str(REPO / "submit/사진"))
     ap.add_argument("--author", default="student1")
     ap.add_argument("--pages", default="8-11", help="지산학 양식에서 결과보고서가 있는 쪽")
+    ap.add_argument("--final", action="store_true", help="낼 파일: 없는 사진 자리를 빼고, 남은 빨간 칸을 화면에 알려 줌")
     ap.add_argument("--rhwp")
     a = ap.parse_args()
     rhwp, out = find_rhwp(a.rhwp), Path(a.out).resolve()
@@ -656,12 +686,15 @@ def main():
         with zipfile.ZipFile(td / "form.hwpx") as z:
             z.extractall(td / "x")
         x = Hwpx(td / "x", Path(a.photos))
+        if a.final:
+            text = drop_missing_photos(x, text)
+            for m in re.findall(r"\[\[.*?\]\]", text):
+                print("  아직 빨간 칸:", m[:60])
         build_jisan(x, text, info) if a.form == "jisan" else build_paper(x, text, info, a.author)
         x.save(td / "out.hwpx")
         run(rhwp, "convert", td / "out.hwpx", td / "out.hwp")
         out.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(td / "out.hwp", out)
-        shutil.copy(td / "out.hwpx", out.with_suffix(".hwpx"))
         run(rhwp, "export-pdf", out, "-o", out.with_suffix(".pdf"))
     red = len(re.findall(r"\[\[.+?\]\]", text))
     print("만듦: %s (%d KB)" % (out.name, out.stat().st_size // 1024), "| 사진 없는 자리:", x.missing or "없음", "| 글 속 빨간 칸:", red)
