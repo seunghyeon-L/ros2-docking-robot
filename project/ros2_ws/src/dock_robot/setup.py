@@ -36,6 +36,7 @@ setup(
             'trial_runner = dock_robot.trial_runner:main',
             'motor_check = dock_robot.motor_check:main',
             'drive = dock_robot.drive_keys:main',
+            'drive_web = dock_robot.drive_web:main',
         ],
     },
 )
